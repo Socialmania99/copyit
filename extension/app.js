@@ -1128,7 +1128,7 @@ document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click',
     const k = b.dataset.c;
     if (k === 'email') { try { await navigator.clipboard.writeText(SUPPORT); toast('Support email copied'); } catch { toast('Could not copy. Write to ' + SUPPORT, 'err'); } }
     else if (k === 'coffee') openDonate();
-    else if (k === 'feedback') chrome.tabs.create({ url: 'https://github.com/Socialmania99/Copyit/issues/new' });
+    else if (k === 'feedback') chrome.tabs.create({ url: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + SUPPORT + '&su=' + encodeURIComponent('Copyit feedback') });
     else if (k === 'docs') chrome.tabs.create({ url: 'https://socialmania99.com/copyit/docs.html' });
   });
 })();

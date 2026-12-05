@@ -1,4 +1,4 @@
-# Copyit 1.2.0 features
+# Copyit 1.2.1 features
 
 ## Saving
 - Save text, links, code, images and videos. Right-click selected text: "Save selected text to Copyit".

@@ -1,4 +1,9 @@
 # Changelog
+## 1.2.1
+- **Now on the Chrome Web Store:** https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh
+- **Send feedback** in the popup help menu now opens an email to socialmania99@gmail.com (it used to open a GitHub issue). Support email is the same address.
+- Website, README and install guide point to the Web Store. Privacy policy date updated.
+
 ## 1.2.0
 - **Minimal popup.** Clips are a compact list with every action on the row (QR, star, pin, preview, edit, more, delete, copy). Preview opens in the dashboard. The tip text is now an info icon. Type chips scroll with the mouse wheel and have an expand/fold arrow. Page tools moved to a **Tools** toggle menu at the bottom left. Bottom right: a help menu (copy support email, buy the author a coffee, feedback form, Docs & Guide) and a settings icon. The theme switcher moved into Settings, which also has Contact us. The website icon was removed.
 - Fixed: the floating Add button no longer covers the Tools menu.
