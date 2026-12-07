@@ -1,5 +1,6 @@
 # Changelog
 ## 1.2.1
+- **Copy from protected pages** (new, off by default). Some websites block copying: text cannot be selected, right-click is disabled, Ctrl+C does nothing, or an invisible layer sits on top of the text. Switch it on in Tools (popup) or Settings > Page tools. Copyit then lets you select text, use right-click and Ctrl+C again, and Click to copy also works through see-through layers. Reload the page after turning it on. It never reads or sends page text anywhere. Text boxes and editors are left alone. Respect each site's terms and copyright.
 - **Now on the Chrome Web Store:** https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh
 - **Send feedback** in the popup help menu now opens an email to socialmania99@gmail.com (it used to open a GitHub issue). Support email is the same address.
 - Website, README and install guide point to the Web Store. Privacy policy date updated.

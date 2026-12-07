@@ -96,14 +96,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 
 /* ───────────── v1.2.0: page helper (click to copy, copy text from images & videos) ───────────── */
-const CS_ID = 'copyit-page-helper', ALL = { origins: ['<all_urls>'] };
+const UL_ID = 'copyit-unlock', CS_ID = 'copyit-page-helper', ALL = { origins: ['<all_urls>'] };
 
 // The page helper is only registered while a feature is switched on AND you have allowed Copyit on all sites.
 async function syncScripts() {
   try {
     const data = await chrome.storage.local.get(SETTINGS);
     const s = { ...DEFAULT_SETTINGS, ...(data[SETTINGS] || {}) };
-    const want = (s.clickCopy || s.imgText) && await chrome.permissions.contains(ALL);
+    const perm = await chrome.permissions.contains(ALL);
+    const want = (s.clickCopy || s.imgText || s.unlock) && perm;
+    const wantUnlock = !!s.unlock && perm;
+    const haveUnlock = (await chrome.scripting.getRegisteredContentScripts({ ids: [UL_ID] })).length > 0;
+    if (wantUnlock && !haveUnlock) { await chrome.scripting.registerContentScripts([{ id: UL_ID, matches: ['http://*/*', 'https://*/*'], js: ['unlock-main.js'], runAt: 'document_start', allFrames: true, world: 'MAIN', persistAcrossSessions: true }]); injectUnlock(); }
+    else if (!wantUnlock && haveUnlock) await chrome.scripting.unregisterContentScripts({ ids: [UL_ID] });
+    else if (wantUnlock) injectUnlock();
     const have = (await chrome.scripting.getRegisteredContentScripts({ ids: [CS_ID] })).length > 0;
     if (want && !have) {
       await chrome.scripting.registerContentScripts([{ id: CS_ID, matches: ['http://*/*', 'https://*/*'], js: ['content.js'], runAt: 'document_idle', allFrames: false, persistAcrossSessions: true }]);
@@ -112,6 +118,12 @@ async function syncScripts() {
       await chrome.scripting.unregisterContentScripts({ ids: [CS_ID] });
     } else if (want && have) injectOpenTabs();
   } catch (e) { console.warn('Copyit page helper:', e && e.message); }
+}
+async function injectUnlock() {            // protected pages that are already open start working without a reload
+  try {
+    const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+    await Promise.all(tabs.map(t => chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: true }, files: ['unlock-main.js'], world: 'MAIN' }).catch(() => { })));
+  } catch { }
 }
 async function injectOpenTabs() {            // so the switch works on pages that are already open, without a reload
   try {

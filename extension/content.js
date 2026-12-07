@@ -6,7 +6,7 @@
   if (window.__copyitCS) { window.__copyitCS.boot(); return; }
 
   const SETTINGS_KEY = 'copyitSettings';
-  const S = { clickCopy: false, clickUnit: 'paragraph', clickSave: true, imgText: false };
+  const S = { clickCopy: false, clickUnit: 'paragraph', clickSave: true, imgText: false, unlock: false };
   const BLOCK_SKIP = 'input,textarea,select,option,button,a,summary,label,[contenteditable],[contenteditable="true"],[role="button"],[role="link"],[role="textbox"],[role="menuitem"],[role="tab"],[role="checkbox"],[role="switch"],script,style,noscript,svg,canvas,video,audio,img,iframe,code[data-copyit-skip]';
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const VIDEO_HOST = /youtube|youtu\.be|vimeo|dailymotion|twitch|player|video|embed/i;
@@ -98,7 +98,21 @@
     let n = null, o = 0;
     if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); if (c) { n = c.offsetNode; o = c.offset; } }
     else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } }
-    return n && n.nodeType === 3 ? { node: n, offset: o } : null;
+    if (n && n.nodeType === 3) return { node: n, offset: o };
+    return S.unlock ? caretUnder(x, y) : null;
+  }
+  // "Copy from protected pages": a see-through layer can sit on top of the text, so look at what is underneath it
+  function caretUnder(x, y) {
+    const els = document.elementsFromPoint(x, y).slice(0, 12);
+    for (const el of els) {
+      if (el === host || host.contains(el) || el.closest('script,style,noscript')) continue;
+      for (const n of el.childNodes) {
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+        const r = document.createRange(); r.selectNodeContents(n);
+        if ([...r.getClientRects()].some(b => rectHas(b, x, y, 2))) return { node: n, offset: 0 };
+      }
+    }
+    return null;
   }
   const rectHas = (r, x, y, pad = 3) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
   function targetAt(x, y, el) {

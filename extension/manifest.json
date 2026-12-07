@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Copyit",
   "version": "1.2.1",
-  "minimum_chrome_version": "109",
+  "minimum_chrome_version": "111",
   "description": "Clipboard history. Save text, links, code and images, click to copy, copy text from images, search and back up locally.",
   "permissions": [
     "storage",
