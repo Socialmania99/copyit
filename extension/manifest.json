@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Copyit",
   "version": "1.2.1",
-  "minimum_chrome_version": "111",
+  "minimum_chrome_version": "114",
   "description": "Clipboard history. Save text, links, code and images, click to copy, copy text from images, search and back up locally.",
   "permissions": [
     "storage",
@@ -13,11 +13,15 @@
     "activeTab",
     "scripting",
     "offscreen",
+    "sidePanel",
     "declarativeNetRequestWithHostAccess"
   ],
   "optional_host_permissions": [
     "<all_urls>"
   ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
   "background": {
     "service_worker": "background.js"
   },

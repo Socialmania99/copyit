@@ -1,3 +1,7 @@
-# Third-party code
-- `extension/qrcode.js`: qrcode-generator by Kazuhiko Arase, MIT license. Makes QR codes on your device.
-- `extension/vendor/tesseract/`: Tesseract.js 5.1.1 and Tesseract.js-core 5.1.1 (Apache-2.0), with the English "best (integer)" language data from tessdata (Apache-2.0). Reads text from images on your device. Licences are in that folder.
+# Third-party software
+
+- **tesseract.js** and **tesseract.js-core** (Apache-2.0), bundled in `extension/vendor/tesseract/`. Licence files included.
+- **eng.traineddata** (tessdata_best_int 4.0.0, Apache-2.0), bundled as `eng.traineddata.gz`.
+- **qrcode.js** (MIT), bundled for QR sharing.
+
+All files are packaged inside the extension. Nothing is loaded from the internet.

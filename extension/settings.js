@@ -22,6 +22,12 @@
   $('copyMail').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText('socialmania99@gmail.com'); $('copyMail').textContent = 'Copied'; setTimeout(() => { $('copyMail').textContent = 'Copy email'; }, 1500); } catch { $('copyMail').textContent = 'Copy failed'; }
   });
+  (async () => {
+    const t = $('tgPanel'); if (!t) return;
+    const get = async () => ((await chrome.storage.local.get(CopyitLib.SETTINGS))[CopyitLib.SETTINGS]) || {};
+    t.checked = !!(await get()).sidePanel;
+    t.addEventListener('change', async () => { const s = await get(); s.sidePanel = t.checked; await chrome.storage.local.set({ [CopyitLib.SETTINGS]: s }); });
+  })();
   show(location.hash.slice(1));
 })();
 /* custom colour picker: hue/saturation wheel + brightness slider + swatches + hex */

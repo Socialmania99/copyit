@@ -247,6 +247,27 @@
   chip.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (mediaEl) readText(mediaEl); });
 
   const frames = n => new Promise(res => { const step = () => (n-- <= 0 ? res() : requestAnimationFrame(step)); step(); });
+  // the original pixels of an image / video frame / canvas as a PNG data URL (null when the site will not hand them over)
+  async function grabNative(el) {
+    try {
+      let w = 0, h = 0;
+      if (el.tagName === 'VIDEO') { w = el.videoWidth; h = el.videoHeight; if (!w || el.readyState < 2) return null; }
+      else if (el.tagName === 'IMG') { if (!el.complete || !el.naturalWidth) return null; w = el.naturalWidth; h = el.naturalHeight; }
+      else if (el.tagName === 'CANVAS') { w = el.width; h = el.height; }
+      else return null;
+      if (w < 8 || h < 8) return null;
+      const k = Math.min(1, 3200 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(el, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error('blocked')), 'image/png'); } catch (e) { no(e); } });
+      return await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+    } catch { }
+    // cross-site picture: ask the extension to fetch the file itself (works with the site permission)
+    try {
+      const src = el.currentSrc || el.src; if (el.tagName !== 'IMG' || !src) return null;
+      const r = await chrome.runtime.sendMessage({ type: 'FETCH_MEDIA', url: src }); if (r && r.ok && r.dataUrl) return r.dataUrl;
+    } catch { }
+    return null;
+  }
   async function readText(el) {
     if (busy) return; busy = true;
     const r = el.getBoundingClientRect();
@@ -254,7 +275,8 @@
     hideChip(); clearHl(); hideToast();
     await frames(2); await new Promise(r2 => setTimeout(r2, 40));   // let our own outline disappear before the screenshot
     let res;
-    try { res = await chrome.runtime.sendMessage({ type: 'OCR_CAPTURE', rect, viewW: innerWidth, viewH: innerHeight }); }
+    const image = await grabNative(el);
+    try { res = await chrome.runtime.sendMessage({ type: 'OCR_CAPTURE', rect, viewW: innerWidth, viewH: innerHeight, image }); }
     catch (err) { res = { ok: false, error: 'Copyit could not read this page. Reload it and try again.' }; }
     busy = false;
     finish(res);
@@ -390,7 +412,7 @@
         const r = hit.getBoundingClientRect();
         const rect = { x: Math.max(0, r.left), y: Math.max(0, r.top), w: Math.min(innerWidth, r.right) - Math.max(0, r.left), h: Math.min(innerHeight, r.bottom) - Math.max(0, r.top) };
         hideChip(); clearHl(); hideToast();
-        frames(2).then(() => setTimeout(() => send({ ok: true, rect, viewW: innerWidth, viewH: innerHeight }), 60));
+        grabNative(hit).then(image => frames(2).then(() => setTimeout(() => send({ ok: true, rect, viewW: innerWidth, viewH: innerHeight, image }), 60)));
         return true;
       }
     });

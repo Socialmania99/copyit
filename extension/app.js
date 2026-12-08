@@ -1157,6 +1157,9 @@ async function openDashboard(opts = {}) {
   if (!isDash) window.close();
 }
 $('openDashboard')?.addEventListener('click', () => openDashboard());
+$('panelBtn')?.addEventListener('click', async () => {      // must run straight from the click (user gesture)
+  try { const w = await chrome.windows.getCurrent(); await chrome.sidePanel.open({ windowId: w.id }); window.close(); } catch { toast?.('Side panel not available in this browser'); }
+});
 $('exportJson')?.addEventListener('click', exportJson);
 $('exportCsv')?.addEventListener('click', exportCsv);
 $('exportTxt')?.addEventListener('click', exportTxt);

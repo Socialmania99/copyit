@@ -920,3 +920,7 @@ header .tools:has(#themeBtn){margin:0;padding:0;border:0;gap:8px;display:flex}
 .langmenu button.on .ck{visibility:visible}
 [dir=rtl] .langmenu{right:auto;left:0}
 header .tools:has(#themeBtn){gap:8px}
+
+/* side panel: same UI as the popup, fills the panel */
+.popup.panel{width:100%;height:100vh;min-width:320px}
+.popup.panel .palette{top:60px}

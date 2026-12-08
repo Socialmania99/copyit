@@ -11,13 +11,16 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({ id: 'copy-image', title: 'Copy image directly (Copyit)', contexts: ['image'] });
     chrome.contextMenus.create({ id: 'copy-frame', title: 'Copy video frame as image (Copyit)', contexts: ['video'] });
     chrome.contextMenus.create({ id: 'preview-media', title: 'Preview in Copyit', contexts: ['image', 'video'] });
+    chrome.contextMenus.create({ id: 'open-side-panel', title: 'Open Copyit in side panel', contexts: ['action'] });
     chrome.contextMenus.create({ id: 'ocr-media', title: 'Copy text from this image or video', contexts: ['image', 'video'] });
   });
   syncScripts();
 });
-chrome.runtime.onStartup.addListener(syncScripts);
+chrome.runtime.onStartup.addListener(() => { syncScripts(); syncPanel(); });
+syncPanel();
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === 'open-side-panel') { try { await chrome.sidePanel.open({ windowId: tab?.windowId ?? (await chrome.windows.getCurrent()).id }); } catch { } return; }
   if (info.menuItemId === 'ocr-media') { ocrFromMenu(info, tab); return; }
   if (info.menuItemId === 'copy-image' || info.menuItemId === 'copy-frame') { mediaFromMenu(info, tab, info.menuItemId === 'copy-frame' ? 'frame' : 'image'); return; }
   if (info.menuItemId === 'preview-media') { previewFromMenu(info, tab); return; }
@@ -80,7 +83,7 @@ async function saveEntry(input, blob) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.target === 'offscreen') return;
   if (message?.type === 'OCR_CAPTURE') {
-    runOcr(sender.tab, message.rect, message.viewW, message.viewH).then(sendResponse);
+    runOcr(sender.tab, message.rect, message.viewW, message.viewH, message.image).then(sendResponse);
     return true;
   }
   if (message?.type === 'SYNC_SCRIPTS') { syncScripts().then(() => sendResponse({ ok: true })); return true; }
@@ -131,7 +134,14 @@ async function injectOpenTabs() {            // so the switch works on pages tha
     await Promise.all(tabs.map(t => chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['content.js'] }).catch(() => { })));
   } catch { }
 }
-chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch[SETTINGS]) syncScripts(); });
+async function syncPanel() {
+  try {
+    const s = ((await chrome.storage.local.get(SETTINGS))[SETTINGS]) || {};
+    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: !!s.sidePanel });
+    await chrome.action.setPopup({ popup: s.sidePanel ? '' : 'popup.html' });
+  } catch { }
+}
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch[SETTINGS]) { syncScripts(); syncPanel(); } });
 chrome.permissions.onAdded.addListener(syncScripts);
 chrome.permissions.onRemoved.addListener(syncScripts);
 
@@ -142,15 +152,19 @@ async function ensureOffscreen() {
   if (!offscreenReady) offscreenReady = chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['WORKERS'], justification: 'Reads text from images and videos on this device with a bundled OCR engine' }).finally(() => { offscreenReady = null; });
   await offscreenReady;
 }
-async function runOcr(tab, rect, viewW, viewH) {
+async function runOcr(tab, rect, viewW, viewH, image) {
   if (!tab || tab.id == null) return { ok: false, error: 'No tab to read.' };
+  chrome.tabs.sendMessage(tab.id, { target: 'page', type: 'OCR_STATUS', text: 'Reading text…' }).catch(() => { });
+  const ask = async payload => { await ensureOffscreen(); return chrome.runtime.sendMessage({ target: 'offscreen', type: 'OCR_RUN', ...payload }); };
+  // 1) the original pixels of the image or video frame (sharpest); 2) what is on screen, if 1 found nothing or was not possible
+  if (image) {
+    try { const r = await ask({ image }); if (r && r.ok && r.text) return r; } catch { }
+  }
   let shot;
   try { shot = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }); }
   catch (e) { return { ok: false, error: /permission|activeTab|<all_urls>/i.test(String(e && e.message)) ? 'Copyit needs permission for this page. Use the right-click item or allow all sites in Copyit settings.' : 'Could not capture this page.' }; }
-  chrome.tabs.sendMessage(tab.id, { target: 'page', type: 'OCR_STATUS', text: 'Reading text…' }).catch(() => { });
   try {
-    await ensureOffscreen();
-    const r = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'OCR_RUN', shot, rect, viewW, viewH });
+    const r = await ask({ shot, rect, viewW, viewH });
     return r || { ok: false, error: 'The text reader did not answer. Try again.' };
   } catch (e) { return { ok: false, error: 'The text reader could not start: ' + (e && e.message || e) }; }
 }
@@ -159,7 +173,7 @@ async function ocrFromMenu(info, tab) {         // right-click on an image or vi
   try { await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }); } catch { return; }
   let found; try { found = await chrome.tabs.sendMessage(tab.id, { target: 'page', type: 'OCR_FIND', srcUrl: info.srcUrl || '' }); } catch { }
   if (!found || !found.ok) return;
-  const result = await runOcr(tab, found.rect, found.viewW, found.viewH);
+  const result = await runOcr(tab, found.rect, found.viewW, found.viewH, found.image);
   chrome.tabs.sendMessage(tab.id, { target: 'page', type: 'OCR_RESULT', result }).catch(() => { });
 }
 
