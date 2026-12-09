@@ -4,6 +4,8 @@ Private clipboard history for Chrome. Save text, links, code and images, copy th
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh) · [Website](https://socialmania99.com/copyit/) · [Privacy](https://socialmania99.com/copyit/privacy.html) · Support: socialmania99@gmail.com
 
+**Watch the full walkthrough (A to Z):** [YouTube](https://www.youtube.com/watch?v=yBsWLqtX6pM) · [copyit-demo.mp4](docs/copyit-demo.mp4) · [1 minute Short](https://www.youtube.com/shorts/EUDZ5jeeSEk)
+
 ## What's new in 1.2.1
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.
 - **Stronger text reader**: reads the original picture (not a screenshot), handles colours, outlines, photos, columns and buttons, with several passes and a quality check.
