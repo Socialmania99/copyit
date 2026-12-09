@@ -8,6 +8,8 @@ Private clipboard history for Chrome. Save text, links, code and images, copy th
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.
 - **Stronger text reader**: reads the original picture (not a screenshot), handles colours, outlines, photos, columns and buttons, with several passes and a quality check.
 - **Copy from protected pages** (off by default): select, right-click and copy on sites that block it.
+- **Custom colour gradient builder (buttons and highlights only; backgrounds stay plain light or dark)** in Settings: 2 colours, 2 styles (Linear, Diagonal), spectrum, saturation, brightness, hex, swap and angle. Recolours every Copyit page.
+- **About Copyit** now has its own page in Settings, under Docs & Guide: version, support email, website, GitHub, privacy policy, Buy me a coffee.
 - Send feedback opens an email to socialmania99@gmail.com.
 - New permission: `sidePanel`. Minimum Chrome version is now 114.
 

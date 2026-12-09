@@ -924,3 +924,4 @@ header .tools:has(#themeBtn){gap:8px}
 /* side panel: same UI as the popup, fills the panel */
 .popup.panel{width:100%;height:100vh;min-width:320px}
 .popup.panel .palette{top:60px}
+.aurora i{display:none}

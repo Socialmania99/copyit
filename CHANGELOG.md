@@ -4,6 +4,8 @@
 - Added: side panel (button, toolbar right-click menu, optional toolbar-icon mode). New permission `sidePanel`; minimum Chrome 114.
 - Improved: text from images and video frames now uses a multi-pass reader on the original picture (colour, outlined, dark-on-light and light-on-dark text, columns, buttons).
 - Added: Copy from protected pages switch (off by default).
+- Added: custom colour gradient builder for buttons and highlights, backgrounds stay plain light or dark (replaces the colour wheel): 2 colours, Linear or Diagonal style, spectrum, saturation, brightness, hex, swap, angle.
+- Changed: About Copyit moved from General to its own page in Settings, below Docs & Guide.
 - Added: Send feedback opens an email to socialmania99@gmail.com; store link and support email in Settings.
 
 ## 1.2.0

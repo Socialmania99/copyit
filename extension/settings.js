@@ -1,7 +1,7 @@
 /* Copyit settings page: category navigation, back button, small helpers. The settings themselves are wired in app.js. */
 (() => {
   const $ = id => document.getElementById(id);
-  const TITLES = { general: 'General', tools: 'Page tools', privacy: 'Privacy & security', storage: 'Storage & clean-up', backup: 'Import & export', danger: 'Danger zone' };
+  const TITLES = { general: 'General', tools: 'Page tools', privacy: 'Privacy & security', storage: 'Storage & clean-up', backup: 'Import & export', danger: 'Danger zone', about: 'About Copyit' };
   const side = $('spSide'), scrim = $('spScrim'), menu = $('spMenu');
   const closeNav = () => { side.classList.remove('open'); scrim.hidden = true; menu.setAttribute('aria-expanded', 'false'); };
   const openNav = () => { side.classList.add('open'); scrim.hidden = false; menu.setAttribute('aria-expanded', 'true'); };
@@ -30,45 +30,43 @@
   })();
   show(location.hash.slice(1));
 })();
-/* custom colour picker: hue/saturation wheel + brightness slider + swatches + hex */
+/* custom colour: build a background gradient (2 colours), pick a style and angle; the accent follows the strongest colour */
 (() => {
-  const T = window.CopyitTheme, c = document.getElementById('cpWheel'); if (!T || !c) return;
-  const $ = id => document.getElementById(id), ctx = c.getContext('2d'), W = c.width, R = W / 2;
+  const T = window.CopyitTheme, $ = id => document.getElementById(id); if (!T || !$('gp')) return;
   const SW = ['#111111', '#8a8a8a', '#ee2233', '#c726d9', '#2b46f0', '#14a7e8', '#12b865', '#5cf021', '#ffd91a', '#f26a1b'];
-  let H = 0, S = 1, V = 1;
-  const img = ctx.createImageData(W, W);
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const dx = x - R, dy = y - R, d = Math.hypot(dx, dy), i = (y * W + x) * 4; if (d > R) continue;
-    const [r, g, b] = hsv(((Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360, d / R, 1);
-    img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+  const STY = [['linear', 'Linear'], ['diagonal', 'Diagonal']];
+  const DEF = { stops: ['#1f2147', '#13a8e8'], style: 'linear', angle: 178 };
+  let g = JSON.parse(JSON.stringify(T.gget() || DEF)), sel = 0;
+  if (g.stops.length > 2) g.stops = [g.stops[0], g.stops[g.stops.length - 1]];
+  if (g.style !== 'diagonal') g.style = 'linear';
+  const hsv = hex => { const [r, gg, b] = T.hex2rgb(hex), mx = Math.max(r, gg, b) / 255, mn = Math.min(r, gg, b) / 255, [h] = T.rgb2hsl([r, gg, b]); return [h, mx ? (mx - mn) / mx * 100 : 0, mx * 100]; };
+  const hex = (h, s, v) => { s /= 100; v /= 100; const l = v * (1 - s / 2), sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l); return T.toHex(T.hsl2rgb(h, sl, l)); };
+  const saved = () => { T.gset(g); const acc = g.stops.map(x => ({ x, s: hsv(x) })).sort((a, b) => (b.s[1] * Math.min(1, b.s[2] / 50)) - (a.s[1] * Math.min(1, a.s[2] / 50)))[0].x; T.set(acc); };
+  function render(save) {
+    const cur = g.stops[sel], [h, s, v] = hsv(cur);
+    $('gpStops').innerHTML = g.stops.map((c, i) => `<span class="gp-st${i === sel ? ' on' : ''}"><button type="button" data-i="${i}" style="background:${c}" aria-label="Colour ${i + 1} ${c}"></button></span>`).join('');
+    $('gpStyles').innerHTML = STY.map(([k, n]) => `<button type="button" data-st="${k}" class="${g.style === k ? 'on' : ''}" style="background:${T.gradCss({ ...g, style: k })}"><span>${n}</span></button>`).join('');
+    $('gpH').value = h; $('gpS').value = s; $('gpV').value = v;
+    $('gpH').style.setProperty('--sl', 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)');
+    $('gpS').style.setProperty('--sl', `linear-gradient(90deg,${hex(h, 0, v)},${hex(h, 100, v)})`);
+    $('gpV').style.setProperty('--sl', `linear-gradient(90deg,#000,${hex(h, s, 100)})`);
+    $('gpHex').value = cur; $('gpChip').style.background = cur;
+    $('gpAngle').value = g.angle; $('gpAngleV').textContent = g.angle + '°'; $('gpAngle').disabled = g.style !== 'linear';
+    document.querySelectorAll('#gpSw button').forEach(b => b.classList.toggle('on', b.dataset.c === cur));
+    if (save) saved();
   }
-  function hsv(h, s, v) { const l = v * (1 - s / 2), sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l); return T.hsl2rgb(h, sl, l); }
-  function fromRgb([r, g, b]) { const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255; const [h] = T.rgb2hsl([r, g, b]); H = h; V = mx; S = mx ? (mx - mn) / mx : 0; }
-  const cur = () => T.toHex(hsv(H, S, V));
-  function draw() {
-    ctx.clearRect(0, 0, W, W); ctx.putImageData(img, 0, 0);
-    const a = H * Math.PI / 180, x = R + Math.cos(a) * S * R, y = R + Math.sin(a) * S * R;
-    ctx.fillStyle = 'rgba(0,0,0,' + (1 - V) + ')'; ctx.beginPath(); ctx.arc(R, R, R, 0, 7); ctx.fill();
-    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.fill(); ctx.stroke();
-  }
-  function ui(save) {
-    const hx = cur(), base = T.toHex(hsv(H, S, 1));
-    c.parentElement.style.setProperty('--cpc', base); $('cpPrev').style.setProperty('--cpc', hx);
-    $('cpHex').value = hx; $('cpBright').value = Math.round(V * 100); draw();
-    document.querySelectorAll('#cpSw button').forEach(b => b.classList.toggle('on', b.dataset.c === hx));
-    if (save) T.set(hx);
-  }
-  function pick(e) { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W - R, y = (e.clientY - r.top) / r.height * W - R; H = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360; S = Math.min(1, Math.hypot(x, y) / R); if (V < .15) V = .6; ui(true); }
-  let down = false;
-  c.addEventListener('pointerdown', e => { down = true; c.setPointerCapture(e.pointerId); pick(e); });
-  c.addEventListener('pointermove', e => { if (down) pick(e); });
-  c.addEventListener('pointerup', () => { down = false; });
-  $('cpBright').addEventListener('input', e => { V = e.target.value / 100; ui(true); });
-  $('cpSw').innerHTML = SW.map(h => `<button type="button" data-c="${h}" style="--c:${h}" title="${h}"></button>`).join('');
-  $('cpSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fromRgb(T.hex2rgb(b.dataset.c)); ui(true); });
-  $('cpHex').addEventListener('input', e => { let v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { fromRgb(T.hex2rgb(v)); ui(true); } });
-  const reset = () => { T.set(''); init(); };
-  $('cpReset').addEventListener('click', reset);
-    function init() { const g = T.get() || '#3b6ef5'; fromRgb(T.hex2rgb(g)); ui(false); }
-  init();
+  const setCur = c => { g.stops[sel] = c; render(true); };
+  $('gpSw').innerHTML = SW.map(c => `<button type="button" data-c="${c}" style="background:${c}" title="${c}" aria-label="${c}"></button>`).join('');
+  $('gpSw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCur(b.dataset.c); });
+  $('gpStops').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (b) { sel = +b.dataset.i; render(false); }
+  });
+  $('gpStyles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { g.style = b.dataset.st; render(true); } });
+  const slide = () => setCur(hex(+$('gpH').value, +$('gpS').value, +$('gpV').value));
+  ['gpH', 'gpS', 'gpV'].forEach(id => $(id).addEventListener('input', slide));
+  $('gpHex').addEventListener('input', e => { let v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { g.stops[sel] = v.toLowerCase(); const keep = e.target; render(true); keep.focus(); keep.value = v; } });
+  $('gpAngle').addEventListener('input', e => { g.angle = +e.target.value; render(true); });
+  $('gpSwap').addEventListener('click', () => { g.stops.reverse(); sel = g.stops.length - 1 - sel; render(true); });
+  $('gpReset').addEventListener('click', () => { T.gset(null); T.set(''); g = JSON.parse(JSON.stringify(DEF)); sel = 0; render(false); });
+  render(false);
 })();

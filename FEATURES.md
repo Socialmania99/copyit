@@ -13,4 +13,5 @@
 | Right-click | Copy image, copy video frame, preview, copy text inside a picture |
 | Privacy | Local storage only, blur sensitive, retention limits, export/import backup |
 | Languages | English, Spanish, French, German, Portuguese, Italian, Russian, Arabic, Hindi, Japanese, Korean, Simplified and Traditional Chinese |
-| Themes | Light, dark, auto, custom accent colour |
+| Themes | Light, dark, auto, and a gradient builder for buttons and highlights (2 colours, Linear or Diagonal, angle) |
+| Settings | General, Page tools, Privacy, Storage, Import/export, Danger zone, plus About Copyit under Support |

@@ -6,10 +6,10 @@
   const hsl2rgb = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h / 60 % 2 - 1)), m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r, g, b].map(v => Math.round((v + m) * 255)); };
   const toHex = a => '#' + a.map(v => v.toString(16).padStart(2, '0')).join('');
   const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-  const VARS = ['--acc-l', '--accent-soft', '--accent-rgb', '--g1', '--g2', '--g3', '--b1', '--b2', '--b3', '--on', '--hover'];
+  const VARS = ['--grad', '--acc-l', '--accent-soft', '--accent-rgb', '--g1', '--g2', '--g3', '--b1', '--b2', '--b3', '--on', '--hover'];
   function apply(hex) {
     VARS.forEach(v => root.style.removeProperty(v));
-    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) { if (root.dataset.theme === 'custom') delete root.dataset.theme; return false; }
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) { if (root.dataset.theme === 'custom') delete root.dataset.theme; if (gget()) applyGrad(gget()); return false; }
     const base = hex2rgb(hex), [h, s0, l0] = rgb2hsl(base), s = Math.max(s0, .35);
     const mk = l => toHex(hsl2rgb(h, s, Math.min(.95, Math.max(.05, l))));
     const ink = mk(Math.min(l0, .42)), soft = mk(Math.max(l0, .7)), g2 = toHex(base), g1 = mk(l0 + .12), g3 = mk(l0 - .12);
@@ -18,6 +18,7 @@
     st('--g1', g1); st('--g2', g2); st('--g3', g3); st('--b1', g1); st('--b2', g2); st('--b3', soft);
     st('--on', lum(base) > .5 ? '#14161d' : '#fff'); st('--hover', `rgba(${base.join(',')},.12)`);
     root.dataset.theme = 'custom';
+    if (gget()) applyGrad(gget());
     return true;
   }
   const get = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
@@ -26,8 +27,35 @@
     try { chrome.storage.local.set({ [KEY]: hex || '' }); } catch { }
     apply(hex);
   };
-  window.CopyitTheme = { apply, get, set, hex2rgb, rgb2hsl, hsl2rgb, toHex };
-  apply(get());
-  addEventListener('storage', e => { if (e.key === KEY) apply(e.newValue || ''); });
+  /* button / component gradient: { stops:[hex,hex], style:'linear|diagonal', angle:0-360 }. Page backgrounds are never touched: they stay plain light or dark. */
+  const GK = 'copyitGrad';
+  const gget = () => { try { const g = JSON.parse(localStorage.getItem(GK) || 'null'); return g && Array.isArray(g.stops) && g.stops.length >= 2 ? g : null; } catch { return null; } };
+  /* keep each colour vivid but readable as a button: not too dark, not too pale */
+  const lift = hex => { const [h, s, l] = rgb2hsl(hex2rgb(hex)); return toHex(hsl2rgb(h, Math.max(s, .45), Math.min(.6, Math.max(.4, l)))); };
+  const stops2 = g => { const st = g.stops.length > 2 ? [g.stops[0], g.stops[g.stops.length - 1]] : g.stops; return st.map(lift); };
+  function gradCss(g) {
+    if (!g) return '';
+    const c = stops2(g), a = g.style === 'diagonal' ? 135 : (Number.isFinite(+g.angle) ? +g.angle : 178);
+    return `linear-gradient(${a}deg, ${c[0]}, ${c[1]})`;
+  }
+  const VG = ['--grad', '--g1', '--g2', '--g3', '--on'];
+  function applyGrad(g) {
+    const old = document.getElementById('copyitGradStyle'); if (old) old.remove();
+    root.classList.remove('has-grad'); root.style.removeProperty('--page-grad');
+    if (!g) { apply(get()); return; }
+    const c = stops2(g), mid = toHex(hex2rgb(c[0]).map((v, i) => Math.round((v + hex2rgb(c[1])[i]) / 2)));
+    const st = (k, v) => root.style.setProperty(k, v);
+    st('--g1', c[0]); st('--g2', mid); st('--g3', c[1]); st('--grad', gradCss(g));
+    st('--on', (lum(hex2rgb(c[0])) + lum(hex2rgb(c[1]))) / 2 > .5 ? '#14161d' : '#fff');
+  }
+  const gset = g => {
+    try { g ? localStorage.setItem(GK, JSON.stringify(g)) : localStorage.removeItem(GK); } catch { }
+    try { chrome.storage.local.set({ [GK]: g || null }); } catch { }
+    applyGrad(g);
+  };
+  window.CopyitTheme = { apply, get, set, hex2rgb, rgb2hsl, hsl2rgb, toHex, gget, gset, gradCss, applyGrad };
+  apply(get()); applyGrad(gget());
+    addEventListener('storage', e => { if (e.key === KEY) apply(e.newValue || ''); if (e.key === GK) applyGrad(gget()); });
+  try { chrome.storage.local.get(GK).then(r => { const v = r[GK] || null; const cur = localStorage.getItem(GK); if (JSON.stringify(v) !== (cur ? JSON.stringify(JSON.parse(cur)) : 'null')) { try { v ? localStorage.setItem(GK, JSON.stringify(v)) : localStorage.removeItem(GK); } catch { } applyGrad(gget()); } }); } catch { }
   try { chrome.storage.local.get(KEY).then(r => { const v = r[KEY] || ''; if (v !== get()) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { } apply(v); } }); } catch { }
 })();
