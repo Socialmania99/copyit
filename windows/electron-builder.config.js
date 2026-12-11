@@ -22,9 +22,9 @@ module.exports = {
   appx: {
     applicationId: 'Copyit',
     displayName: 'Copyit',
-    identityName: env.APPX_IDENTITY_NAME || 'REPLACE.Copyit',
-    publisher: env.APPX_PUBLISHER || 'CN=REPLACE-WITH-PARTNER-CENTER-PUBLISHER-ID',
-    publisherDisplayName: env.APPX_PUBLISHER_NAME || 'REPLACE WITH PUBLISHER NAME',
+    identityName: env.APPX_IDENTITY_NAME || 'Socialmania99.Copyit',
+    publisher: env.APPX_PUBLISHER || 'CN=8FC6AA6E-75F4-458E-B192-09AC2EAE63B9',
+    publisherDisplayName: env.APPX_PUBLISHER_NAME || 'Socialmania99',
     backgroundColor: '#f6f3ff',
     minVersion: '10.0.17763.0',
     maxVersionTested: '10.0.26100.0',
