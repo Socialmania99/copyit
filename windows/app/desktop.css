@@ -1,0 +1,44 @@
+/* Copyit for Windows: small additions on top of the original UI. Uses the original theme variables. */
+.hk{font:inherit;font-size:13px;min-width:170px;padding:7px 10px;border-radius:10px;border:1px solid var(--card-edge,#cfd3e6);background:var(--field,#f4f5fb);color:var(--ink,#111);cursor:pointer;text-align:center}
+.hk:focus{outline:2px solid var(--accent,#7c5cff);outline-offset:1px}
+.dt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;margin:6px 0 2px}
+.dt-grid label{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 2px}
+.dt-test textarea{width:100%;box-sizing:border-box;min-height:74px;border-radius:12px;border:1px solid var(--card-edge,#cfd3e6);background:var(--field,#f4f5fb);color:var(--ink,#111);padding:10px;font:inherit;font-size:13px;resize:vertical}
+.dt-result{margin-top:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}
+.dt-result.hit{background:rgba(225,29,72,.12);color:#e11d48}
+.dt-result.ok{background:rgba(18,128,92,.12);color:#12805c}
+.dt-note{margin:6px 0 0;font-size:12px;color:var(--muted,#6b7390);line-height:1.45}
+.dt-path{font:12px ui-monospace,Consolas,monospace;word-break:break-all;color:var(--muted,#6b7390)}
+.dt-badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(120,110,170,.16);color:var(--muted,#6b7390);margin-left:6px}
+.dt-badge.ok{background:rgba(18,128,92,.15);color:#12805c}.dt-badge.bad{background:rgba(225,29,72,.14);color:#e11d48}
+.dt-custom{width:100%;box-sizing:border-box;min-height:64px;border-radius:12px;border:1px solid var(--card-edge,#cfd3e6);background:var(--field,#f4f5fb);color:var(--ink,#111);padding:10px;font:inherit;font-size:13px;resize:vertical}
+/* privacy screen: blur every clip until the pointer is over it */
+body.priv-all .entry .pv>*:not(.reveal){filter:blur(8px);transition:filter .18s;user-select:none}
+body.priv-all .entry:hover .pv>*:not(.reveal),body.priv-all .entry:focus-within .pv>*:not(.reveal){filter:none;user-select:auto}
+body.priv-all .entry .title,body.priv-all .entry h3{filter:blur(5px);transition:filter .18s}
+body.priv-all .entry:hover .title,body.priv-all .entry:hover h3{filter:none}
+/* cover when the window loses focus */
+#privCover{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;backdrop-filter:blur(22px) saturate(.8);-webkit-backdrop-filter:blur(22px) saturate(.8);background:rgba(10,12,28,.42);color:#fff;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#privCover.on{display:flex}
+#privCover img{width:56px;height:56px;border-radius:14px;opacity:.95}
+/* welcome dialog */
+#welcomeDlg{max-width:520px;width:calc(100% - 32px)}
+#welcomeDlg h2{margin:0 0 4px}#welcomeDlg p{margin:0 0 12px;color:var(--muted,#6b7390);font-size:13.5px;line-height:1.5}
+#welcomeDlg .pt-row{padding:9px 0;border-top:1px solid var(--card-edge,rgba(120,110,170,.18))}
+/* responsive: the header buttons wrap instead of overflowing in narrow windows */
+.hero .actions{flex:0 1 auto;max-width:100%}
+@media (max-width:480px){.actions .btn{padding:10px 14px}.hero{gap:14px}}
+
+/* click-to-reveal eye icon on blurred clips; when the icon is switched off, pointing at a blurred clip reveals it */
+.ib.revtog.on{color:var(--accent,#7c5cff)}
+body.rev-hover .pv.blurred:hover>:not(.reveal){filter:none;opacity:1;user-select:auto}
+body.rev-hover .pv.blurred>:not(.reveal){transition:filter .18s}
+/* tray quick panel: drag anywhere on the header, buttons stay clickable */
+body.popup .top{-webkit-app-region:drag;cursor:grab;user-select:none}
+body.popup .top button,body.popup .top input,body.popup .top .cwrap,body.popup .top .cmenu,body.popup .top a{-webkit-app-region:no-drag;cursor:pointer}
+body.popup .top .winbtn.on{color:var(--accent,#7c5cff)}
+body.popup .top .winclose:hover{color:#e11d48;background:rgba(225,29,72,.12)}
+body.popup .top .brand{min-width:0;flex:1 1 auto}
+body.popup .top .brand>div:last-child{min-width:0}
+body.popup .top .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.popup .top .tools{flex:none}
