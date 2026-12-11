@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copyit Dashboard</title>
+<script src="theme.js"></script>
+<script src="i18n-data.js"></script><script src="i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard">
+<div id="splash" aria-hidden="true"><div class="splash-logo"><img src="icons/icon128.png" alt="" width="88" height="88"></div><b>Copyit</b></div>
+
+<div class="wrap">
+<header class="hero">
+  <div class="brand">
+    <div class="logo big" aria-hidden="true"><img src="icons/icon128.png" alt="" width="64" height="64"></div>
+    <div>
+      <span class="eyebrow">Your private clipboard history</span>
+      <h1>Copyit</h1>
+      <p>Your saved text, links, code, rich text, images and videos, all stored locally on this PC.</p>
+    </div>
+  </div>
+  <div class="actions"><button id="openSettings" class="ib lg" title="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button id="saveClipboard" class="btn primary"><span class="spin"></span><svg class="i" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="3"/><path d="M9 4V3h6v1M12 9v6M9.5 12.5L12 15l2.5-2.5"/></svg><span>Save clipboard</span></button>
+    <button id="manualAdd" data-add class="btn primary"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add text</button><span class="cwrap langwrap"><button id="langBtn" class="ib lg" type="button" title="Language" aria-label="Language" aria-haspopup="true" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9S14.6 18.2 12 21c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"/></svg></button><div class="cmenu langmenu" id="langMenu" hidden data-no-i18n></div></span><button id="themeBtn" class="ib lg themebtn" type="button" title="Switch light or dark" aria-label="Switch light or dark"></button><button id="donate" class="ib lg donate" title="Support Copyit"><svg class="i" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.7-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.7-8 10.4-8 10.4z"/></svg></button>
+  </div>
+</header>
+
+<p class="hint banner"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Copyit saves only when you ask: press Ctrl+V here, press “Save clipboard”, drop a file, or use the screen-text shortcut. Automatic saving is off unless you switch it on in Settings.</span></p>
+
+<section class="insights">
+  <div class="stats">
+    <div class="stat s1"><div class="bubble"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5" opacity=".6"/></svg></div><div><b id="statTotal">0</b><span>Saved entries</span></div></div>
+    <div class="stat s2"><div class="bubble"><svg class="i" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg></div><div><b id="statPinned">0</b><span>Pinned</span></div></div>
+    <div class="stat s3"><div class="bubble"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2.5 14.9 8.8 21.7 9.6 16.6 14.2 18 21 12 17.5 6 21 7.4 14.2 2.3 9.6 9.1 8.8"/></svg></div><div><b id="statStarred">0</b><span>Starred</span></div></div>
+    <div class="stat s4"><div class="bubble"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></div><div><b id="statCopies">0</b><span>Total copies</span></div></div>
+  </div>
+  <div class="card chart-card">
+    <div class="card-head"><h3>Activity</h3><span>last 7 days</span></div>
+    <div id="chart" class="chart"></div>
+  </div>
+</section>
+
+<section class="card typebar" id="typeBar" aria-label="Clips by type"></section>
+
+<div class="toolbar">
+  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="search" type="search" placeholder="Search clips, #tags, types  ( press / )" autocomplete="off"></label>
+  <nav class="seg" id="filterChips" aria-label="Filter">
+    <span class="thumb"></span>
+    <button class="on" data-filter="all">All</button>
+    <button data-filter="pinned">Pinned</button>
+    <button data-filter="favorites">Starred</button>
+  </nav>
+  <nav class="chips" id="typeChips" aria-label="Type">
+    <button class="on" data-type="all">All types</button>
+    <button data-type="text"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Text</button>
+    <button data-type="link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Links</button>
+    <button data-type="code"><svg class="i" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>Code</button>
+  </nav>
+  <select id="sort" title="Sort"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="copies">Most copied</option><option value="az">A → Z</option></select>
+  <div class="view" id="viewToggle">
+    <button data-view="grid" class="on" title="Grid view"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+    <button data-view="list" title="List view"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  </div>
+  <span id="count"></span>
+</div>
+<div class="tagbar" id="tagBar" hidden></div>
+<div class="tagbar foldbar" id="folderBar"></div>
+
+<section id="list" class="list grid"></section>
+
+</div>
+
+<button class="fab" data-add title="Add text"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<div id="dropzone"><div><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Drop files to save or import</b><span>images, videos, text, .json, .csv</span></div></div>
+
+<dialog id="addDialog">
+  <form method="dialog" id="addForm">
+    <h2>Add text</h2>
+    <p>Type or paste anything you want to keep.</p>
+    <textarea id="addText" placeholder="Enter text to save…" rows="6"></textarea>
+    <div class="dlg-foot"><span class="kbd">Ctrl + Enter to save</span><span class="spacer"></span><button type="button" class="btn sm" id="addCancel">Cancel</button><button type="submit" class="btn primary sm" id="addSave">Save</button></div>
+  </form>
+</dialog>
+<dialog id="viewDialog">
+  <div class="vw-head" id="vwHead"><span class="vw-tile" id="vwTile"></span><div class="vw-ttl"><h2 id="vwTitle">Preview</h2><small id="vwSub"></small></div><span class="spacer"></span><button type="button" class="ib" id="vwPip" hidden title="Pop out (picture in picture)" aria-label="Pop out this video or audio in a small window"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="12" y="11.5" width="7" height="5" rx="1.2"/></svg></button><button type="button" class="ib" id="vwMode" title="Switch to mobile view (vertical)" aria-label="Switch between mobile and desktop view"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="7.5" width="12" height="9" rx="2"/><path d="M4 12a8 8 0 0 1 2.4-5.7M20 12a8 8 0 0 1-2.4 5.7M6.4 3.8v2.5h2.5M17.6 20.2v-2.5h-2.5"/></svg></button><button type="button" class="ib" id="vwMin" title="Minimize" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button type="button" class="ib" id="vwMax" title="Maximize" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button><button type="button" class="ib" id="vwX" title="Close">&#10005;</button></div>
+  <div class="vw-body" id="vwBody"></div>
+  <div class="vw-find" id="vwFind" hidden><input id="vwFindIn" type="text" placeholder="Find in text" autocomplete="off" spellcheck="false"><span id="vwFindCnt" class="vw-cnt"></span><button type="button" class="btn sm" id="vwFindCase" title="Match case">Aa</button><button type="button" class="btn sm" id="vwFindPrev" title="Previous (Shift+Enter)">&#8593;</button><button type="button" class="btn sm" id="vwFindNext" title="Next (Enter)">&#8595;</button><button type="button" class="ib" id="vwFindX" title="Close find (Esc)">&#10005;</button></div>
+  <div class="vw-editwrap" id="vwEditWrap" hidden><div class="vw-hl" id="vwHl" aria-hidden="true"></div><textarea id="vwEdit" class="vw-edit" spellcheck="false"></textarea></div>
+  <p class="vw-note" id="vwNote" hidden></p>
+  <div class="dlg-foot" id="vwViewFoot"><button type="button" class="btn sm" id="vwLive" hidden>Open page preview</button><button type="button" class="btn sm" id="vwOpen" hidden>Open in new tab</button><button type="button" class="btn sm" id="vwDl" hidden>Download</button><span class="spacer"></span><button type="button" class="btn sm" id="vwEditBtn">Edit</button><button type="button" class="btn primary sm" id="vwCopy">Copy</button></div>
+  <div class="dlg-foot" id="vwEditFoot" hidden><button type="button" class="btn sm" id="vwFindBtn" title="Find words (Ctrl+F)">Find</button><span class="kbd">Ctrl + Enter to save</span><span class="spacer"></span><button type="button" class="btn sm" id="vwDiscard">Discard</button><button type="button" class="btn primary sm" id="vwSave">Save changes</button></div>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+<input id="anyFile" type="file" multiple accept=".json,.csv,.txt,.md,.markdown,.html,.htm,.svg,text/*,image/*,video/*,application/json" hidden>
+<input id="jsonFile" type="file" accept=".json,application/json" hidden>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+<script src="sensitive.js"></script>
+<script src="lib.js"></script>
+<script src="pip.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+<script src="share.js"></script>
+<script src="tools.js"></script>
+</body>
+</html>

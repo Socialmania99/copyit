@@ -15,3 +15,20 @@
 | Languages | English, Spanish, French, German, Portuguese, Italian, Russian, Arabic, Hindi, Japanese, Korean, Simplified and Traditional Chinese |
 | Themes | Light, dark, auto, and a gradient builder for buttons and highlights (2 colours, Linear or Diagonal, angle) |
 | Settings | General, Page tools, Privacy, Storage, Import/export, Danger zone, plus About Copyit under Support |
+
+## Copyit for Windows (1.2.1)
+
+| Area | What it does |
+|---|---|
+| Same UI | Dashboard, popup, side panel, settings, themes and 13 languages, unchanged from the extension |
+| Quick panel | `Ctrl+Shift+Y` from anywhere, or click the tray icon. Side panel docks to the right edge |
+| Copy text from screen | `Ctrl+Shift+O`, drag a box, text read on the PC and copied. Also "Copy text from image" inside any image clip |
+| Capture Studio | Screenshots: full screen, window, region, wait timer, PNG/JPG. Recording: full screen, window or region; system audio, mic narration or both; webcam picture-in-picture; pause; MP4/WebM. Live streaming to RTMP/RTMPS/SRT with ffmpeg |
+| Floating Copyit | `Ctrl+Shift+F`. Small always-on-top window: search, click to copy, eye icon, pin, quick actions. Drag, shrink to a bar, see-through |
+| Eye icon on clips | Click to reveal a blurred clip, click again to hide it. Off = point-to-reveal |
+| Automatic saving | Optional, off by default. Skips password-manager copies; can skip sensitive copies |
+| Sensitive content | Detects secrets, cards, bank accounts, Aadhaar, PAN, SSN, recovery phrases, one-time codes, optional contact details and your own words. Blurred with a Reveal button |
+| Privacy tools | Privacy screen, hide from screenshots and screen sharing, cover on focus loss, clear clipboard after copying a secret, auto-delete sensitive clips, delete all data |
+| Windows | Tray, optional start with Windows, jump-list tasks, single instance |
+| Your data | One folder on your PC, atomic saves with backup copy, no network use |
+

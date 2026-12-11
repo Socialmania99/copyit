@@ -1,0 +1,126 @@
+Copyit build started Fri 12/11/2026 18:51:08.14 
+
+up to date in 2s
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   electron@33.4.11 (postinstall: node install.js)
+npm warn install-scripts   electron-winstaller@5.4.0 (install: node ./script/select-7z-arch.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> copyit-desktop@1.2.1 test
+> node test/unit.js
+
+ok    private key
+ok    jwt
+ok    github token
+ok    aws key
+ok    card visa luhn
+ok    card inside text
+ok    card bad luhn is safe
+ok    password assignment
+ok    env multiline
+ok    placeholder password ignored
+ok    url creds
+ok    aadhaar valid verhoeff
+ok    aadhaar detected
+ok    aadhaar invalid checksum safe
+ok    PAN
+ok    SSN
+ok    IBAN
+ok    otp keyword
+ok    recovery phrase
+ok    upi
+ok    plain sentence
+ok    code snippet
+ok    plain url
+ok    phone number safe by default
+ok    phone when contact on
+ok    email when contact on
+ok    category off
+ok    master off
+ok    custom word
+ok    huge text skipped
+ok    lib sees settings defaults
+ok    save text
+ok    duplicate bumps copies
+ok    kind detection
+ok    empty rejected
+ok    image blob stored on disk
+ok    retention keeps newest
+ok    auto-delete sensitive after ttl
+ok    store survives restart
+ok    store change events
+ok    session area separate
+ok    stream url accepted
+ok    stream url rejects junk
+ok    ffmpeg args flv
+ok    ffmpeg args srt
+ok    ffmpeg args are clamped
+ok    lib has new defaults
+ok    white swatch present
+
+48 passed
+  • electron-builder  version=26.18.0 os=10.0.26300
+  • loaded configuration  file=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows\electron-builder.config.js
+  • executing @electron/rebuild  electronVersion=33.4.11 arch=x64 buildFromSource=false workspaceRoot=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=33.4.11 appOutDir=dist\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows\dist\win-unpacked
+  • searching for node modules  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • searching for node modules  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\Copyit.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\Copyit.exe
+  • building        target=nsis file=dist\Copyit Setup 1.2.1.exe archs=x64 oneClick=false perMachine=false
+  • downloaded      label=7zip-win-x64.tar.gz progress=100%
+  • downloaded      label=nsis-3.0.4.1.7z progress=100%
+  • no code signing certificate configured, signing is skipped  path=C:\Users\Asus\AppData\Local\Temp\t-GPB4JT\elevate-staging-1\resources\elevate.exe
+  • downloaded      label=nsis-resources-3.4.1.7z progress=100%
+  • no code signing certificate configured, signing is skipped  path=dist\Copyit Setup 1.2.1.__uninstaller.exe
+  • no code signing certificate configured, signing is skipped  path=dist\Copyit Setup 1.2.1.exe
+  • building block map  blockMapFile=dist\Copyit Setup 1.2.1.exe.blockmap
+  • building        target=portable file=dist\Copyit-Portable-1.2.1.exe archs=x64
+  • no code signing certificate configured, signing is skipped  path=C:\Users\Asus\AppData\Local\Temp\t-GPB4JT\elevate-staging-4\resources\elevate.exe
+  • no code signing certificate configured, signing is skipped  path=dist\Copyit-Portable-1.2.1.exe
+  • electron-builder  version=26.18.0 os=10.0.26300
+  • loaded configuration  file=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows\electron-builder.config.js
+  • executing @electron/rebuild  electronVersion=33.4.11 arch=x64 buildFromSource=false workspaceRoot=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=33.4.11 appOutDir=dist\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows\dist\win-unpacked
+  • searching for node modules  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • searching for node modules  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\Copyit.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\Copyit.exe
+  • building        target=AppX arch=x64 file=dist\Copyit-1.2.1-x64.appx
+  • executing @electron/rebuild  electronVersion=33.4.11 arch=arm64 buildFromSource=false workspaceRoot=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows projectDir=./ appDir=./
+  • installing native dependencies  arch=arm64
+  • downloaded      label=winCodeSign-2.6.0.7z progress=100%
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=arm64 electron=33.4.11 appOutDir=dist\win-arm64-unpacked
+  • downloaded      label=electron progress=100%
+  • AppX is not signed  reason=Windows Store only build
+  • downloaded electron zip extracted successfully  output=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows\dist\win-arm64-unpacked
+  • searching for node modules  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • searching for node modules  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=C:\Users\Asus\Downloads\copyit-upload-pack\01-GITHUB-upload\windows
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • updating asar integrity executable resource  executablePath=dist\win-arm64-unpacked\Copyit.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-arm64-unpacked\Copyit.exe
+  • building        target=AppX arch=arm64 file=dist\Copyit-1.2.1-arm64.appx
+  • AppX is not signed  reason=Windows Store only build
+  • no code signing certificate configured, signing is skipped  path=dist\Copyit-1.2.1-x64.appx
+  • no code signing certificate configured, signing is skipped  path=dist\Copyit-1.2.1-arm64.appx

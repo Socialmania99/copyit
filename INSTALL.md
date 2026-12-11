@@ -18,3 +18,12 @@ Requires Chrome 114 or newer.
 
 ## Optional page tools
 Open **Tools** inside Copyit. Click to copy, Copy text from images and videos, and Copy from protected pages are off by default. Each asks Chrome for website access only when you switch it on. Reload open pages after switching one on.
+
+## Copyit for Windows
+- **Microsoft Store**: search for Copyit, or open the link on https://socialmania99.com/copyit/windows.html and press Get.
+- **Installer**: download `Copyit Setup 1.2.1.exe` from the Releases page. If SmartScreen appears, choose More info, then Run anyway (the installer is not code-signed; the Store version is).
+- **Portable**: `Copyit-Portable-1.2.1.exe` runs without installing.
+- **From source**: install Node.js 20, open `windows/`, run `run-windows.bat` (or `npm install` then `npm start`). Build files with `build-windows.bat`.
+
+First start shows a welcome screen. Choose whether to save copies automatically, blur sensitive clips and start with Windows. Everything can be changed in Settings > Desktop & privacy tools.
+
