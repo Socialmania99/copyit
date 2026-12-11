@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://socialmania99.com/copyit/sitemap.xml

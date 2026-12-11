@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Copyit Privacy Policy</title>
-<meta name="description" content="Copyit does not collect, transmit, sell or share any personal data. Everything you save stays on your device.">
+<meta name="description" content="Copyit for Chrome and Windows does not collect, transmit, sell or share any personal data. Everything you save stays on your device.">
 <meta name="copyit-build" content="2026-11-21-v1.2.1">
 <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
@@ -26,13 +26,15 @@
 <a class="brand" href="./"><img src="logo.png" alt="" width="32" height="32">Copyit</a>
 <nav class="nav" aria-label="Main">
 <a href="./">Home</a>
-<a href="docs.html" class="keep">Docs &amp; Guide</a><a href="privacy.html" class="on keep">Privacy</a>
+<a href="windows.html">Windows</a><a href="docs.html" class="keep">Docs &amp; Guide</a><a href="privacy.html" class="on keep">Privacy</a>
 <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button>
 <a class="btn pri sm keep" href="https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh">Add to Chrome</a>
 </nav></div></header>
 
-<main class="wrap page"><div class="narrow"><h1>Privacy Policy</h1><p class="meta">Last updated: December 8, 2026 &middot; Copyit 1.2.1</p><div class="prose">
+<main class="wrap page"><div class="narrow"><h1>Privacy Policy</h1><p class="meta">Last updated: December 11, 2026 &middot; Copyit 1.2.1 for Chrome and for Windows</p><div class="prose">
     <p class="sum">Copyit does not collect, transmit, sell or share any personal data. Everything you save stays on your device.</p>
+
+    <p>This policy covers two products: the <b>Copyit Chrome extension</b> and <b>Copyit for Windows</b>. Where they differ, section 7a describes the Windows app.</p>
 
     <h2>1. Data we collect</h2>
     <p>None. The developer receives no data from your use of Copyit. There is no account, no analytics, no advertising and no tracking.</p>
@@ -41,7 +43,7 @@
     <p>The text, links, code, images, videos, tags, folders and settings you save are stored locally in your browser using Chrome's storage (<code>chrome.storage.local</code>). They stay on your device. They are never uploaded to the developer or to any third party. Your preferences (Light, Dark or Auto, and your chosen colour) are stored locally in the same way. Removing the extension, or using "Clear all clips", deletes them.</p>
 
     <h2>3. Clipboard access</h2>
-    <p>Copyit reads your clipboard only when you press "Save clipboard" or paste into Copyit. It does not monitor the clipboard in the background. It writes to your clipboard only when you press Copy or use a "Copy as" option.</p>
+    <p><b>Chrome extension:</b> Copyit reads your clipboard only when you press "Save clipboard" or paste into Copyit. It does not monitor the clipboard in the background. It writes to your clipboard only when you press Copy or use a "Copy as" option. <b>Copyit for Windows</b> can also save what you copy automatically, but only if you switch that on (it is off by default); see section 7a.</p>
 
     <h2>4. Optional link preview</h2>
     <p>When you open a YouTube link in the Preview window, Copyit shows a small player page from socialmania99.com, which loads the video from YouTube. This happens only when you press Preview on a YouTube link. Nothing else is sent.</p>
@@ -73,6 +75,34 @@
     </ul>
     <p>Without a page tool switched on, Copyit has no access to website content.</p>
 
+    <h2>7a. Copyit for Windows</h2>
+    <p>Copyit for Windows is a desktop app (Microsoft Store, installer or portable file). It has no account, no server, no analytics, no advertising and no crash reporting. It does not send your clips, clipboard contents, screen pictures or settings to the developer or anyone else.</p>
+    <h3>Where your data is</h3>
+    <p>Your clips, images, tags, folders and settings are saved in a folder on your PC (the app's own data folder; Settings &gt; Desktop &amp; privacy tools shows the exact path and has an Open data folder button). Uninstalling the Store version removes it. The Delete all Copyit data button erases everything at once.</p>
+    <h3>Clipboard</h3>
+    <ul>
+      <li><b>Save what I copy automatically</b> is <b>off by default</b>. You choose it on first start or later in Settings. When on, Copyit checks the clipboard about once a second on your PC and saves new text or pictures. Turn it off in Settings or from the tray icon at any time.</li>
+      <li>Copies marked "do not store" by password managers and Windows (for example 1Password, Bitwarden, KeePass) are skipped when <b>Skip copies from password managers</b> is on (default). You can also choose <b>Never auto-save sensitive clips</b>.</li>
+      <li><b>Clear the clipboard after copying a sensitive clip</b> (default 30 seconds) removes a copied secret from the Windows clipboard if it is still there.</li>
+    </ul>
+    <h3>Sensitive-content detection</h3>
+    <p>Copyit checks each clip on your PC for passwords, API keys and tokens, card numbers, bank accounts and UPI IDs, Aadhaar, PAN and social security numbers, recovery phrases and one-time codes (and, if you choose, email addresses, phone numbers and words you list). Matching clips are blurred with a Reveal button. The check is local code with no network access. You can switch it off, switch categories off, or turn blurring off. <b>Also check pictures</b> (off by default) reads text in saved pictures on your PC to do the same for images.</p>
+    <h3>Copy text from screen</h3>
+    <p>When you press the shortcut and drag a box, Copyit takes a picture of that screen, keeps it in memory, reads the selected area with a text reader bundled in the app and discards the picture. The picture is never written to disk or sent anywhere. The text is copied and, if "Keep text read from the screen" is on, saved to your list.</p>
+    <h3>Screenshots, screen recording, webcam, microphone and live streaming (Capture Studio)</h3>
+    <p>These features run only when you press a button or your own shortcut. Screenshots are saved to your Pictures\Copyit folder (or the folder you choose), copied to the clipboard and, if you leave that option on, added to your Copyit list. Recordings are saved to Videos\Copyit. A visible bar with a red dot and a Stop button stays on screen while a recording runs. The webcam and microphone are used only if you switch on the webcam picture-in-picture or choose microphone narration; Windows shows its own camera and microphone indicators and privacy switches. Nothing is recorded in the background and nothing is uploaded. <b>Live streaming</b> is optional: it sends your picture and sound only to the server address you type in, using the free ffmpeg program that you install yourself. The stream key you paste is kept in memory while the window is open and is never saved.</p>
+    <h3>Floating window</h3>
+    <p>The small floating Copyit window shows the same clips as the dashboard, from the same data folder on your PC. It adds no new data collection.</p>
+    <h3>Privacy tools</h3>
+    <p>Privacy screen blurs every clip until you point at it. Hide Copyit from screenshots and screen sharing makes Copyit's windows blank in recordings and shares. Cover the window when I switch to another app blurs it when it loses focus. Auto-delete removes sensitive clips after a time you choose; pinned and starred clips are kept.</p>
+    <h3>Network use</h3>
+    <p>The Windows app makes no network requests of its own. If you open a link, Copyit hands it to your default browser. If you press Preview on a web link, that page loads in a separate preview window straight from the website, like a browser tab, and the website sees a normal web request. Updates to the Store version are delivered by Microsoft Store; Microsoft's privacy statement applies to that service.</p>
+    <h3>Windows permissions</h3>
+    <ul>
+      <li><code>runFullTrust</code>: lets the packaged desktop app run as a normal Windows program (tray icon, global shortcuts, clipboard access, screen capture for text reading). Copyit declares no other capability: no location, camera, microphone, contacts, files or network-server capability.</li>
+      <li>Start with Windows is off by default. In the Store version you switch it on in Windows Settings &gt; Apps &gt; Startup.</li>
+    </ul>
+
     <h2>8. Support links</h2>
     <p>The heart icon opens donation pages (such as PayPal or Ko-fi) in a new tab. Those sites have their own privacy policies. Copyit shares no data with them.</p>
 
@@ -85,8 +115,8 @@
     <h2>11. Contact</h2>
     <p>Questions, support or feedback? Email <a href="mailto:socialmania99@gmail.com">socialmania99@gmail.com</a>.</p>
   </div></div></main>
-<footer><div class="wrap"><div><b style="color:var(--ink)">Copyit</b> &middot; Private clipboard history for Chrome &middot; v1.2.1</div>
-<nav><a href="./">Home</a><a href="docs.html">Docs &amp; Guide</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/Socialmania99/Copyit">GitHub</a><a href="mailto:socialmania99@gmail.com">Support &amp; feedback</a></nav></div></footer>
+<footer><div class="wrap"><div><b style="color:var(--ink)">Copyit</b> &middot; Private clipboard history for Chrome and Windows &middot; v1.2.1</div>
+<nav><a href="./">Home</a><a href="windows.html">Windows</a><a href="docs.html">Docs &amp; Guide</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/Socialmania99/Copyit">GitHub</a><a href="mailto:socialmania99@gmail.com">Support &amp; feedback</a></nav></div></footer>
 <script>
 (function(){var r=document.documentElement,b=document.getElementById('themeBtn');
 function cur(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
