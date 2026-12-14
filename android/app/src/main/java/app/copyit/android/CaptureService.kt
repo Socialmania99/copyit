@@ -122,11 +122,11 @@ class CaptureService : Service() {
                 val raw = Bitmap.createBitmap(w + rowPad / pl.pixelStride, h, Bitmap.Config.ARGB_8888); raw.copyPixelsFromBuffer(pl.buffer)
                 var bmp = Bitmap.createBitmap(raw, 0, 0, w, h)
                 if (region != null) { val rr = Rect(region).also { it.intersect(0, 0, w, h) }; if (rr.width() > 8 && rr.height() > 8) bmp = Bitmap.createBitmap(bmp, rr.left, rr.top, rr.width(), rr.height()) }
-                img.close(); vd.release(); ir.close(); th.quitSafely()
+                img.close(); vd?.release(); ir.close(); th.quitSafely()
                 ui.post { finishShot(bmp) }
             } catch (e: Exception) { img.close(); ui.post { fail("Could not take the screenshot: " + e.message) } }
         }, hd)
-        ui.postDelayed({ if (!done) { done = true; try { vd.release(); ir.close() } catch (_: Exception) { }; th.quitSafely(); fail("Nothing was captured. Some screens block screenshots.") } }, 4000)
+        ui.postDelayed({ if (!done) { done = true; try { vd?.release(); ir.close() } catch (_: Exception) { }; th.quitSafely(); fail("Nothing was captured. Some screens block screenshots.") } }, 4000)
     }
     private fun finishShot(bmp: Bitmap) {
         Thread {

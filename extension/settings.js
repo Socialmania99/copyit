@@ -33,7 +33,7 @@
 /* custom colour: build a background gradient (2 colours), pick a style and angle; the accent follows the strongest colour */
 (() => {
   const T = window.CopyitTheme, $ = id => document.getElementById(id); if (!T || !$('gp')) return;
-  const SW = ['#111111', '#8a8a8a', '#ee2233', '#c726d9', '#2b46f0', '#14a7e8', '#12b865', '#5cf021', '#ffd91a', '#f26a1b'];
+  const SW = ['#111111', '#ffffff', '#8a8a8a', '#ee2233', '#c726d9', '#2b46f0', '#14a7e8', '#12b865', '#5cf021', '#ffd91a', '#f26a1b'];
   const STY = [['linear', 'Linear'], ['diagonal', 'Diagonal']];
   const DEF = { stops: ['#1f2147', '#13a8e8'], style: 'linear', angle: 178 };
   let g = JSON.parse(JSON.stringify(T.gget() || DEF)), sel = 0;
