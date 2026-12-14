@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="save" android:enabled="true" android:icon="@drawable/ic_tile" android:shortcutShortLabel="@string/shortcut_save">
+        <intent android:action="app.copyit.android.SAVE" android:targetPackage="app.copyit.android" android:targetClass="app.copyit.android.ClipboardActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="shot" android:enabled="true" android:icon="@drawable/ic_tile" android:shortcutShortLabel="@string/shortcut_shot">
+        <intent android:action="app.copyit.android.OPEN" android:data="copyit://app/capture.html#shot" android:targetPackage="app.copyit.android" android:targetClass="app.copyit.android.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="rec" android:enabled="true" android:icon="@drawable/ic_tile" android:shortcutShortLabel="@string/shortcut_rec">
+        <intent android:action="app.copyit.android.OPEN" android:data="copyit://app/capture.html#rec" android:targetPackage="app.copyit.android" android:targetClass="app.copyit.android.MainActivity" />
+    </shortcut>
+</shortcuts>

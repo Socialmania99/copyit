@@ -1,0 +1,65 @@
+/* Copyit for Android: phone layout on top of the unchanged Copyit UI. Same colours, same cards, same icons. */
+:root.android{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html.android,html.android body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html.android body{padding-top:var(--sat);padding-left:var(--sal);padding-right:var(--sar);-webkit-text-size-adjust:100%}
+html.android *{-webkit-touch-callout:none}
+html.android input,html.android textarea,html.android [contenteditable],html.android pre,html.android .tx{-webkit-user-select:text;user-select:text}
+html.android button,html.android .btn,html.android .ib,html.android select,html.android summary,html.android [role=button]{min-height:44px}
+html.android .ib{min-width:44px}
+html.android .switch{min-width:44px;min-height:26px}
+
+/* ---- dashboard on a phone ---- */
+@media (max-width:760px){
+  html.android .wrap{padding:12px 14px calc(88px + var(--sab));max-width:100%}
+  html.android .hero{flex-direction:column;align-items:stretch;gap:12px;padding:14px;border-radius:20px}
+  html.android .hero .brand{gap:12px;flex:0 0 auto}
+  html.android .hero .brand p{display:none}
+  html.android .hero h1{font-size:26px}
+  html.android .hero .logo.big img{width:48px;height:48px}
+  html.android .hero .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+  html.android .toolbar,html.android .filters,html.android .bar{flex-wrap:wrap;gap:8px}
+  html.android #search{min-width:0;width:100%;font-size:16px}
+  html.android input,html.android select,html.android textarea{font-size:16px}  /* stops Android zooming into fields */
+  html.android .grid,html.android #list,html.android .cards{grid-template-columns:1fr!important}
+  html.android .card,html.android .clip{border-radius:16px}
+  html.android dialog{width:min(100vw - 20px,560px);max-height:calc(100dvh - 24px - var(--sat) - var(--sab));margin:auto;border-radius:20px}
+  html.android .palette{left:10px!important;right:10px!important;width:auto!important}
+  html.android .sp-card{padding:14px}
+  html.android .set-row{gap:12px}
+  html.android #typeChips{scroll-snap-type:x proximity}
+  html.android #typeChips>*{scroll-snap-align:start}
+}
+@media (max-width:360px){html.android .hero h1{font-size:22px}html.android .wrap{padding-inline:10px}}
+@media (min-width:761px){html.android .wrap{padding-bottom:calc(96px + var(--sab))}}   /* tablets and foldables keep the desktop layout */
+@media (orientation:landscape) and (max-height:480px){html.android #droidBar{padding-block:4px}html.android #droidBar button span{display:none}}
+
+/* ---- bottom action bar ---- */
+#droidBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab,0px));z-index:40;display:flex;gap:2px;padding:6px;border-radius:24px;max-width:calc(100vw - 20px);width:max-content;
+  background:var(--card-solid,#fff);border:1px solid var(--line,rgba(0,0,0,.12));box-shadow:0 10px 30px -8px rgba(0,0,0,.35)}
+#droidBar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;min-height:52px;padding:4px 6px;border:0;border-radius:18px;background:transparent;color:var(--ink,#111);font:600 11px/1.1 inherit;font-family:inherit;cursor:pointer}
+#droidBar button .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#droidBar button:active{background:var(--hover,rgba(0,0,0,.08))}
+#droidBar button[aria-pressed=true]{background:var(--accent,#4f7cff);color:var(--on,#fff)}
+@media (max-width:360px){#droidBar button{min-width:50px}}
+
+/* ---- privacy cover + blur ---- */
+#privCover{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#fff);color:var(--ink,#111);font:600 15px system-ui}
+#privCover.on{display:flex}#privCover img{width:72px;height:72px;border-radius:18px}
+body.priv-all .blurred,body.priv-all .tx,body.priv-all .th{filter:blur(9px)}
+body.priv-all .item:active .tx,body.priv-all .fl-item:active .tx{filter:none}
+
+/* ---- Capture Studio + floating panel: phone sizes ---- */
+html.android body.capturepage .cp-main{padding-bottom:calc(120px + var(--sab))}
+html.android body.floatpage{padding:0;background:var(--card-solid,#fff)}
+html.android body.floatpage .fl-top{touch-action:none}
+html.android .fl-ib{min-width:40px;min-height:40px}
+html.android .fl-actions button{min-height:48px}
+html.android .fl-item{min-height:48px}
+.gp-sw button{width:36px;height:36px}
+@media (max-width:760px){
+  html.android .ib{min-width:40px;min-height:40px}
+  html.android .cp-brand p{display:none}
+  html.android .cp-top{padding:12px 14px 6px}
+  html.android .cp-tabs,html.android .cp-main{padding-left:14px;padding-right:14px}
+}
+html.android #donate{display:none!important}

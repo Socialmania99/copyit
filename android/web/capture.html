@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Copyit Capture Studio</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="capture.css">
+</head>
+<body class="capturepage">
+<header class="cp-top">
+  <button type="button" class="ib lg" id="cpBack" title="Back" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="cp-brand"><img src="icons/icon128.png" alt="" width="34" height="34"><div><h1>Capture Studio</h1><p>Screenshots, screen recording and live streaming. All on this phone.</p></div></div>
+  <button type="button" class="ib lg" id="cpTheme" title="Switch light or dark" aria-label="Switch light or dark"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+
+<nav class="cp-tabs" id="cpTabs" role="tablist" aria-label="Capture type">
+  <button type="button" role="tab" data-tab="shot" class="on">Screenshot</button>
+  <button type="button" role="tab" data-tab="rec">Record</button>
+  <button type="button" role="tab" data-tab="live">Live stream</button>
+</nav>
+
+<main class="cp-main">
+  <div class="cp-msg" id="cpMsg" role="status" aria-live="polite" hidden></div>
+
+  <section id="secShot" class="cp-sec">
+    <div class="cp-card">
+      <h2>Capture style</h2>
+      <div class="cp-chips" id="shotStyle" role="radiogroup" aria-label="Screenshot style">
+        <button type="button" data-style="screen" class="on" role="radio" aria-checked="true">Full screen</button>
+        <button type="button" data-style="window" role="radio" aria-checked="false">One app window</button>
+        <button type="button" data-style="region" role="radio" aria-checked="false">Region (drag a box)</button>
+      </div>
+      <p class="cp-note" id="styleNote"></p>
+      <div class="cp-row"><label>Wait before capture<select id="shotDelay"><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+        <label>Save as<select id="shotFmt"><option value="png">PNG (sharp)</option><option value="jpg">JPG (small)</option></select></label></div>
+      <p class="cp-note">Copyit steps aside, you get a short countdown to open the screen you want, then the picture is saved to Pictures/Copyit.</p>
+      <button type="button" class="btn primary cp-go" id="shotGo">Take screenshot</button>
+    </div>
+    <div class="cp-card" id="shotOut" hidden><h2>Saved</h2><img id="shotImg" alt="Screenshot preview"><p class="cp-note" id="shotPath"></p><div class="cp-row"><button type="button" class="btn sm" id="shotShow">Open</button><button type="button" class="btn sm" id="shotShare">Share</button></div></div>
+  </section>
+
+  <section id="secSource" class="cp-sec" hidden>
+    <div class="cp-card">
+      <h2>What to record</h2>
+      <div class="cp-chips" id="srcStyle" role="radiogroup" aria-label="Recording area">
+        <button type="button" data-style="screen" class="on" role="radio" aria-checked="true">Full screen</button>
+        <button type="button" data-style="window" role="radio" aria-checked="false">One app window</button>
+        <button type="button" data-style="region" role="radio" aria-checked="false">Region (drag a box)</button>
+      </div>
+      <p class="cp-note" id="srcNote"></p>
+    </div>
+    <div class="cp-card">
+      <h2>Sound</h2>
+      <div class="cp-chips" id="audioMode" role="radiogroup" aria-label="Sound">
+        <button type="button" data-a="none" class="on" role="radio" aria-checked="true">No sound</button>
+        <button type="button" data-a="system" role="radio" aria-checked="false">System audio</button>
+        <button type="button" data-a="mic" role="radio" aria-checked="false">Mic narration</button>
+        <button type="button" data-a="both" role="radio" aria-checked="false">System + mic</button>
+      </div>
+      <p class="cp-note" id="audioNote">System audio is what your phone plays (videos, games, music). Apps that block it stay silent. Mic narration records your voice.</p>
+    </div>
+    <div class="cp-card">
+      <h2>Webcam picture-in-picture</h2>
+      <label class="cp-switch"><span><b>Show my front camera in a corner</b><small>A small camera window floats on the screen and is part of the recording. You can drag it. Off by default.</small></span><input type="checkbox" class="switch" id="camOn"></label>
+      <div id="camOpts" hidden>
+        <div class="cp-row"><label>Corner<select id="camPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></label>
+          <label>Size<select id="camSize"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+          <label class="cp-check"><input type="checkbox" id="camMirror" checked> Mirror</label></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="secRec" class="cp-sec" hidden>
+    <div class="cp-card">
+      <h2>Quality</h2>
+      <div class="cp-row"><label>Picture<select id="recQ"><option value="small">Small file</option><option value="std">Standard</option><option value="high">High</option></select></label>
+        <label>Frames per second<select id="recFps"><option value="15">15</option><option value="24">24</option><option value="30">30</option><option value="60">60</option></select></label></div>
+      <button type="button" class="btn primary cp-go" id="recGo">Start recording</button>
+      <p class="cp-note">Android asks you to allow screen capture. While recording, a small bar with the timer, Pause and Stop floats on the screen. It is left out of the recording. You can also stop from the notification.</p>
+    </div>
+    <div class="cp-card" id="recOut" hidden><h2>Recording saved</h2><p class="cp-note" id="recPath"></p><div class="cp-row"><button type="button" class="btn sm" id="recShow">Play</button><button type="button" class="btn sm" id="recShare">Share</button></div><p class="cp-note">Saved as MP4 in Movies/Copyit. It plays on every phone and computer.</p></div>
+  </section>
+
+  <section id="secLive" class="cp-sec" hidden>
+    <div class="cp-card">
+      <h2>Where to stream</h2>
+      <p class="cp-note">Works with any service that gives you an RTMP address and a stream key (YouTube Live, Twitch, Facebook Live, Kick, your own server). Pick what to share above, then press Go live.</p>
+      <label class="cp-field">Server address<input id="lvUrl" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="rtmp://a.rtmp.youtube.com/live2"></label>
+      <label class="cp-field">Stream key<input id="lvKey" type="password" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste your stream key"></label>
+      <p class="cp-note">The key is kept only while this page is open. It is never saved.</p>
+      <label class="cp-switch"><span><b>Use my microphone</b><small>Adds your voice to the stream.</small></span><input type="checkbox" class="switch" id="lvMic" checked></label>
+      <div class="cp-row"><label>Video size<select id="lvH"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
+        <label>Speed (kbps)<select id="lvK"><option value="1500">1500 (slow internet)</option><option value="2500" selected>2500</option><option value="4500">4500</option><option value="6000">6000 (1080p)</option></select></label></div>
+      <button type="button" class="btn primary cp-go" id="lvGo">Go live</button>
+    </div>
+  </section>
+</main>
+
+<div class="cp-bar" id="cpBar" hidden>
+  <span class="dot" id="barDot"></span><b id="barTime">00:00</b><span class="cp-live" id="barLive" hidden>LIVE <i id="barKbps"></i></span>
+  <span class="grow"></span>
+  <button type="button" class="btn sm" id="barPause">Pause</button>
+  <button type="button" class="btn sm stop" id="barStop">Stop</button>
+</div>
+<script src="lib.js"></script>
+<script src="capture.js"></script>
+</body>
+</html>

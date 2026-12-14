@@ -1,0 +1,16 @@
+package app.copyit.android
+
+import android.content.Context
+import android.content.Intent
+import org.json.JSONObject
+
+/** Starts a capture job (screenshot, recording or live stream). Android needs its own permission screen first, so every job goes through ProjectionActivity. */
+object Capture {
+    fun launch(c: Context, job: JSONObject) {
+        c.startActivity(Intent(c, ProjectionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("job", job.toString()))
+    }
+    fun saveRecJob(c: Context, j: JSONObject) { c.getSharedPreferences("cap", 0).edit().putString("lastRec", j.toString()).apply() }
+    fun lastRecJob(c: Context): JSONObject = try { JSONObject(c.getSharedPreferences("cap", 0).getString("lastRec", null) ?: "") } catch (_: Exception) {
+        JSONObject().put("mode", "rec").put("style", "screen").put("audio", "none").put("fps", 30).put("quality", "std").put("cam", JSONObject().put("on", false))
+    }
+}

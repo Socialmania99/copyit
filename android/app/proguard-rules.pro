@@ -1,0 +1,2 @@
+-keepclassmembers class app.copyit.android.Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.pedro.** { *; }

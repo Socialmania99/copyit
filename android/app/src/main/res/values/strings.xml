@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Copyit</string>
+    <string name="save_to_copyit">Save to Copyit</string>
+    <string name="save_clipboard">Save clipboard</string>
+    <string name="shortcut_save">Save clipboard</string>
+    <string name="shortcut_shot">Screenshot</string>
+    <string name="shortcut_rec">Record screen</string>
+    <string name="shortcut_float">Floating Copyit</string>
+</resources>
