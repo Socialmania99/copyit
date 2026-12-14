@@ -84,7 +84,7 @@ class CaptureService : Service() {
                 "live" -> startLive(code, data)
                 else -> {
                     val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                    val p = mpm.getMediaProjection(code, data); proj = p
+                    val p = mpm.getMediaProjection(code, data) ?: run { fail("Android did not start screen capture."); return }; proj = p
                     p.registerCallback(object : MediaProjection.Callback() { override fun onStop() { ui.post { if (!stopping) stopAll(true) } } }, ui)
                     if (mode == "shot") shot(p) else record(p)
                 }
