@@ -15,6 +15,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
+      - name: Make gradlew runnable (Windows uploads drop the exec bit)
+        run: chmod +x gradlew
       - name: Debug APK (installs on any phone for testing)
         run: ./gradlew --no-daemon assembleDebug
       - name: Release bundle for Google Play (signed only if secrets exist)
