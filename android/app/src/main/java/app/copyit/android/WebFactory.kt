@@ -30,6 +30,7 @@ object WebFactory {
         val bridge = Bridge(c, kind, host)
         w.addJavascriptInterface(bridge, "CopyitNative")
         w.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(v: WebView, url: String?, f: android.graphics.Bitmap?) { if (kind == "main" && url != null && url.contains("capture.html")) FloatingService.collapse() }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(r.url)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val u = r.url.toString()

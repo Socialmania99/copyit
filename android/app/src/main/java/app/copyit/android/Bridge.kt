@@ -80,18 +80,18 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         "float:state" -> o("running" to (FloatingService.instance != null))
         "cmp:open" -> if (!overlayOk()) { askOverlay(); err("Allow “Display over other apps” first.") } else { FloatingService.start(c, true); o("ok" to true) }
         "cmp:mini", "cmp:top", "cmp:opacity", "cmp:state", "cmp:openDash", "float:drag" -> FloatingService.instance?.handle(ch, a)
-        "cap:openStudio" -> { c.startActivity(Intent(c, MainActivity::class.java).setAction("app.copyit.android.OPEN").setData(Uri.parse("copyit://app/capture.html#shot")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }
+        "cap:openStudio" -> { FloatingService.collapse(); c.startActivity(Intent(c, MainActivity::class.java).setAction("app.copyit.android.OPEN").setData(Uri.parse("copyit://app/capture.html#shot")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }
         "desk:shotRegion" -> { Capture.launch(c, o("mode" to "shot", "style" to "region", "delay" to 0, "fmt" to "png", "fromFloat" to true)); true }
         "desk:shotFull" -> { Capture.launch(c, o("mode" to "shot", "style" to "screen", "delay" to 1, "fmt" to "png", "fromFloat" to true)); true }
-        "cap:ocrScreen" -> { Capture.launch(c, o("mode" to "shot", "style" to "region", "delay" to 0, "fmt" to "png", "ocr" to true, "fromFloat" to true)); true }
+        "cap:ocrScreen" -> { FloatingService.hideForCapture(); Capture.launch(c, o("mode" to "shot", "style" to "region", "delay" to 0, "fmt" to "png", "ocr" to true, "fromFloat" to true)); true }
         "desk:toggleRecord" -> { if (CaptureService.status().optString("state") != "idle") c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_STOP)) else Capture.launch(c, Capture.lastRecJob(c).put("fromFloat", true)); true }
         // capture studio
         "cap:caps" -> o("sdk" to Build.VERSION.SDK_INT, "sysAudio" to (Build.VERSION.SDK_INT >= 29), "appWindow" to (Build.VERSION.SDK_INT >= 34), "overlay" to overlayOk(),
             "camera" to c.packageManager.hasSystemFeature("android.hardware.camera.front"))
         "cap:status" -> CaptureService.status()
-        "cap:shot" -> { val j = a.getJSONObject(0).put("mode", "shot"); Capture.launch(c, j); o("ok" to true) }
-        "cap:rec" -> { val j = a.getJSONObject(0).put("mode", "rec"); Capture.saveRecJob(c, j); Capture.launch(c, j); o("ok" to true) }
-        "cap:streamStart" -> { val j = a.getJSONObject(0).put("mode", "live"); if (j.optString("style") == "region") err("Region is not available for live streaming. Choose full screen or one app window.") else { Capture.launch(c, j); o("ok" to true) } }
+        "cap:shot" -> { val j = a.getJSONObject(0).put("mode", "shot"); FloatingService.hideForCapture(); Capture.launch(c, j); o("ok" to true) }
+        "cap:rec" -> { val j = a.getJSONObject(0).put("mode", "rec"); Capture.saveRecJob(c, j); FloatingService.hideForCapture(); Capture.launch(c, j); o("ok" to true) }
+        "cap:streamStart" -> { val j = a.getJSONObject(0).put("mode", "live"); if (j.optString("style") == "region") err("Region is not available for live streaming. Choose full screen or one app window.") else { Capture.saveLiveJob(c, j); FloatingService.hideForCapture(); Capture.launch(c, j); o("ok" to true) } }
         "cap:recStop", "cap:streamStop" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_STOP)); null }
         "cap:recPause" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_PAUSE)); null }
         "cap:recResume" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_RESUME)); null }

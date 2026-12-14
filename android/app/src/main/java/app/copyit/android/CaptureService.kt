@@ -72,6 +72,7 @@ class CaptureService : Service() {
 
     private fun start(i: Intent) {
         job = try { JSONObject(i.getStringExtra("job") ?: "{}") } catch (_: Exception) { JSONObject() }
+        FloatingService.hideForCapture()
         val code = i.getIntExtra("code", 0)
         @Suppress("DEPRECATION") val data: Intent? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra("data", Intent::class.java) else i.getParcelableExtra("data")
         val mode = job.optString("mode"); val audio = job.optString("audio"); val camOn = job.optJSONObject("cam")?.optBoolean("on") == true

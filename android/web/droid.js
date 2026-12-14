@@ -85,7 +85,7 @@
         ${row('dtHide', 'Block screenshots and hide Copyit in recent apps', 'Copyit shows as a black box in screenshots, screen recordings, casts and the recent-apps list.')}
         ${row('dtCover', 'Cover Copyit when I leave the app', 'Blurs Copyit as soon as it goes to the background. Tap it to show again.')}
       </div>
-      <div class="sp-card"><h2>Floating Copyit</h2><p class="sp-sub">A small bubble that floats over other apps. Tap it for search, tap-to-copy clips, the eye icon and quick capture.</p>
+      <div class="sp-card"><h2>Floating Copyit</h2><p class="sp-sub">A small bubble that floats over other apps. Tap it for shortcuts: clips, screenshot, record, live stream and Studio. Swipe it left or right to tuck it into the screen edge, tap the small arrow to bring it back. It hides itself while you capture.</p>
         <div class="set-row nohover"><span><b>Show the floating bubble</b><small id="dtFloatNote">Needs “Display over other apps”. Copyit asks once, only when you switch this on.</small></span><input type="checkbox" id="dtFloat" class="switch"></div>
         ${row('dtFloatBoot', 'Bring the bubble back each time I open Copyit', 'Off = the bubble only runs when you start it.')}
         ${sel('dtFloatSize', 'Floating window size', 'How big the floating panel opens.', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']])}

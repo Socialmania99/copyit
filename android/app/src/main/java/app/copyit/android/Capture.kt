@@ -13,4 +13,7 @@ object Capture {
     fun lastRecJob(c: Context): JSONObject = try { JSONObject(c.getSharedPreferences("cap", 0).getString("lastRec", null) ?: "") } catch (_: Exception) {
         JSONObject().put("mode", "rec").put("style", "screen").put("audio", "none").put("fps", 30).put("quality", "std").put("cam", JSONObject().put("on", false))
     }
+    /** The last stream set-up (server, key, options), kept in the app's private storage so the floating live button can start it in one tap. Not backed up. */
+    fun saveLiveJob(c: Context, j: JSONObject) { c.getSharedPreferences("cap", 0).edit().putString("lastLive", j.toString()).apply() }
+    fun lastLiveJob(c: Context): JSONObject? = try { JSONObject(c.getSharedPreferences("cap", 0).getString("lastLive", null) ?: "").takeIf { it.optString("url").startsWith("rtmp") } } catch (_: Exception) { null }
 }
