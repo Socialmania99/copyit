@@ -1,5 +1,16 @@
 # Changelog
 
+## Android 1.2.1 - December 2026 (first release of Copyit for Android)
+- Added: Copyit for Android (`android/`), a native app that shows the same dashboard, preview, settings, themes and 13 languages as the extension and the Windows app. Android 8.0 or later; phones, tablets and Chromebooks. Google Play: coming soon; a test APK is on the Releases page.
+- Added: saving on Android: Save clipboard button, Quick Settings tile, Share to Copyit (text and images), "Save to Copyit" in the text-selection menu, optional save-on-open. (Android does not allow background clipboard reading.)
+- Added: sensitive-content detection with blur and Reveal, an eye icon on every saved clip, and an on/off switch for every privacy feature. Privacy screen, hide from screen capture, cover on focus loss, auto-clear of copied secrets, auto-delete of sensitive clips, delete-all-data.
+- Added: Capture Studio. Screenshots (full screen, one app window on Android 14+, or a dragged region; wait timer; PNG or JPG) and screen recording (full screen, window or region; system audio on Android 10+, microphone narration or both; optional front-camera picture-in-picture; pause and resume). Saved to Pictures/Copyit and Movies/Copyit.
+- Added: live streaming to any RTMP or RTMPS server (YouTube, Twitch, Facebook or your own), with optional microphone and camera window. Region is not available for live streaming.
+- Added: Floating Copyit: a round button over other apps with shortcuts for clips, screenshot, record, live stream and Studio. Swipe it left or right to tuck it into the screen edge and tap the arrow to bring it back. It hides by itself while you capture and when Studio opens.
+- Added: Copy text from pictures (on-device reader) for saved images.
+- Added: white in the custom colour swatches (extension, Windows and Android).
+- Changed: desktop-only items (global shortcuts, tray, start with Windows) are replaced by phone tools: tile, share menu, floating button and launcher shortcuts.
+
 ## Windows 1.2.1 - December 2026 (first release of Copyit for Windows)
 - Added: Copyit for Windows, a desktop app built from the same UI as the extension (`windows/`). Windows 10 1809 or later, x64 and ARM64; Microsoft Store package, installer and portable exe.
 - Added: Copy text from screen (`Ctrl+Shift+O`): drag a box over any text, read on the PC, copied and optionally saved.

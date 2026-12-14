@@ -26,12 +26,12 @@
 <a class="brand" href="./"><img src="logo.png" alt="" width="32" height="32">Copyit</a>
 <nav class="nav" aria-label="Main">
 <a href="./">Home</a>
-<a href="windows.html">Windows</a><a href="docs.html" class="keep">Docs &amp; Guide</a><a href="privacy.html" class="on keep">Privacy</a>
+<a href="windows.html">Windows</a><a href="android.html">Android</a><a href="docs.html" class="keep">Docs &amp; Guide</a><a href="privacy.html" class="on keep">Privacy</a>
 <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button>
 <a class="btn pri sm keep" href="https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh">Add to Chrome</a>
 </nav></div></header>
 
-<main class="wrap page"><div class="narrow"><h1>Privacy Policy</h1><p class="meta">Last updated: December 11, 2026 &middot; Copyit 1.2.1 for Chrome and for Windows</p><div class="prose">
+<main class="wrap page"><div class="narrow"><h1>Privacy Policy</h1><p class="meta">Last updated: December 11, 2026 &middot; Copyit 1.2.1 for Chrome, Windows and Android</p><div class="prose">
     <p class="sum">Copyit does not collect, transmit, sell or share any personal data. Everything you save stays on your device.</p>
 
     <p>This policy covers two products: the <b>Copyit Chrome extension</b> and <b>Copyit for Windows</b>. Where they differ, section 7a describes the Windows app.</p>
@@ -103,6 +103,31 @@
       <li>Start with Windows is off by default. In the Store version you switch it on in Windows Settings &gt; Apps &gt; Startup.</li>
     </ul>
 
+    <h2 id="android">7b. Copyit for Android</h2>
+    <p>Copyit for Android is a phone and tablet app (Google Play, coming soon, or the test APK on GitHub). It has no account, no server, no analytics, no advertising and no crash reporting. It does not send your clips, clipboard contents, screen pictures, recordings or settings to the developer or anyone else.</p>
+    <h3>Where your data is</h3>
+    <p>Your clips, images, tags, folders and settings are stored inside the app's private storage on your device. They are excluded from Android cloud backup and device transfer. Uninstalling the app or pressing <b>Delete all Copyit data</b> in Settings erases them. Screenshots and recordings you make are saved to Pictures/Copyit and Movies/Copyit, where you can see and delete them in your gallery or file manager.</p>
+    <h3>Clipboard</h3>
+    <p>Android does not allow apps to read the clipboard in the background. Copyit reads the clipboard only when you press <b>Save clipboard</b>, use the Quick Settings tile, share content to Copyit, use Save to Copyit in the text-selection menu, or switch on <b>Save the clipboard when Copyit opens</b> (off by default). <b>Clear the clipboard after copying a sensitive clip</b> removes a copied secret from the clipboard after the time you choose.</p>
+    <h3>Sensitive-content detection</h3>
+    <p>Copyit checks each clip on your device for passwords, keys and tokens, card numbers, bank accounts, identity numbers, recovery phrases and one-time codes (and, if you choose, email addresses, phone numbers and words you list). Matching clips are blurred with a Reveal button and an eye icon. The check is local code with no network access, and every part can be switched off. <b>Also check pictures</b> (off by default) reads text in saved pictures on your device with a text reader bundled in the app.</p>
+    <h3>Screenshots, screen recording, camera, microphone and live streaming (Capture Studio)</h3>
+    <p>These features run only when you press a button, a floating shortcut or a tile. Android shows its own screen-capture permission each time, and a notification stays visible while a recording or live stream runs, with a Stop button. System audio is recorded only if you choose it (Android 10 or later). The microphone is used only for microphone narration or a live stream with sound; the front camera only if you switch on the camera window. Nothing is recorded in the background and nothing is uploaded. <b>Live streaming</b> is optional: it sends your screen picture and sound only to the RTMP address you type, using the stream key you enter. The stream key and address are kept in the app's private storage on your device so the live shortcut can start your stream in one tap, and you can clear them by deleting all data.</p>
+    <h3>Floating button</h3>
+    <p>The floating button is shown over other apps only if you switch it on and allow <b>Display over other apps</b>. It shows your own clips from the same on-device storage and adds no data collection. It hides itself while you take a screenshot, record or stream.</p>
+    <h3>Privacy tools</h3>
+    <p>Privacy screen blurs every clip until you tap it. Hide Copyit from screenshots and screen recording makes Copyit's screens blank in captures. Cover when I switch apps blurs it when it loses focus. Auto-delete removes sensitive clips after a time you choose; pinned and starred clips are kept.</p>
+    <h3>Network use</h3>
+    <p>The Android app makes no network requests of its own except a live stream you start. If you open a link, Copyit hands it to your browser. If you press Preview on a web link, that page loads from the website like a browser tab, and the website sees a normal web request.</p>
+    <h3>Android permissions</h3>
+    <ul>
+      <li><code>POST_NOTIFICATIONS</code>, <code>FOREGROUND_SERVICE</code> (media projection, microphone, camera, special use): the visible notification while the app captures your screen, records sound, shows the camera window or keeps the floating button running.</li>
+      <li><code>SYSTEM_ALERT_WINDOW</code> (Display over other apps): the floating button, the region box and the camera window. Asked only when you switch these on.</li>
+      <li><code>RECORD_AUDIO</code>: microphone narration and live-stream sound. Asked only when you choose them.</li>
+      <li><code>CAMERA</code>: the front-camera window while recording or streaming. Asked only when you switch it on.</li>
+      <li><code>INTERNET</code>: live streaming to a server you choose, opening links and web previews.</li>
+    </ul>
+
     <h2>8. Support links</h2>
     <p>The heart icon opens donation pages (such as PayPal or Ko-fi) in a new tab. Those sites have their own privacy policies. Copyit shares no data with them.</p>
 
@@ -115,8 +140,8 @@
     <h2>11. Contact</h2>
     <p>Questions, support or feedback? Email <a href="mailto:socialmania99@gmail.com">socialmania99@gmail.com</a>.</p>
   </div></div></main>
-<footer><div class="wrap"><div><b style="color:var(--ink)">Copyit</b> &middot; Private clipboard history for Chrome and Windows &middot; v1.2.1</div>
-<nav><a href="./">Home</a><a href="windows.html">Windows</a><a href="docs.html">Docs &amp; Guide</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/Socialmania99/Copyit">GitHub</a><a href="mailto:socialmania99@gmail.com">Support &amp; feedback</a></nav></div></footer>
+<footer><div class="wrap"><div><b style="color:var(--ink)">Copyit</b> &middot; Private clipboard history for Chrome, Windows and Android &middot; v1.2.1</div>
+<nav><a href="./">Home</a><a href="windows.html">Windows</a><a href="android.html">Android</a><a href="docs.html">Docs &amp; Guide</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/Socialmania99/Copyit">GitHub</a><a href="mailto:socialmania99@gmail.com">Support &amp; feedback</a></nav></div></footer>
 <script>
 (function(){var r=document.documentElement,b=document.getElementById('themeBtn');
 function cur(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}

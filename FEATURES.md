@@ -32,3 +32,13 @@
 | Windows | Tray, optional start with Windows, jump-list tasks, single instance |
 | Your data | One folder on your PC, atomic saves with backup copy, no network use |
 
+## Copyit for Android (1.2.1)
+| Area | What it does |
+|---|---|
+| Saving | Save clipboard button, Quick Settings tile, Share to Copyit, text-selection menu, optional save-on-open. Android blocks background clipboard reading, so nothing is saved until you ask |
+| Dashboard | Same dashboard, search, #tags, folders, pins, stars, preview and edit, backup and restore, 13 languages, light, dark and auto |
+| Sensitive content | Detects secrets, cards, bank accounts, Aadhaar, PAN, SSN, recovery phrases, one-time codes, optional contact details and your own words. Blurred with Reveal and an eye icon on every clip. Each feature has an on/off switch |
+| Capture Studio | Screenshots and screen recording: full screen, app window (Android 14+) or region; system audio, mic narration or both; front-camera picture-in-picture; pause and resume; live streaming to RTMP servers |
+| Floating Copyit | Round button over other apps with shortcuts (clips, screenshot, record, live, Studio); swipe to the edge to hide, arrow to bring back; hides while capturing |
+| Privacy tools | Privacy screen, hide from screen capture, cover on focus loss, clear clipboard after copying a secret, auto-delete sensitive clips, delete all data |
+| Your data | Stored inside the app on your phone, excluded from Android cloud backup, no analytics, no ads |
