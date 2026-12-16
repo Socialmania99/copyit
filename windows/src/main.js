@@ -76,7 +76,8 @@ function serveApp(request) {
     const ui = !NO_UI_SCRIPT.has(rel);
     const headTag = '<script src="shim.js"></script>' + (ui ? '<link rel="stylesheet" href="desktop.css">' : '');
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + headTag) : headTag + html;
-    if (ui) html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, '<script src="desktop.js"></script></body>') : html + '<script src="desktop.js"></script>';
+    if (ui) html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, '<link rel="stylesheet" href="pro.css"></head>') : html;
+    if (ui) html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, '<script src="desktop.js"></script><script src="pro.js"></script></body>') : html + '<script src="desktop.js"></script><script src="pro.js"></script>';
     return new Response(html, { headers });
   }
   return new Response(fs.readFileSync(file), { headers });

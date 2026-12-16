@@ -14,7 +14,8 @@
     "dist:dir": "electron-builder --config electron-builder.config.js --win dir --x64",
     "e2e": "xvfb-run -a node test/e2e.js",
     "e2e:capture": "xvfb-run -a -s \"-screen 0 1600x900x24\" node test/e2e-capture.js",
-    "sync-ui": "python3 scripts/patch_ui.py"
+    "sync-ui": "python3 scripts/patch_ui.py",
+    "e2e:pro": "node test/e2e-pro.js"
   },
   "devDependencies": {
     "electron": "^33.2.0",

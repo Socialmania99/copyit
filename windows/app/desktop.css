@@ -42,3 +42,7 @@ body.popup .top .brand{min-width:0;flex:1 1 auto}
 body.popup .top .brand>div:last-child{min-width:0}
 body.popup .top .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.popup .top .tools{flex:none}
+
+/* RTL (Arabic): the hover tooltips of the popup and side panel stuck out to the left and made the page scroll sideways */
+[dir=rtl] .info .tip{right:auto;left:0}
+html:has(body.popup),body.popup{overflow-x:hidden}

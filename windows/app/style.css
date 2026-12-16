@@ -689,7 +689,7 @@ a.dn{text-decoration:none}
 
 
 /* ───────────── Clean UI: no animation, plain background ───────────── */
-*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .aurora,.fx,.glow-bg,.fx-cursor{display:none!important}
 body{background:var(--bg)}
 /* Multicolor theme: flat colours, no gradients */
@@ -707,7 +707,7 @@ body{background:var(--bg)}
 
 :root[data-theme=mono][data-mode=dark] .logo path{stroke:#111}
 @media (prefers-color-scheme:dark){:root[data-theme=mono]:not([data-mode]) .logo path{stroke:#111}}
-.logo,.tile,.bubble,.btn.primary,.fab,.btn,.ib,.dn-badge{box-shadow:none!important;filter:none!important}
+
 .logo::after{display:none}
 
 .datasec h3{margin:14px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
