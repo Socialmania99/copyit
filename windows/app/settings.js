@@ -30,43 +30,25 @@
   })();
   show(location.hash.slice(1));
 })();
-/* custom colour: build a background gradient (2 colours), pick a style and angle; the accent follows the strongest colour */
+/* theme colour: ten gradient swatches. The chosen gradient colours buttons, active chips and highlights; backgrounds stay plain white or black. */
 (() => {
-  const T = window.CopyitTheme, $ = id => document.getElementById(id); if (!T || !$('gp')) return;
-  const SW = ['#111111', '#ffffff', '#8a8a8a', '#ee2233', '#c726d9', '#2b46f0', '#14a7e8', '#12b865', '#5cf021', '#ffd91a', '#f26a1b'];
-  const STY = [['linear', 'Linear'], ['diagonal', 'Diagonal']];
-  const DEF = { stops: ['#1f2147', '#13a8e8'], style: 'linear', angle: 178 };
-  let g = JSON.parse(JSON.stringify(T.gget() || DEF)), sel = 0;
-  if (g.stops.length > 2) g.stops = [g.stops[0], g.stops[g.stops.length - 1]];
-  if (g.style !== 'diagonal') g.style = 'linear';
-  const hsv = hex => { const [r, gg, b] = T.hex2rgb(hex), mx = Math.max(r, gg, b) / 255, mn = Math.min(r, gg, b) / 255, [h] = T.rgb2hsl([r, gg, b]); return [h, mx ? (mx - mn) / mx * 100 : 0, mx * 100]; };
-  const hex = (h, s, v) => { s /= 100; v /= 100; const l = v * (1 - s / 2), sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l); return T.toHex(T.hsl2rgb(h, sl, l)); };
-  const saved = () => { T.gset(g); const acc = g.stops.map(x => ({ x, s: hsv(x) })).sort((a, b) => (b.s[1] * Math.min(1, b.s[2] / 50)) - (a.s[1] * Math.min(1, a.s[2] / 50)))[0].x; T.set(acc); };
-  function render(save) {
-    const cur = g.stops[sel], [h, s, v] = hsv(cur);
-    $('gpStops').innerHTML = g.stops.map((c, i) => `<span class="gp-st${i === sel ? ' on' : ''}"><button type="button" data-i="${i}" style="background:${c}" aria-label="Colour ${i + 1} ${c}"></button></span>`).join('');
-    $('gpStyles').innerHTML = STY.map(([k, n]) => `<button type="button" data-st="${k}" class="${g.style === k ? 'on' : ''}" style="background:${T.gradCss({ ...g, style: k })}"><span>${n}</span></button>`).join('');
-    $('gpH').value = h; $('gpS').value = s; $('gpV').value = v;
-    $('gpH').style.setProperty('--sl', 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)');
-    $('gpS').style.setProperty('--sl', `linear-gradient(90deg,${hex(h, 0, v)},${hex(h, 100, v)})`);
-    $('gpV').style.setProperty('--sl', `linear-gradient(90deg,#000,${hex(h, s, 100)})`);
-    $('gpHex').value = cur; $('gpChip').style.background = cur;
-    $('gpAngle').value = g.angle; $('gpAngleV').textContent = g.angle + '°'; $('gpAngle').disabled = g.style !== 'linear';
-    document.querySelectorAll('#gpSw button').forEach(b => b.classList.toggle('on', b.dataset.c === cur));
-    if (save) saved();
-  }
-  const setCur = c => { g.stops[sel] = c; render(true); };
-  $('gpSw').innerHTML = SW.map(c => `<button type="button" data-c="${c}" style="background:${c}" title="${c}" aria-label="${c}"></button>`).join('');
-  $('gpSw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCur(b.dataset.c); });
-  $('gpStops').addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]'); if (b) { sel = +b.dataset.i; render(false); }
+  const T = window.CopyitTheme, host = document.getElementById('themeSw'); if (!T || !host) return;
+  const THEMES = [
+    ['Ruby', '#ef4444', '#a4161a'], ['Sunset', '#ffb347', '#ff4f9a'], ['Mint', '#14b8a6', '#4ade80'], ['Ocean', '#4f86f7', '#1e3a8a'],
+    ['Sky', '#9cc3ff', '#5b9bff'], ['Violet', '#a855f7', '#ec4899'], ['Lime', '#22c55e', '#f5d90a'], ['Amber', '#fbbf24', '#f59e0b'],
+    ['Flame', '#fb923c', '#dc2626'], ['Cyan', '#22d3ee', '#3b82f6'], ['Mono', '#1c1c1f', '#9a9aa2', true]
+  ];
+  const cur = () => { const g = T.gget(); return g ? THEMES.findIndex(t => g.stops[0] === t[1] && g.stops[1] === t[2]) : -1; };
+  const paint = () => {
+    const sel = cur();
+    host.innerHTML = THEMES.map((t, i) => `<button type="button" role="radio" aria-checked="${i === sel}" class="${i === sel ? 'on' : ''}" data-i="${i}" title="${t[0]}" aria-label="${t[0]}" style="background:linear-gradient(180deg,${t[1]},${t[2]})"></button>`).join('');
+  };
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const t = THEMES[+b.dataset.i];
+    if (b.classList.contains('on')) { T.gset(null); T.set(''); } else { T.gset({ stops: [t[1], t[2]], style: 'linear', angle: 180, raw: !!t[3] }); T.set(''); }
+    paint();
   });
-  $('gpStyles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { g.style = b.dataset.st; render(true); } });
-  const slide = () => setCur(hex(+$('gpH').value, +$('gpS').value, +$('gpV').value));
-  ['gpH', 'gpS', 'gpV'].forEach(id => $(id).addEventListener('input', slide));
-  $('gpHex').addEventListener('input', e => { let v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { g.stops[sel] = v.toLowerCase(); const keep = e.target; render(true); keep.focus(); keep.value = v; } });
-  $('gpAngle').addEventListener('input', e => { g.angle = +e.target.value; render(true); });
-  $('gpSwap').addEventListener('click', () => { g.stops.reverse(); sel = g.stops.length - 1 - sel; render(true); });
-  $('gpReset').addEventListener('click', () => { T.gset(null); T.set(''); g = JSON.parse(JSON.stringify(DEF)); sel = 0; render(false); });
-  render(false);
+  paint();
+  addEventListener('storage', paint);
 })();

@@ -76,5 +76,5 @@ t('ffmpeg args flv', () => { const a = streamArgs('rtmp://h/live/k', { height: 7
 t('ffmpeg args srt', () => { const a = streamArgs('srt://h:1', {}); assert.ok(a.includes('mpegts')); });
 t('ffmpeg args are clamped', () => { const a = streamArgs('rtmp://h/l/k', { height: 99999, fps: 1000, kbps: 99999999 }); assert.ok(a.includes('scale=-2:720,format=yuv420p') && a.includes('12000k') && a.includes('30')); });
 t('lib has new defaults', () => { const d = core.lib.DEFAULT_SETTINGS; assert.strictEqual(d.clickReveal, true); assert.ok(d.floatHotkey && d.shotHotkey && d.recHotkey); });
-t('white swatch present', () => { assert.ok(/'#ffffff'/.test(require('fs').readFileSync(require('path').join(__dirname, '../app/settings.js'), 'utf8'))); });
+t('theme swatches present (incl. mono)', () => { const s = require('fs').readFileSync(require('path').join(__dirname, '../app/settings.js'), 'utf8'); assert.ok(/'Mono'/.test(s) && /themeSw/.test(s) && !/gpHex/.test(s)); });
 console.log(`\n${n} passed`);

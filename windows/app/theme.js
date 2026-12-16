@@ -6,7 +6,7 @@
   const hsl2rgb = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h / 60 % 2 - 1)), m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r, g, b].map(v => Math.round((v + m) * 255)); };
   const toHex = a => '#' + a.map(v => v.toString(16).padStart(2, '0')).join('');
   const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-  const VARS = ['--grad', '--acc-l', '--accent-soft', '--accent-rgb', '--g1', '--g2', '--g3', '--b1', '--b2', '--b3', '--on', '--hover'];
+  const VARS = ['--accent', '--grad', '--acc-l', '--accent-soft', '--accent-rgb', '--g1', '--g2', '--g3', '--b1', '--b2', '--b3', '--on', '--hover'];
   function apply(hex) {
     VARS.forEach(v => root.style.removeProperty(v));
     if (!/^#[0-9a-f]{6}$/i.test(hex || '')) { if (root.dataset.theme === 'custom') delete root.dataset.theme; if (gget()) applyGrad(gget()); return false; }
@@ -32,7 +32,7 @@
   const gget = () => { try { const g = JSON.parse(localStorage.getItem(GK) || 'null'); return g && Array.isArray(g.stops) && g.stops.length >= 2 ? g : null; } catch { return null; } };
   /* keep each colour vivid but readable as a button: not too dark, not too pale */
   const lift = hex => { const [h, s, l] = rgb2hsl(hex2rgb(hex)); return toHex(hsl2rgb(h, Math.max(s, .45), Math.min(.6, Math.max(.4, l)))); };
-  const stops2 = g => { const st = g.stops.length > 2 ? [g.stops[0], g.stops[g.stops.length - 1]] : g.stops; return st.map(lift); };
+  const stops2 = g => { const st = g.stops.length > 2 ? [g.stops[0], g.stops[g.stops.length - 1]] : g.stops; return g.raw ? st : st.map(lift); };
   function gradCss(g) {
     if (!g) return '';
     const c = stops2(g), a = g.style === 'diagonal' ? 135 : (Number.isFinite(+g.angle) ? +g.angle : 178);
@@ -47,6 +47,7 @@
     const st = (k, v) => root.style.setProperty(k, v);
     st('--g1', c[0]); st('--g2', mid); st('--g3', c[1]); st('--grad', gradCss(g));
     st('--on', (lum(hex2rgb(c[0])) + lum(hex2rgb(c[1]))) / 2 > .5 ? '#14161d' : '#fff');
+    st('--accent', mid); st('--accent-rgb', hex2rgb(mid).join(',')); st('--accent-soft', mid); st('--hover', `rgba(${hex2rgb(mid).join(',')},.12)`);
   }
   const gset = g => {
     try { g ? localStorage.setItem(GK, JSON.stringify(g)) : localStorage.removeItem(GK); } catch { }
