@@ -14,13 +14,14 @@ html.android{
 html.android body{font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:-.005em}
 html.android h1,html.android h2,html.android h3{letter-spacing:-.025em}
 
-/* ambient aurora behind everything (transform-only, cheap) */
-html.android body::before,html.android body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;opacity:.5;will-change:transform}
-html.android body::before{width:300px;height:300px;left:-90px;top:-80px;background:radial-gradient(circle,rgba(var(--accent-rgb),.55),transparent 70%);animation:drift1 16s ease-in-out infinite alternate}
-html.android body::after{width:260px;height:260px;right:-80px;top:120px;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 60%,transparent),transparent 70%);animation:drift2 19s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(70px,50px) scale(1.15)}}
-@keyframes drift2{to{transform:translate(-60px,90px) scale(1.1)}}
-html.android[data-mode=dark] body::before,html.android[data-mode=dark] body::after{opacity:.32}
+/* never allow sideways scrolling: keeps fixed dock/button glued to the screen */
+html.android{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+html.android body{overflow-x:clip;max-width:100%;position:relative}
+/* ambient aurora, kept fully inside the screen (no negative offsets) */
+html.android body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 34% at 8% 0%,rgba(var(--accent-rgb),.30),transparent 70%),radial-gradient(55% 30% at 100% 16%,color-mix(in srgb,var(--g1) 34%,transparent),transparent 70%);animation:aurora 9s ease-in-out infinite alternate}
+@keyframes aurora{from{opacity:.55}to{opacity:1}}
+html.android[data-mode=dark] body::before{opacity:.7}
 html.android body.dashboard,html.android body.settingspage,html.android body.capturepage{animation:pageIn .6s var(--soft) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
 
@@ -136,6 +137,7 @@ html.android .rip.rip-go::after{animation:ripple .65s var(--soft)}
   html.android dialog{left:0!important;right:0!important;top:auto!important;bottom:0!important;inset:auto 0 0 0!important;width:100%!important;max-width:100%!important;margin:0!important;
     max-height:calc(100dvh - 40px - var(--sat))!important;padding:26px 18px calc(16px + var(--sab));border:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;
     background:var(--card-solid);box-shadow:0 -24px 60px -20px rgba(8,10,30,.55);overflow:auto;transform:translateY(var(--sy,0px))}
+  html.android dialog{box-sizing:border-box;overflow-x:hidden}
   html.android dialog::before{content:"";position:absolute;left:50%;top:9px;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--hair);background:color-mix(in srgb,var(--ink) 22%,transparent)}
   html.android dialog[open]{animation:sheetUp .6s var(--spring)}
   html.android dialog.sheet-out{animation:sheetDown .26s ease-in forwards}
@@ -155,7 +157,8 @@ html.android .rip.rip-go::after{animation:ripple .65s var(--soft)}
   html.android .switch{appearance:none;-webkit-appearance:none}
 
   /* --- toasts drop in from the top --- */
-  html.android #toasts{top:calc(10px + var(--sat));bottom:auto;left:50%;z-index:99998}
+  html.android #toasts{top:calc(10px + var(--sat));bottom:auto;left:0;right:0;transform:none;width:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none;z-index:99998}
+  html.android .toast{max-width:100%;pointer-events:auto}
   html.android .toast{border-radius:var(--r-pill);padding:11px 18px 11px 12px;background:color-mix(in srgb,#14152a 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 18px 34px -12px rgba(0,0,0,.6);animation:toastIn .6s var(--spring) both}
   @keyframes toastIn{from{transform:translateY(-70px) scale(.85);opacity:0}}
   html.android .toast.out{animation:toastOut2 .3s ease-in forwards}
@@ -243,3 +246,38 @@ html.android .hero-top{display:flex;align-items:center;gap:14px}html.android .ab
   html.android .stats{grid-template-columns:repeat(4,1fr)}
   html.android .insights{flex-direction:row;align-items:stretch}html.android .insights .stats{flex:1.3}html.android .insights .chart-card{flex:1}
 }
+
+@media (max-width:900px){
+  /* preview sheet: title row, action row, wrapping footer: nothing can run off the right edge */
+  html.android .vw-head{flex-wrap:wrap;gap:8px 6px}
+  html.android .vw-head .vw-ttl{flex:1 1 0;min-width:0}
+  html.android .vw-head .vw-ttl h2{font-size:19px;overflow-wrap:anywhere}
+  html.android .vw-head .spacer{display:none}
+  html.android .vw-head .ib{flex:none;min-width:40px;width:40px;height:40px;border-radius:13px}
+  html.android .vw-head #vwMin,html.android .vw-head #vwMax,html.android .vw-head [id*=Min],html.android .vw-head [id*=Max]{display:none!important}
+  html.android dialog .dlg-foot{flex-wrap:wrap;justify-content:flex-end}
+  html.android dialog .dlg-foot .btn{flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap}
+  html.android dialog .dlg-foot .btn.sm{padding:0 14px}
+  html.android #viewDialog .vw-body{overflow:auto;-webkit-overflow-scrolling:touch}
+  html.android #viewDialog .vw-body *{max-width:100%}
+  html.android #viewDialog .vw-body img,html.android #viewDialog .vw-body video{max-width:100%;height:auto}
+  html.android #viewDialog .vw-body pre,html.android #viewDialog .vw-body .vw-text{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+html.android .seg .thumb{will-change:transform,width}
+@media (max-width:900px){
+  html.android #list>*,html.android .entry,html.android .entry .main{min-width:0;max-width:100%}
+  html.android .entry-top{flex-wrap:nowrap;overflow:hidden}
+  html.android .entry-top .when,html.android .entry-top .src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.android .entry-top .when{flex:none}html.android .entry-top .src{flex:0 1 auto}
+  html.android .entry-top .ib{flex:none}
+}
+@media (max-width:350px){
+  html.android .entry-top .src,html.android .entry-top .dotsep{display:none}
+  html.android .entry-top .ib{min-width:32px;width:32px;min-height:32px;height:32px}
+  html.android .entry-foot .ib{min-width:34px;width:34px}
+  html.android .hero h1{font-size:26px}html.android .hero .actions .btn{font-size:13.5px}
+  html.android #droidBar button{min-width:52px;font-size:10px}
+}
+html.android #viewDialog,html.android #viewDialog.sized,html.android #viewDialog.min{min-width:0!important;max-width:100%!important;resize:none!important}
+html.android #viewDialog .vw-grip,html.android #viewDialog .rz{display:none!important}
+html.android #viewDialog *{resize:none}

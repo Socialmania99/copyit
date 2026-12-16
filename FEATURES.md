@@ -1,4 +1,4 @@
-# Copyit features (1.2.1)
+# Copyit features (1.2.3)
 
 | Area | What it does |
 |---|---|
@@ -16,7 +16,7 @@
 | Themes | Light, dark, auto, and a gradient builder for buttons and highlights (2 colours, Linear or Diagonal, angle) |
 | Settings | General, Page tools, Privacy, Storage, Import/export, Danger zone, plus About Copyit under Support |
 
-## Copyit for Windows (1.2.1)
+## Copyit for Windows (1.2.3)
 
 | Area | What it does |
 |---|---|
@@ -32,7 +32,7 @@
 | Windows | Tray, optional start with Windows, jump-list tasks, single instance |
 | Your data | One folder on your PC, atomic saves with backup copy, no network use |
 
-## Copyit for Android (1.2.1)
+## Copyit for Android (1.2.3)
 | Area | What it does |
 |---|---|
 | Saving | Save clipboard button, Quick Settings tile, Share to Copyit, text-selection menu, optional save-on-open. Android blocks background clipboard reading, so nothing is saved until you ask |

@@ -1,4 +1,4 @@
-## Copyit for Windows 1.2.1
+## Copyit for Windows 1.2.3
 
 Private clipboard history for Windows. Same dashboard, popup, side panel and settings as the Chrome extension, plus desktop tools. Everything stays on your PC. No account, no ads, no tracking.
 
@@ -14,8 +14,8 @@ Private clipboard history for Windows. Same dashboard, popup, side panel and set
 - 13 languages, light and dark, backup and restore
 
 ### Downloads
-- `Copyit Setup 1.2.1.exe`: installer
-- `Copyit-Portable-1.2.1.exe`: no install needed
+- `Copyit Setup 1.2.3.exe`: installer
+- `Copyit-Portable-1.2.3.exe`: no install needed
 - Microsoft Store: see https://socialmania99.com/copyit/windows.html
 
 Requires Windows 10 (1809) or Windows 11, 64-bit. The installer is not code-signed, so Windows SmartScreen may ask you to confirm: choose *More info*, then *Run anyway*. The Microsoft Store version is signed by Microsoft.

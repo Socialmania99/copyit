@@ -34,6 +34,18 @@
     b.classList.remove('rip-go'); void b.offsetWidth; b.classList.add('rip-go'); tick(5);
   }, { passive: true });
 
+  /* ---------- segmented thumbs: keep them glued to the active button (fonts / rotation / resize) ---------- */
+  function segs() {
+    document.querySelectorAll('.seg').forEach(seg => {
+      const fit = () => { const act = seg.querySelector('button.on,button[aria-selected=true],button[aria-pressed=true]'), th = seg.querySelector('.thumb'); if (!act || !th || !act.offsetWidth) return; th.style.width = act.offsetWidth + 'px'; th.style.transform = 'translateX(' + act.offsetLeft + 'px)'; };
+      if (!seg.__fit) { seg.__fit = fit; try { new ResizeObserver(fit).observe(seg); } catch { } new MutationObserver(fit).observe(seg, { attributes: true, subtree: true, attributeFilter: ['class', 'aria-selected', 'aria-pressed'] }); }
+      fit();
+    });
+  }
+  segs(); addEventListener('load', segs); addEventListener('resize', segs); addEventListener('orientationchange', () => setTimeout(segs, 250));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(segs);
+  setTimeout(segs, 400); setTimeout(segs, 1500);
+
   /* ---------- header glass on scroll ---------- */
   let sc = false; addEventListener('scroll', () => { const s = scrollY > 24; if (s !== sc) { sc = s; document.body.classList.toggle('scrolled', s); } }, { passive: true });
 

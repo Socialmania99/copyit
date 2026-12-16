@@ -65,7 +65,7 @@ wr('settings.html', h)
 src = pathlib.Path(__file__).resolve().parent / 'desktop-tools.js'
 if src.exists(): wr('tools.js', src.read_text(encoding='utf8'))
 
-# --- 1.2.1 additions: eye icon (click to reveal / hide), white swatch, new defaults (Capture Studio, floating window)
+# --- 1.2.3 additions: eye icon (click to reveal / hide), white swatch, new defaults (Capture Studio, floating window)
 a = rd('app.js')
 if 'revtog' not in a:
     a = sub1(a, 'const topBtns = `<button class="ib" data-action="share"', 'const revBtn = (sens && settings.blur && settings.clickReveal !== false) ? `<button class="ib revtog${revealed.has(x.id) ? \' on\' : \'\'}" data-action="reveal" aria-pressed="${revealed.has(x.id)}" title="${revealed.has(x.id) ? \'Hide this clip again\' : \'Show this clip\'}">${revealed.has(x.id) ? ICON.eye : EYE_OFF}</button>` : \'\';\n  const topBtns = `${revBtn}<button class="ib" data-action="share"', 'eye icon')

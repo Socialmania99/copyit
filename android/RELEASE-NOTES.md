@@ -1,10 +1,11 @@
-## Copyit for Android 1.2.1 (first release, test build)
+## Copyit for Android 1.2.3 (first release, test build)
 
 Private clipboard history for Android phones, tablets and Chromebooks. Same dashboard and settings as the Chrome extension and the Windows app, plus phone tools. Everything stays on your device. No account, no ads, no tracking.
 
 **Google Play: coming soon.** This APK is for early testing. Please report problems at https://github.com/Socialmania99/Copyit/issues or socialmania99@gmail.com.
 
 ### Highlights
+- **New design**: redesigned screens with spring animations (count-up stats, stretchy dock, drag-to-close sheets); every screen fits phones from 320 px wide
 - **Save when you ask**: Save clipboard button, Quick Settings tile, Share to Copyit, text-selection menu, optional save-on-open
 - **Sensitive-content blur** with Reveal and an **eye icon** on every clip; every privacy feature has an on/off switch
 - **Capture Studio**: screenshots and screen recording (full screen, app window on Android 14+, or region), system audio, mic narration, camera picture-in-picture, live streaming to RTMP servers
@@ -13,7 +14,7 @@ Private clipboard history for Android phones, tablets and Chromebooks. Same dash
 - Light, dark and auto, 13 languages, custom colours (white included), backup and restore
 
 ### Install the test APK
-1. Download `Copyit-Android-1.2.1.apk` below on your phone.
+1. Download `Copyit-Android-1.2.3.apk` below on your phone.
 2. Open it and allow *Install unknown apps* for your browser or file manager when Android asks.
 3. Open Copyit and follow the first-run welcome. Floating button, camera and microphone are asked only when you switch those features on.
 

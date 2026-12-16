@@ -7,7 +7,7 @@ Open https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigm
 1. Get this repo (Code > Download ZIP, or `git clone https://github.com/Socialmania99/Copyit`).
 2. Go to `chrome://extensions` and switch on **Developer mode**.
 3. Press **Load unpacked** and select the `extension` folder.
-4. Open Settings inside Copyit and check it shows version 1.2.1.
+4. Open Settings inside Copyit and check it shows version 1.2.3.
 
 Requires Chrome 114 or newer.
 
@@ -21,8 +21,8 @@ Open **Tools** inside Copyit. Click to copy, Copy text from images and videos, a
 
 ## Copyit for Windows
 - **Microsoft Store**: search for Copyit, or open the link on https://socialmania99.com/copyit/windows.html and press Get.
-- **Installer**: download `Copyit Setup 1.2.1.exe` from the Releases page. If SmartScreen appears, choose More info, then Run anyway (the installer is not code-signed; the Store version is).
-- **Portable**: `Copyit-Portable-1.2.1.exe` runs without installing.
+- **Installer**: download `Copyit Setup 1.2.3.exe` from the Releases page. If SmartScreen appears, choose More info, then Run anyway (the installer is not code-signed; the Store version is).
+- **Portable**: `Copyit-Portable-1.2.3.exe` runs without installing.
 - **From source**: install Node.js 20, open `windows/`, run `run-windows.bat` (or `npm install` then `npm start`). Build files with `build-windows.bat`.
 
 First start shows a welcome screen. Choose whether to save copies automatically, blur sensitive clips and start with Windows. Everything can be changed in Settings > Desktop & privacy tools.

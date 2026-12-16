@@ -122,4 +122,4 @@ class Bridge(private val c: Context, private val kind: String, private val host:
     }
 }
 
-fun BuildConfig_VERSION(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "1.2.1" } catch (_: Exception) { "1.2.1" }
+fun BuildConfig_VERSION(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "1.2.3" } catch (_: Exception) { "1.2.3" }

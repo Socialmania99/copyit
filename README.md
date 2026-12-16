@@ -6,7 +6,9 @@ Private clipboard history for **Chrome, Windows and Android**. Save text, links,
 
 **Watch the full walkthrough (A to Z):** [YouTube](https://www.youtube.com/watch?v=yBsWLqtX6pM) · [copyit-demo.mp4](docs/copyit-demo.mp4) · [1 minute Short](https://www.youtube.com/shorts/EUDZ5jeeSEk)
 
-## What's new in 1.2.1
+## What's new in 1.2.3
+- **One version everywhere**: Chrome extension, Windows app and Android app are all 1.2.3.
+- **Android: new design and animations**: cleaner header, bento stats, redesigned clip cards, bottom-sheet dialogs, floating dock, spring animations, and a fix so every screen fits every phone width.
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.
 - **Stronger text reader**: reads the original picture (not a screenshot), handles colours, outlines, photos, columns and buttons, with several passes and a quality check.
 - **Copy from protected pages** (off by default): select, right-click and copy on sites that block it.

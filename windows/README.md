@@ -37,7 +37,7 @@ npm run e2e        # needs xvfb on Linux; drives the real app (UI, OCR, watcher,
 ## Build for the Microsoft Store (on Windows, or the included GitHub Action)
 1. Reserve the name **Copyit** in Partner Center. Open *Product identity* and copy the three values.
 2. `set APPX_IDENTITY_NAME=...`, `set APPX_PUBLISHER=CN=...`, `set APPX_PUBLISHER_NAME=...` (or add them as GitHub secrets).
-3. Run `build-windows.bat` (or the Action). Upload `dist\Copyit-1.2.1-x64.appx` and `-arm64.appx` in a new submission. The Store signs it.
+3. Run `build-windows.bat` (or the Action). Upload `dist\Copyit-1.2.3-x64.appx` and `-arm64.appx` in a new submission. The Store signs it.
 4. Fill the listing from `STORE-LISTING.md`.
 
 The Action also makes a normal installer (`Copyit Setup.exe`) and a portable `.exe` for use outside the Store.

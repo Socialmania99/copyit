@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 - December 2026 (Chrome extension, Windows and Android, all on the same version)
+- Changed: version number is now 1.2.3 everywhere (extension, Windows app, Android app, website, installers, store listings).
+- Added (Android): new look and feel. Header card with big Save and Add buttons, bento stat tiles, activity chart, sticky-free search and filters, redesigned clip cards, bottom-sheet dialogs, floating glass dock, top toasts, new switches, and matching Capture Studio, Settings and floating-window pages.
+- Added (Android): spring animations. Count-up stats, staggered card entrance, stretchy dock indicator that follows your finger, drag-down to close sheets, tap ripples, and a calm background glow. Respects the "reduce motion" setting.
+- Changed (Android): Floating Copyit is a round bubble only; swipe it to the screen edge to tuck it away and tap the arrow to bring it back; it hides while you screenshot, record or stream and when Studio opens; tap it for Clips, Screenshot, Record, Live and Studio shortcuts.
+- Fixed (Android): pages no longer scroll sideways, so the bottom bar and the plus button stay fixed; the Preview sheet (title, buttons, footer) fits every phone width from 320 px up; cards, chart labels and the filter pill fit small screens; the floating-window list rows no longer overflow.
+- Fixed (Android): build errors on screen-capture start and R8 shrinking; release bundle signing through GitHub Actions secrets.
+
 ## Android 1.2.1 - December 2026 (first release of Copyit for Android)
 - Added: Copyit for Android (`android/`), a native app that shows the same dashboard, preview, settings, themes and 13 languages as the extension and the Windows app. Android 8.0 or later; phones, tablets and Chromebooks. Google Play: coming soon; a test APK is on the Releases page.
 - Added: saving on Android: Save clipboard button, Quick Settings tile, Share to Copyit (text and images), "Save to Copyit" in the text-selection menu, optional save-on-open. (Android does not allow background clipboard reading.)
