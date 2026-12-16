@@ -1,0 +1,245 @@
+/* Copyit for Android · design v2 ("D3 Motion" language)
+   Phone-first layout, concentric radii, spring easing, glass surfaces. Pure styling: every id, class and feature of the Copyit UI is untouched.
+   Colours still come from the Copyit theme variables, so light / dark / auto and the custom colours (white included) keep working. */
+html.android{
+  --r-sheet:28px;--r-card:22px;--r-panel:18px;--r-tile:14px;--r-row:12px;--r-pill:999px;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.5%,1.067 22%,1.092 25.9%,1.075 30.4%,1.019 37.2%,.99 43.7%,.987 51%,1 70%,1);
+  --soft:cubic-bezier(.22,1,.36,1);
+  --glass:color-mix(in srgb,var(--card-solid) 78%,transparent);
+  --hair:color-mix(in srgb,var(--ink) 9%,transparent);
+  --lift:0 1px 2px rgba(10,12,30,.05),0 10px 26px -12px rgba(var(--accent-rgb),.28);
+  font-variant-numeric:tabular-nums;
+}
+html.android body{font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:-.005em}
+html.android h1,html.android h2,html.android h3{letter-spacing:-.025em}
+
+/* ambient aurora behind everything (transform-only, cheap) */
+html.android body::before,html.android body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;opacity:.5;will-change:transform}
+html.android body::before{width:300px;height:300px;left:-90px;top:-80px;background:radial-gradient(circle,rgba(var(--accent-rgb),.55),transparent 70%);animation:drift1 16s ease-in-out infinite alternate}
+html.android body::after{width:260px;height:260px;right:-80px;top:120px;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 60%,transparent),transparent 70%);animation:drift2 19s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(70px,50px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-60px,90px) scale(1.1)}}
+html.android[data-mode=dark] body::before,html.android[data-mode=dark] body::after{opacity:.32}
+html.android body.dashboard,html.android body.settingspage,html.android body.capturepage{animation:pageIn .6s var(--soft) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
+
+/* ---- press feedback: spring scale on everything tappable ---- */
+html.android :is(.btn,.ib,.chips button,.seg button,.entry,.stat,.fab,#droidBar button,.set-row,.cp-chip,.cp-tabs button,.fl-actions button,.fl-item,.tag,.fpill,.more,.reveal){
+  transition:transform .5s var(--spring),background-color .25s,box-shadow .3s,opacity .25s,color .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+html.android :is(.btn,.ib,.chips button,.fab,.cp-chip,.cp-tabs button,.fl-actions button,.reveal,.tag):active{transform:scale(.93);transition-duration:.12s}
+html.android :is(.entry,.stat,.set-row,.fl-item):active{transform:scale(.985);transition-duration:.12s}
+html.android .entry:hover,html.android .entry:hover .tile{transform:none}
+html.android .rip{position:relative;overflow:hidden}
+html.android .rip::after{content:"";position:absolute;left:var(--rx,50%);top:var(--ry,50%);width:10px;height:10px;margin:-5px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none}
+html.android .rip.rip-go::after{animation:ripple .65s var(--soft)}
+@keyframes ripple{0%{opacity:.28;transform:scale(1)}100%{opacity:0;transform:scale(34)}}
+
+/* ============ PHONE LAYOUT ============ */
+@media (max-width:900px){
+  html.android .wrap{padding:calc(10px) 14px calc(112px + var(--sab));max-width:100%}
+
+  /* --- header: brand + tools row, then two big actions --- */
+  html.android .hero{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 14px;padding:16px;border-radius:var(--r-sheet);
+    background:linear-gradient(150deg,color-mix(in srgb,var(--card-solid) 92%,transparent),color-mix(in srgb,var(--card-solid) 70%,transparent));
+    border:1px solid var(--card-edge);box-shadow:var(--lift);backdrop-filter:blur(22px) saturate(1.3);position:relative;overflow:hidden}
+  html.android .hero::before{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:var(--grad);opacity:.14;filter:blur(8px);pointer-events:none}
+  html.android .hero-top{display:flex;align-items:center;gap:10px;justify-content:space-between;position:relative}
+  html.android .hero .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+  html.android .hero .logo.big{flex:none;width:48px;height:48px;border-radius:var(--r-panel);display:grid;place-items:center;background:var(--card-solid);box-shadow:var(--lift);animation:logoPop .9s var(--spring) .15s both}
+  html.android .hero .logo.big img{width:34px;height:34px}
+  @keyframes logoPop{from{transform:scale(.4) rotate(-18deg);opacity:0}}
+  html.android .hero .eyebrow{display:none}
+  html.android .hero h1{font-size:30px;line-height:1;font-weight:800;margin:0}
+  html.android .hero .brand p{display:none}
+  html.android .ab-tools{display:flex;gap:6px;flex:none}
+  html.android .ab-tools .ib{min-width:40px;min-height:40px;width:40px;height:40px;border-radius:14px;background:var(--glass);border:1px solid var(--hair);box-shadow:none}
+  html.android .ab-tools .ib .i{width:19px;height:19px}
+  html.android .hero .actions{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:0;position:relative}
+  html.android .hero .actions .btn{height:52px;border-radius:var(--r-panel);font-size:14.5px;font-weight:700;justify-content:center;gap:8px}
+  html.android .hero .actions #saveClipboard{box-shadow:0 14px 26px -12px rgba(var(--accent-rgb),.8)}
+  html.android .hero .actions #manualAdd{background:var(--glass);color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+  html.android .hero .actions #manualAdd .i{color:var(--accent)}
+
+  html.android .banner{margin:0 0 14px;padding:11px 13px;border-radius:var(--r-panel);font-size:12px;background:var(--glass);border:1px solid var(--hair);box-shadow:none}
+
+  /* --- bento stats --- */
+  html.android .insights{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  html.android .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  html.android .stat{padding:12px;gap:11px;border-radius:var(--r-card);box-shadow:var(--lift);min-height:0}
+  html.android .stat .bubble{width:38px;height:38px;border-radius:13px;flex:none}
+  html.android .stat b{font-size:24px;line-height:1;font-weight:800;display:block;letter-spacing:-.03em}
+  html.android .stat span{font-size:11.5px;opacity:.75}
+  html.android .stat:nth-child(1){animation:cardIn .7s var(--spring) .05s both}html.android .stat:nth-child(2){animation:cardIn .7s var(--spring) .11s both}
+  html.android .stat:nth-child(3){animation:cardIn .7s var(--spring) .17s both}html.android .stat:nth-child(4){animation:cardIn .7s var(--spring) .23s both}
+  html.android .chart-card{padding:14px 14px 12px;border-radius:var(--r-card);box-shadow:var(--lift);animation:cardIn .7s var(--spring) .28s both}
+  html.android .chart{height:96px;gap:6px}
+  html.android .chart .bar{min-width:0;flex-wrap:nowrap;gap:4px}html.android .chart .bar em{font-size:10.5px;white-space:nowrap}
+  html.android .bar .fill{animation-timing-function:var(--spring)!important}
+  html.android .typebar{padding:14px;border-radius:var(--r-card);box-shadow:var(--lift);margin-bottom:12px}
+  @keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.95)}}
+
+  /* --- sticky glass search + filters --- */
+  html.android .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:0}
+  html.android .toolbar .search{flex:1 1 100%;order:1}
+  html.android .toolbar .seg{order:2}html.android #typeChips{order:3}html.android #count{order:4}html.android #sort{order:5}html.android .view{order:6}
+  html.android .search input{height:50px;border-radius:var(--r-panel);padding-left:44px;font-size:15.5px;background:var(--card-solid);border:1px solid var(--hair);box-shadow:var(--lift)}
+  html.android .search .i{left:15px;width:19px;height:19px}
+  html.android .seg{flex:1 1 100%;min-width:0;border-radius:var(--r-panel);padding:4px;box-shadow:none;background:var(--glass);border:1px solid var(--hair)}
+  html.android .seg button{flex:1;min-height:36px;padding:0 10px;border-radius:14px;font-size:13px}
+  html.android .seg .thumb{border-radius:14px}
+  html.android #sort{flex:0 0 auto;height:40px;min-height:40px;border-radius:var(--r-panel);padding:0 10px;background:var(--glass);border:1px solid var(--hair);max-width:128px;font-size:13px}
+  html.android .view{flex:0 0 auto;border-radius:var(--r-panel);background:var(--glass);border:1px solid var(--hair);padding:3px}
+  html.android .view button{min-width:34px;min-height:34px;border-radius:14px}
+  html.android #typeChips{flex:1 1 calc(100% + 28px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px;max-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  html.android #typeChips::-webkit-scrollbar{display:none}
+  html.android .chips button{min-height:38px;padding:0 14px;font-size:13px;background:var(--glass);border:1px solid var(--hair);box-shadow:none}
+  html.android .chips button.on{background:var(--grad);color:var(--on);border-color:transparent;box-shadow:0 10px 18px -10px rgba(var(--accent-rgb),.9)}
+  html.android #count{flex:1 1 0;min-width:0;padding:0 4px;font-size:11.5px;opacity:.7;white-space:normal}
+  html.android .tagbar{padding:0 0 8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+
+  /* --- clip cards --- */
+  html.android #list{display:flex!important;flex-direction:column;gap:12px}
+  html.android .entry{display:block;position:relative;margin:0;padding:14px 14px 12px;border-radius:var(--r-card);background:var(--card-solid);border:1px solid var(--hair);box-shadow:var(--lift);backdrop-filter:none}
+  html.android .entry.enter{animation:cardIn .75s var(--spring) var(--d,0ms) both}
+  html.android .entry .tile{position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:var(--r-tile);display:grid;place-items:center}
+  html.android .entry .main{display:block;min-width:0}
+  html.android .entry-top{display:flex;align-items:center;gap:5px;min-height:38px;margin:0 0 8px 48px;font-size:12px}
+  html.android .entry-top .when{font-weight:700;color:var(--accent)}
+  html.android .entry-top .src,html.android .entry-top .dotsep{opacity:.65}
+  html.android .entry-top .ib{min-width:36px;min-height:36px;width:36px;height:36px;border-radius:12px}
+  html.android .entry-top .ib .i,html.android .entry-foot .ib .i{width:18px;height:18px}
+  html.android .sens{display:inline-flex;margin:0 0 8px}
+  html.android .pv{position:relative;border-radius:var(--r-tile)}
+  html.android .entry-text{font-size:15px;line-height:1.5}
+  html.android .entry-text.code{font-size:12.5px;border-radius:var(--r-row)}
+  html.android .pv.blurred .entry-text,html.android .pv.blurred img,html.android .pv.blurred .tablewrap{filter:blur(8px)}
+  html.android .reveal{min-height:42px;padding:0 18px;border-radius:var(--r-pill);font-weight:700;box-shadow:0 12px 22px -10px rgba(var(--accent-rgb),.85);animation:revealPulse 2.6s ease-in-out infinite}
+  @keyframes revealPulse{50%{box-shadow:0 12px 22px -10px rgba(var(--accent-rgb),.85),0 0 0 8px rgba(var(--accent-rgb),.12)}}
+  html.android .pvrow{margin-top:10px}
+  html.android .pvrow .btn{width:100%;height:42px;justify-content:center;border-radius:var(--r-panel);background:color-mix(in srgb,var(--accent) 9%,var(--card-solid));border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink);box-shadow:none}
+  html.android .entry-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--hair)}
+  html.android .entry-foot .stat-line{flex:1 1 100%;order:-1;font-size:11px;opacity:.6;margin-bottom:4px}
+  html.android .entry-foot .spacer{flex:1}
+  html.android .entry-foot .ib{min-width:38px;min-height:38px;width:38px;height:38px;border-radius:13px}
+  html.android .entry .btn.copy{height:40px;min-height:40px;padding:0 18px;margin-left:6px;border-radius:var(--r-pill);font-size:14px;font-weight:700;gap:7px;box-shadow:0 12px 22px -10px rgba(var(--accent-rgb),.85)}
+  html.android .entry.is-pinned{box-shadow:var(--lift),0 0 0 1px transparent}
+  html.android .entry.removing{transition:all .45s var(--soft)}
+
+  /* --- FAB lifts above the dock --- */
+  html.android .dashboard .fab,html.android .fab{position:fixed;right:18px;bottom:calc(96px + var(--sab));width:58px;height:58px;z-index:45;border-radius:20px;box-shadow:0 18px 30px -10px rgba(var(--accent-rgb),.85);animation:fabIn .8s var(--spring) .5s both}
+  html.android .fab .i{width:26px;height:26px;transition:transform .5s var(--spring)}
+  html.android .fab:active .i{transform:rotate(90deg) scale(.9)}
+  @keyframes fabIn{from{transform:scale(0) rotate(-90deg)}}
+
+  /* --- bottom sheets instead of centred dialogs --- */
+  html.android dialog{left:0!important;right:0!important;top:auto!important;bottom:0!important;inset:auto 0 0 0!important;width:100%!important;max-width:100%!important;margin:0!important;
+    max-height:calc(100dvh - 40px - var(--sat))!important;padding:26px 18px calc(16px + var(--sab));border:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;
+    background:var(--card-solid);box-shadow:0 -24px 60px -20px rgba(8,10,30,.55);overflow:auto;transform:translateY(var(--sy,0px))}
+  html.android dialog::before{content:"";position:absolute;left:50%;top:9px;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--hair);background:color-mix(in srgb,var(--ink) 22%,transparent)}
+  html.android dialog[open]{animation:sheetUp .6s var(--spring)}
+  html.android dialog.sheet-out{animation:sheetDown .26s ease-in forwards}
+  @keyframes sheetUp{from{transform:translateY(100%)}}
+  @keyframes sheetDown{to{transform:translateY(100%)}}
+  html.android dialog::backdrop{background:rgba(10,10,30,.42);backdrop-filter:blur(8px);animation:fade2 .35s}
+  html.android dialog h2{font-size:20px;font-weight:800;margin-bottom:2px}
+  html.android dialog textarea{border-radius:var(--r-panel);font-size:16px;min-height:150px;padding:14px}
+  html.android dialog .dlg-foot{position:sticky;bottom:0;padding-top:12px;margin-top:6px;gap:8px}
+  html.android dialog .dlg-foot .btn{height:46px;min-height:46px;padding:0 20px;border-radius:var(--r-panel);font-weight:700}
+  html.android dialog .kbd{display:none}
+  html.android #viewDialog[open]{height:min(92dvh,900px)!important;display:flex;flex-direction:column}
+  html.android #viewDialog .vw-body{flex:1;min-height:0}
+  html.android #viewDialog #vwMax,html.android #viewDialog .vw-grip,html.android #viewDialog [data-size]{display:none!important}
+  html.android .pt-row{display:flex;align-items:center;gap:14px;padding:13px 14px;margin:8px 0;border-radius:var(--r-panel);background:color-mix(in srgb,var(--accent) 6%,var(--card-solid));border:1px solid var(--hair)}
+  html.android .pt-row span{flex:1}html.android .pt-row small{display:block;opacity:.65;font-size:12px;margin-top:2px}
+  html.android .switch{appearance:none;-webkit-appearance:none}
+
+  /* --- toasts drop in from the top --- */
+  html.android #toasts{top:calc(10px + var(--sat));bottom:auto;left:50%;z-index:99998}
+  html.android .toast{border-radius:var(--r-pill);padding:11px 18px 11px 12px;background:color-mix(in srgb,#14152a 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 18px 34px -12px rgba(0,0,0,.6);animation:toastIn .6s var(--spring) both}
+  @keyframes toastIn{from{transform:translateY(-70px) scale(.85);opacity:0}}
+  html.android .toast.out{animation:toastOut2 .3s ease-in forwards}
+  @keyframes toastOut2{to{transform:translateY(-60px) scale(.9);opacity:0}}
+}
+
+/* ============ FLOATING DOCK ============ */
+#droidBar{position:fixed;left:50%;bottom:calc(14px + var(--sab,0px));transform:translateX(-50%);z-index:60;display:flex;gap:0;padding:7px;border-radius:26px;max-width:calc(100vw - 24px);
+  background:color-mix(in srgb,var(--card-solid) 80%,transparent);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 22px 44px -16px rgba(8,10,30,.55),inset 0 1px 0 rgba(255,255,255,.35);animation:dockIn .9s var(--spring) .3s both}
+@keyframes dockIn{from{transform:translateX(-50%) translateY(110px) scale(.9)}}
+#droidBar .dk-ind{position:absolute;top:7px;left:0;height:calc(100% - 14px);width:60px;border-radius:19px;background:var(--grad);opacity:0;pointer-events:none;box-shadow:0 10px 22px -8px rgba(var(--accent-rgb),.85);will-change:transform,width;z-index:0}
+#droidBar button{position:relative;z-index:1;flex:1;min-width:60px;min-height:54px;gap:3px;padding:6px 4px;border-radius:19px;font-size:10.5px;font-weight:700;letter-spacing:0;color:var(--muted);background:transparent!important;transition:color .25s,transform .5s var(--spring)}
+#droidBar button .i{width:23px;height:23px;transition:transform .5s var(--spring)}
+#droidBar button.dk-on{color:var(--on)}
+#droidBar button.dk-on .i{transform:translateY(-2px) scale(1.12)}
+#droidBar button[aria-pressed=true]{color:var(--accent)}
+#droidBar button[aria-pressed=true]::after{content:"";position:absolute;top:7px;right:calc(50% - 20px);width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--card-solid);animation:dot .5s var(--spring)}
+@keyframes dot{from{transform:scale(0)}}
+#droidBar button:active{transform:scale(.9)}
+#droidBar button.pop .i{animation:icoPop .55s var(--spring)}
+@keyframes icoPop{40%{transform:scale(1.3) rotate(-8deg)}}
+
+/* ============ CAPTURE STUDIO ============ */
+html.android body.capturepage{background:transparent}
+html.android .cp-top{position:sticky;top:0;z-index:20;padding:calc(12px + var(--sat)) 16px 8px;background:linear-gradient(var(--bg) 70%,transparent);backdrop-filter:blur(16px)}
+html.android .cp-brand img{border-radius:12px;box-shadow:var(--lift)}
+html.android .cp-brand h1{font-size:21px;font-weight:800}
+html.android .cp-tabs{display:flex;gap:6px;margin:0 16px 12px;padding:4px;border-radius:var(--r-panel);background:var(--glass);border:1px solid var(--hair);position:sticky;top:calc(64px + var(--sat));z-index:19;backdrop-filter:blur(16px)}
+html.android .cp-tabs button{flex:1;min-height:42px;border-radius:14px;font-weight:700;font-size:13.5px;border:0;background:transparent;color:var(--muted)}
+html.android .cp-tabs button[aria-selected=true],html.android .cp-tabs button.on{background:var(--grad);color:var(--on);box-shadow:0 10px 18px -10px rgba(var(--accent-rgb),.9)}
+html.android .cp-card{border-radius:var(--r-card);padding:16px;background:var(--card-solid);border:1px solid var(--hair);box-shadow:var(--lift);margin-bottom:12px;animation:cardIn .7s var(--spring) both}
+html.android .cp-card:nth-of-type(2){animation-delay:.07s}html.android .cp-card:nth-of-type(3){animation-delay:.14s}html.android .cp-card:nth-of-type(4){animation-delay:.21s}
+html.android .cp-card h2{font-size:15px;font-weight:800;margin-bottom:10px}
+html.android .cp-chips button,html.android .cp-chip{min-height:42px;border-radius:var(--r-pill);padding:0 16px;font-weight:700}
+html.android .cp-chips button[aria-checked=true],html.android .cp-chips button.on{background:var(--grad);color:var(--on);border-color:transparent;box-shadow:0 10px 18px -10px rgba(var(--accent-rgb),.9)}
+html.android .cp-main .btn.primary,html.android .cp-go{height:54px;border-radius:var(--r-panel);font-size:15.5px;font-weight:800;box-shadow:0 16px 28px -12px rgba(var(--accent-rgb),.85)}
+html.android .cp-main select{height:46px;border-radius:var(--r-panel)}
+
+/* ============ SETTINGS ============ */
+html.android .sp-card{border-radius:var(--r-card);padding:16px;background:var(--card-solid);border:1px solid var(--hair);box-shadow:var(--lift);margin-bottom:12px;animation:cardIn .7s var(--spring) both}
+html.android .sp-card:nth-child(2){animation-delay:.06s}html.android .sp-card:nth-child(3){animation-delay:.12s}html.android .sp-card:nth-child(4){animation-delay:.18s}html.android .sp-card:nth-child(n+5){animation-delay:.22s}
+html.android .sp-card h2{font-size:17px;font-weight:800}
+html.android .set-row{padding:12px 10px;border-radius:var(--r-panel)}
+html.android .switch{position:relative;width:50px;height:30px;min-width:50px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 16%,transparent);transition:background .3s;border:0;flex:none}
+html.android .switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .5s var(--spring)}
+html.android .switch:checked{background:var(--grad)}
+html.android .switch:checked::after{transform:translateX(20px)}
+html.android .switch:active::after{width:30px}
+html.android .switch:checked:active::after{transform:translateX(14px)}
+
+/* ============ FLOATING WINDOW PAGE ============ */
+html.android body.floatpage .fl-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+html.android body.floatpage .fl-actions button{border-radius:var(--r-panel);background:var(--glass);border:1px solid var(--hair);font-weight:700;animation:cardIn .6s var(--spring) both}
+html.android body.floatpage .fl-actions button:nth-child(2){animation-delay:.04s}html.android body.floatpage .fl-actions button:nth-child(3){animation-delay:.08s}
+html.android body.floatpage .fl-actions button:nth-child(4){animation-delay:.12s}html.android body.floatpage .fl-actions button:nth-child(5){animation-delay:.16s}html.android body.floatpage .fl-actions button:nth-child(6){animation-delay:.2s}
+html.android body.floatpage .fl-item{border-radius:var(--r-panel)}
+
+/* ============ welcome / first run ============ */
+html.android #welcomeDlg h2{font-size:24px}
+html.android #privCover{background:radial-gradient(80% 60% at 50% 30%,rgba(var(--accent-rgb),.25),var(--bg))}
+html.android #privCover img{animation:logoPop .8s var(--spring) both}
+
+@media (prefers-reduced-motion:reduce){
+  html.android *,html.android *::before,html.android *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+/* floating window rows: eye + pin sit side by side inside the card */
+html.android body.floatpage .fl-item{align-items:center;min-height:56px;padding:6px 6px 6px 14px;gap:4px;box-shadow:var(--lift);background:var(--card-solid)}
+html.android body.floatpage .fl-item .sm{display:flex!important;flex-direction:row!important;align-items:center;gap:0;flex:none}
+html.android body.floatpage .fl-item .fl-ib{min-width:36px;min-height:36px;width:36px;height:36px;border-radius:12px}
+html.android body.floatpage .fl-item .meta{display:block;font-size:11px;opacity:.65;margin-top:2px}
+html.android body.floatpage #flList{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+
+html.android dialog h2,html.android dialog>p,html.android .vw-head{-webkit-user-select:none;user-select:none}
+@media (max-width:900px){
+  html.android .entry .ib.danger{background:transparent;border-color:transparent;box-shadow:none;color:var(--rose)}
+  html.android .entry .ib.danger.arm{background:rgba(225,29,72,.12);border-color:rgba(225,29,72,.35)}
+}
+
+html.android .hero-top{display:flex;align-items:center;gap:14px}html.android .ab-tools{display:flex;gap:6px}
+@media (min-width:640px) and (max-width:900px){
+  html.android .wrap{max-width:860px;margin-inline:auto}
+  html.android #list{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}
+  html.android .stats{grid-template-columns:repeat(4,1fr)}
+  html.android .insights{flex-direction:row;align-items:stretch}html.android .insights .stats{flex:1.3}html.android .insights .chart-card{flex:1}
+}

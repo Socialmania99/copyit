@@ -24,8 +24,8 @@ const copy = (from, to, skip) => {
 copy(SRC, OUT, DROP);
 copy(OVER, OUT);
 
-const head = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="bridge.js"></script><script src="shim.js"></script><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="droid.css">';
-const tail = '<script src="droid.js"></script>';
+const head = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="bridge.js"></script><script src="shim.js"></script><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="droid.css"><link rel="stylesheet" href="droid-ui.css">';
+const tail = '<script src="droid.js"></script><script src="droid-motion.js"></script>';
 for (const f of fs.readdirSync(OUT).filter(n => n.endsWith('.html'))) {
   const p = path.join(OUT, f); let h = fs.readFileSync(p, 'utf8');
   h = h.replace(/<meta name="viewport"[^>]*>/i, '');
