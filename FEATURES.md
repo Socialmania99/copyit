@@ -13,32 +13,5 @@
 | Right-click | Copy image, copy video frame, preview, copy text inside a picture |
 | Privacy | Local storage only, blur sensitive, retention limits, export/import backup |
 | Languages | English, Spanish, French, German, Portuguese, Italian, Russian, Arabic, Hindi, Japanese, Korean, Simplified and Traditional Chinese |
-| Themes | Light, dark, auto, and a gradient builder for buttons and highlights (2 colours, Linear or Diagonal, angle) |
+| Themes | Light, dark, auto, and 11 colour themes for buttons and highlights (backgrounds stay plain white or black) |
 | Settings | General, Page tools, Privacy, Storage, Import/export, Danger zone, plus About Copyit under Support |
-
-## Copyit for Windows (1.2.3)
-
-| Area | What it does |
-|---|---|
-| Same UI | Dashboard, popup, side panel, settings, themes and 13 languages, unchanged from the extension |
-| Quick panel | `Ctrl+Shift+Y` from anywhere, or click the tray icon. Side panel docks to the right edge |
-| Copy text from screen | `Ctrl+Shift+O`, drag a box, text read on the PC and copied. Also "Copy text from image" inside any image clip |
-| Capture Studio | Screenshots: full screen, window, region, wait timer, PNG/JPG. Recording: full screen, window or region; system audio, mic narration or both; webcam picture-in-picture; pause; MP4/WebM. Live streaming to RTMP/RTMPS/SRT with ffmpeg |
-| Floating Copyit | `Ctrl+Shift+F`. Small always-on-top window: search, click to copy, eye icon, pin, quick actions. Drag, shrink to a bar, see-through |
-| Eye icon on clips | Click to reveal a blurred clip, click again to hide it. Off = point-to-reveal |
-| Automatic saving | Optional, off by default. Skips password-manager copies; can skip sensitive copies |
-| Sensitive content | Detects secrets, cards, bank accounts, Aadhaar, PAN, SSN, recovery phrases, one-time codes, optional contact details and your own words. Blurred with a Reveal button |
-| Privacy tools | Privacy screen, hide from screenshots and screen sharing, cover on focus loss, clear clipboard after copying a secret, auto-delete sensitive clips, delete all data |
-| Windows | Tray, optional start with Windows, jump-list tasks, single instance |
-| Your data | One folder on your PC, atomic saves with backup copy, no network use |
-
-## Copyit for Android (1.2.3)
-| Area | What it does |
-|---|---|
-| Saving | Save clipboard button, Quick Settings tile, Share to Copyit, text-selection menu, optional save-on-open. Android blocks background clipboard reading, so nothing is saved until you ask |
-| Dashboard | Same dashboard, search, #tags, folders, pins, stars, preview and edit, backup and restore, 13 languages, light, dark and auto |
-| Sensitive content | Detects secrets, cards, bank accounts, Aadhaar, PAN, SSN, recovery phrases, one-time codes, optional contact details and your own words. Blurred with Reveal and an eye icon on every clip. Each feature has an on/off switch |
-| Capture Studio | Screenshots and screen recording: full screen, app window (Android 14+) or region; system audio, mic narration or both; front-camera picture-in-picture; pause and resume; live streaming to RTMP servers |
-| Floating Copyit | Round button over other apps with shortcuts (clips, screenshot, record, live, Studio); swipe to the edge to hide, arrow to bring back; hides while capturing |
-| Privacy tools | Privacy screen, hide from screen capture, cover on focus loss, clear clipboard after copying a secret, auto-delete sensitive clips, delete all data |
-| Your data | Stored inside the app on your phone, excluded from Android cloud backup, no analytics, no ads |

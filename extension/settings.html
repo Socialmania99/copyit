@@ -8,6 +8,7 @@
 <script src="i18n-data.js"></script><script src="i18n.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="ui123.css">
 </head>
 <body class="settingspage">
 <div class="sp-shell">
@@ -37,23 +38,7 @@
     </header>
 
     <section class="sp-panel" id="cat-general" data-panel="general">
-      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic. Pick your own colour in the next card.</p><div id="setTheme"></div></div>
-      <div class="sp-card"><h2>Custom colour</h2><p class="sp-sub">Pick two colours and a style. The gradient colours your buttons and highlights. Backgrounds stay plain white in light mode and black in dark mode.</p>
-        <div class="gp" id="gp">
-          <h3>Gradient colours</h3>
-          <div class="gp-stops" id="gpStops"></div>
-          <h3>Style</h3>
-          <div class="gp-styles" id="gpStyles"></div>
-          <div class="gp-sl3">
-            <label>Colour spectrum<input type="range" id="gpH" min="0" max="360" aria-label="Colour spectrum"></label>
-            <label>Saturation<input type="range" id="gpS" min="0" max="100" aria-label="Saturation"></label>
-            <label>Brightness<input type="range" id="gpV" min="0" max="100" aria-label="Brightness"></label>
-          </div>
-          <div class="gp-sw" id="gpSw"></div>
-          <div class="gp-row"><span class="gp-chip" id="gpChip"></span><b>HEX</b><input id="gpHex" maxlength="7" spellcheck="false" aria-label="Hex colour"><button class="btn sm" id="gpSwap" type="button">Swap</button><button class="btn sm" id="gpReset" type="button">Reset</button></div>
-          <label class="gp-angle"><span>Angle</span><output id="gpAngleV">178&deg;</output><input type="range" id="gpAngle" min="0" max="360" value="178" aria-label="Gradient angle"></label>
-        </div>
-      </div>
+      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic, then pick a colour theme. Themes colour buttons and highlights only. Backgrounds stay plain white or black.</p><div id="setTheme"></div></div>
       <div class="sp-card"><h2>Side panel</h2><p class="sp-sub">Keep Copyit open beside the page while you browse.</p><div class="pt-row"><span><b>Toolbar icon opens the side panel</b><small>Instead of the small popup. You can always use the side-panel button inside Copyit, or right-click the toolbar icon.</small></span><input type="checkbox" class="switch" id="tgPanel" aria-label="Toolbar icon opens the side panel"></div></div>
       <div class="sp-card"><h2>Language</h2><p class="sp-sub">Choose the language of Copyit's menus and buttons.</p><select id="langSel" class="sel" aria-label="Language"></select></div>
     </section>
@@ -114,5 +99,6 @@
 <script src="app.js"></script>
 <script src="tools.js"></script>
 <script src="settings.js"></script>
+<script src="motion123.js" defer></script>
 </body>
 </html>

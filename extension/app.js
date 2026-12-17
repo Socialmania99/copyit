@@ -1061,17 +1061,22 @@ const MODES = [{ id: 'light', name: 'Light', icon: ICON.sun }, { id: 'dark', nam
 function buildPalette(host) {
   const pal = document.createElement('div');
   pal.id = 'palette'; pal.className = 'palette inline'; pal.hidden = false;
-  pal.innerHTML = `<div class="mode"><span class="thumb"></span>${MODES.map(m => `<button data-mode="${m.id}" title="${m.name}">${m.icon}${m.name}</button>`).join('')}</div>
-`;
+  const TH = window.CopyitTheme ? window.CopyitTheme.THEMES : [];
+  pal.innerHTML = `<div class="pal-label">Appearance</div><div class="mode"><span class="thumb"></span>${MODES.map(m => `<button data-mode="${m.id}" title="${m.name}">${m.icon}${m.name}</button>`).join('')}</div>
+<div class="pal-label">Theme</div><div class="pal-grid" id="palGrid">${TH.map((t, i) => `<button type="button" class="pal" data-theme-id="${t.id}" title="${t.name}" aria-label="${t.name} theme" style="--i:${i};--pg:linear-gradient(180deg,${t.g[0]},${t.g[1]} 55%,${t.g[2]});--pc:${t.g[1]};--pt:${t.on}">${ICON.check}</button>`).join('')}</div>`;
   host.append(pal);
   const thumb = pal.querySelector('.mode .thumb');
   const mark = () => {
     const mi = MODES.findIndex(m => m.id === curMode());
     pal.querySelectorAll('.mode button').forEach((b, i) => b.classList.toggle('on', i === mi));
     thumb.style.transform = `translateX(${mi * 100}%)`;
+    const cur = window.CopyitTheme ? window.CopyitTheme.get() : '';
+    pal.querySelectorAll('.pal').forEach(b => b.classList.toggle('on', b.dataset.themeId === cur));
   };
   const showName = () => { };
   pal.addEventListener('click', e => {
+    const pb = e.target.closest('.pal');
+    if (pb) { reveal(pb, () => { window.CopyitTheme.set(pb.dataset.themeId); mark(); }); return; }
     const mb = e.target.closest('.mode button');
     if (mb) {
       reveal(mb, () => { setMode(mb.dataset.mode); try { localStorage.setItem('vaultMode', mb.dataset.mode); } catch { } mark(); });
