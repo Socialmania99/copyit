@@ -4,6 +4,7 @@
 - Changed: redesigned popup, side panel, dashboard and settings. Neutral surfaces, hairline borders, concentric radii, spring-physics motion (press ripple, cursor spotlight, magnetic buttons, animated counters, staggered lists). Respects reduced motion. All features unchanged.
 - Changed: Appearance in Settings is now Light / Dark / Auto plus 11 colour themes (ruby, sunset, mint, ocean, sky, orchid, lime, honey, flame, aqua, mono). Themes colour buttons and highlights only; backgrounds stay plain white or black.
 - Removed: custom colour gradient builder from 1.2.1.
+- Added: website now links the Windows app and the Android app (pre-releases on GitHub Releases), with real screenshots, install help and FAQ.
 
 ## 1.2.1 - December 2026
 - Added: side panel (button, toolbar right-click menu, optional toolbar-icon mode). New permission `sidePanel`; minimum Chrome 114.

@@ -70,3 +70,16 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0;color:var
 .prose>h2{margin:30px 0 10px;font-size:21px}.prose>h2:first-of-type{margin-top:22px}
 .nav a{white-space:nowrap}
 @media(max-width:620px){.nav .btn.pri{display:none}.brand{font-size:18px}.top .wrap{gap:8px}.nav a.keep{padding:8px 8px;font-size:14px}.hero h1{font-size:38px}}
+
+.plat .card{display:flex;flex-direction:column}.plat .card p{flex:1;margin-bottom:16px}.plat .row{display:flex;gap:10px;flex-wrap:wrap}
+.plat-img{display:flex;gap:8px;justify-content:center;align-items:flex-start;height:180px;overflow:hidden;border-radius:12px;border:1px solid var(--line);margin-bottom:16px;background:var(--field)}
+.plat-img img{width:100%;height:100%;object-fit:cover;object-position:center top}.plat-img.phone img{width:calc(50% - 4px);object-fit:cover;object-position:top}
+.note{text-align:center;color:var(--muted);font-size:14px;margin:18px auto 0;max-width:640px}
+.soon,.live,.pre{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;white-space:nowrap}.soon,.pre{background:var(--soft);color:var(--accent-ink)}.live{background:#dcfce7;color:#166534}
+:root[data-theme=dark] .live{background:#14532d;color:#bbf7d0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .live{background:#14532d;color:#bbf7d0}}
+.phones{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.phones figure{margin:0}.phones img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}.phones figcaption{text-align:center;font-size:13px;color:var(--muted);margin-top:8px;font-weight:600}
+@media(max-width:900px){.phones{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.phones{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.toc{max-width:100%;overflow-x:auto}.toc a{overflow-wrap:anywhere}.page,.layout{min-width:0}}
+@media(max-width:900px){main.page{display:block}main.page>*{min-width:0;max-width:100%}.toc{box-sizing:border-box}}
+@media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.prose table{display:block;overflow-x:auto;max-width:100%}}

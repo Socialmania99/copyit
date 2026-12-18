@@ -1,10 +1,19 @@
 # Copyit
 
-Private clipboard history for Chrome. Save text, links, code and images, copy them back in one click, copy text out of pictures and videos, and keep everything on your device. No account, no ads, no tracking.
+Private clipboard history for Chrome, Windows and Android. Save text, links, code and images, copy them back in one click, copy text out of pictures and videos, and keep everything on your device. No account, no ads, no tracking.
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh) · [Website](https://socialmania99.com/copyit/) · [Privacy](https://socialmania99.com/copyit/privacy.html) · Support: socialmania99@gmail.com
 
 **Watch the full walkthrough (A to Z):** [YouTube](https://www.youtube.com/watch?v=yBsWLqtX6pM) · [copyit-demo.mp4](docs/copyit-demo.mp4) · [1 minute Short](https://www.youtube.com/shorts/EUDZ5jeeSEk)
+
+## Get Copyit
+| Platform | Status | Get it |
+|---|---|---|
+| Chrome extension | Available | [Chrome Web Store](https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh) |
+| Windows app (10 and 11) | Pre-release 1.2.3 | [GitHub Releases](https://github.com/Socialmania99/Copyit/releases) · [details](https://socialmania99.com/copyit/windows.html) · source in `windows/` |
+| Android app (8.0+) | Pre-release 1.2.3 | [GitHub Releases](https://github.com/Socialmania99/Copyit/releases) · [details](https://socialmania99.com/copyit/android.html) · source in `android/` |
+
+Microsoft Store and Google Play: coming soon.
 
 ## What's new in 1.2.3
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.
