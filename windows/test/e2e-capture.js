@@ -1,5 +1,5 @@
 'use strict';
-/* End-to-end test for: click-to-reveal eye, white swatch, tray popup close + drag, floating window, Capture Studio
+/* End-to-end test for: click-to-reveal eye, theme swatches, tray popup close + drag, floating window, Capture Studio
    (screenshots, recording with webcam + mic, live stream through ffmpeg). Run: xvfb-run -a node test/e2e-capture.js */
 const { _electron } = require('playwright');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
@@ -40,14 +40,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(/blur/.test(blurBefore) && blurAfter === 'none', `hover reveals when icon is off (${blurBefore} -> ${blurAfter})`);
   await setS({ clickReveal: true }); await sleep(400);
 
-  /* ---- white swatch ---- */
-  await page.goto('copyit://app/settings.html#appearance'); await sleep(900);
-  const sw = page.locator('#gpSw button[data-c="#ffffff"]');
-  ok(await sw.count() === 1, 'white swatch in custom colour panel');
-  const cat = await page.evaluate(() => [...document.querySelectorAll('[data-cat]')].map(a => a.dataset.cat).join(','));
-  await page.evaluate(() => { const p = document.querySelector('#gpSw'); p && p.scrollIntoView(); });
-  if (await sw.isVisible().catch(() => false)) { await sw.click(); await sleep(300); ok((await page.inputValue('#gpHex')) === '#ffffff', 'clicking white sets #ffffff'); await page.screenshot({ path: path.join(SHOTS, 'b-white.png') }); }
-  else console.log('note  colour panel not visible on #appearance; categories: ' + cat);
+  /* ---- theme swatches ---- */
+  await page.goto('copyit://app/settings.html#general'); await sleep(900);
+  ok(await page.locator('#themeSw button').count() === 11, 'theme swatches in Appearance');
   await page.goto('copyit://app/dashboard.html'); await sleep(900);
 
   /* ---- tray popup: close button + drag ---- */

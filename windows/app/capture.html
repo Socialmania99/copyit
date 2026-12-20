@@ -65,13 +65,24 @@
     </div>
     <div class="cp-card">
       <h2>Webcam picture-in-picture</h2>
-      <label class="cp-switch"><span><b>Show my webcam in a corner</b><small>Your camera is drawn into the recording. Off by default.</small></span><input type="checkbox" class="switch" id="camOn"></label>
+      <label class="cp-switch"><span><b>Show my webcam on the recording</b><small>Your camera is drawn into the video, in the shape and place you choose. Off by default.</small></span><input type="checkbox" class="switch" id="camOn"></label>
       <div id="camOpts" hidden>
         <label class="cp-field">Camera<select id="camSel"></select></label>
-        <div class="cp-row"><label>Corner<select id="camPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></label>
-          <label>Size<select id="camSize"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
-          <label class="cp-check"><input type="checkbox" id="camMirror" checked> Mirror</label></div>
-        <video id="camPrev" muted playsinline></video>
+        <h3 class="cp-sub">Shape</h3>
+        <div class="cp-shapes" id="camShape" role="radiogroup" aria-label="Camera frame shape"></div>
+        <h3 class="cp-sub">Placement <small>Drag the camera inside the preview, or pick a spot.</small></h3>
+        <div class="cp-stagewrap"><canvas id="camStage" width="640" height="360" aria-label="Camera placement preview"></canvas>
+          <div class="cp-posgrid" id="camPosGrid" role="group" aria-label="Quick positions"></div></div>
+        <div class="cp-row">
+          <label class="cp-grow">Size <output id="camPctV">22%</output><input type="range" id="camPct" min="8" max="50" step="1" value="22"></label>
+          <label class="cp-grow">Border width <output id="camBWV">2</output><input type="range" id="camBW" min="0" max="8" step="1" value="2"></label>
+        </div>
+        <div class="cp-row">
+          <label>Border colour<select id="camBorder"><option value="white">White</option><option value="black">Black</option><option value="accent">Theme colour</option><option value="red">Red</option><option value="green">Green</option><option value="none">No border</option></select></label>
+          <label class="cp-check"><input type="checkbox" id="camShadow" checked> Shadow</label>
+          <label class="cp-check"><input type="checkbox" id="camMirror" checked> Mirror</label>
+        </div>
+        <video id="camPrev" class="cp-camsrc" muted playsinline></video>
       </div>
     </div>
   </section>
@@ -112,6 +123,7 @@
   <button type="button" class="btn sm" id="barPause">Pause</button>
   <button type="button" class="btn sm stop" id="barStop">Stop</button>
 </div>
+<script src="pipshape.js"></script>
 <script src="lib.js"></script>
 <script src="capture.js"></script>
 </body>

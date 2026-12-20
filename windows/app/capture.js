@@ -26,6 +26,7 @@
     document.querySelectorAll('#cpTabs button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     $('secShot').hidden = tab !== 'shot'; $('secSource').hidden = tab === 'shot'; $('secRec').hidden = tab !== 'rec'; $('secLive').hidden = tab !== 'live';
     refreshSources(); if (tab === 'live') checkFfmpeg();
+    if (typeof camPreview === 'function' && ($('camOn').checked || camStream)) camPreview();
   }
   $('cpTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
 
@@ -101,18 +102,85 @@
       fill($('micSel'), 'audioinput', 'Microphone'); fill($('camSel'), 'videoinput', 'Camera');
     } catch { }
   }
-  let prevStream = null;
-  async function camPreview() {
-    if (prevStream) { prevStream.getTracks().forEach(t => t.stop()); prevStream = null; $('camPrev').srcObject = null; }
-    if (!$('camOn').checked || tab === 'shot') return;
-    try { prevStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: $('camSel').value ? { exact: $('camSel').value } : undefined, width: 640 } }); $('camPrev').srcObject = prevStream; $('camPrev').style.transform = $('camMirror').checked ? 'scaleX(-1)' : ''; await $('camPrev').play(); await devices(false); }
-    catch { msg('No camera could be opened. Check that it is connected and allowed in Windows Settings > Privacy & security > Camera.'); $('camOn').checked = false; $('camOpts').hidden = true; }
+  /* ---------- webcam: one camera stream shared by the live preview and the recording ---------- */
+  const PIP = window.CopyitPip;
+  let camStream = null, camOpening = null, camId = '', camOpt = PIP.normalize({}), stageRaf = 0, stageBg = null;
+  const camEl = () => $('camPrev');
+  const accentCss = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3b6ef5';
+  async function openCam() {
+    const want = $('camSel').value || '';
+    if (camStream && camStream.getVideoTracks().some(t => t.readyState === 'live') && want === camId) return camStream;
+    if (camOpening) return camOpening;
+    closeCam();
+    camOpening = (async () => {
+      const dev = want ? { deviceId: { exact: want } } : {};
+      let st;
+      try { st = await navigator.mediaDevices.getUserMedia({ video: { ...dev, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+      catch (e) { st = await navigator.mediaDevices.getUserMedia({ video: want ? { deviceId: { exact: want } } : true, audio: false }); }
+      camStream = st; camId = want;
+      const v = camEl(); v.srcObject = st; try { await v.play(); } catch { }
+      if (!v.videoWidth) await new Promise(r => { v.onloadeddata = r; setTimeout(r, 2500); });
+      st.getVideoTracks()[0].addEventListener('ended', () => { if (camStream === st) camStream = null; });
+      return st;
+    })();
+    try { return await camOpening; } finally { camOpening = null; }
   }
+  function closeCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } const v = camEl(); if (v) v.srcObject = null; }
+  async function camPreview() {
+    if (!$('camOn').checked || tab === 'shot') { closeCam(); stopStage(); return; }
+    try { await openCam(); await devices(false); startStage(); }
+    catch { msg('No camera could be opened. Check that it is connected and allowed in Windows Settings > Privacy & security > Camera.'); $('camOn').checked = false; $('camOpts').hidden = true; patch({ capCam: false }); closeCam(); stopStage(); }
+  }
+  /* live placement preview: the chosen screen as a backdrop, the camera drawn exactly like the recording will draw it */
+  function startStage() { if (!stageRaf) stageRaf = requestAnimationFrame(stageLoop); }
+  function stopStage() { if (stageRaf) cancelAnimationFrame(stageRaf); stageRaf = 0; }
+  function stageBackdrop() {
+    const src = srcStyle === 'region' ? null : sources.find(s => s.id === srcPick) || sources.find(s => s.kind === 'screen');
+    const url = src && src.thumb; if (!url) { stageBg = null; return; }
+    if (!stageBg || stageBg.dataset.u !== url) { const i = new Image(); i.dataset.u = url; i.src = url; stageBg = i; }
+  }
+  function stageLoop() {
+    stageRaf = 0; if (!$('camOn').checked || document.hidden || session) return; /* paused while recording */
+    const c = $('camStage'), g = c.getContext('2d'); stageBackdrop();
+    if (stageBg && stageBg.complete && stageBg.naturalWidth) g.drawImage(stageBg, 0, 0, c.width, c.height);
+    else { const gr = g.createLinearGradient(0, 0, c.width, c.height); gr.addColorStop(0, '#2a3350'); gr.addColorStop(1, '#101521'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); }
+    camStageRect = PIP.draw(g, camEl(), camOpt, c.width, c.height, accentCss());
+    stageRaf = requestAnimationFrame(stageLoop);
+  }
+  let camStageRect = null;
+  function saveCam() {
+    patch({ capCamShape: camOpt.shape, capCamPct: camOpt.size, capCamX: camOpt.x, capCamY: camOpt.y, capCamBorder: camOpt.border, capCamBW: camOpt.bw, capCamShadow: camOpt.shadow, capCamMirror: camOpt.mirror, capCamPos: '' });
+  }
+  function camUi() {
+    $('camShape').innerHTML = Object.entries(PIP.SHAPES).map(([k, v]) => `<button type="button" role="radio" data-shape="${k}" aria-checked="${k === camOpt.shape}" class="${k === camOpt.shape ? 'on' : ''}"><i style="${shapeCss(k)}"></i>${v.label}</button>`).join('');
+    $('camPosGrid').innerHTML = Object.entries(PIP.POSITIONS).map(([k, p]) => `<button type="button" data-p="${k}" title="${k}" aria-label="Place ${k}" class="${Math.abs(p[0] - camOpt.x) < .02 && Math.abs(p[1] - camOpt.y) < .02 ? 'on' : ''}"></button>`).join('');
+    $('camPct').value = camOpt.size; $('camPctV').textContent = camOpt.size + '%'; $('camBW').value = camOpt.bw; $('camBWV').textContent = camOpt.bw;
+    $('camBorder').value = camOpt.border; $('camShadow').checked = camOpt.shadow; $('camMirror').checked = camOpt.mirror;
+  }
+  function shapeCss(k) {
+    return ({ circle: 'width:28px;height:28px;border-radius:50%', squircle: 'width:28px;height:28px;border-radius:32%', rounded: 'border-radius:7px', square: 'width:28px;height:28px;border-radius:2px', portrait: 'width:22px;height:30px;border-radius:5px', hexagon: 'width:28px;height:28px;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)', strip: 'width:40px;height:17px;border-radius:5px' })[k];
+  }
+  const camSet = p => { camOpt = { ...camOpt, ...p }; camUi(); saveCam(); };
+  $('camShape').addEventListener('click', e => { const b = e.target.closest('button[data-shape]'); if (b) camSet({ shape: b.dataset.shape }); });
+  $('camPosGrid').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { const p = PIP.POSITIONS[b.dataset.p]; camSet({ x: p[0], y: p[1] }); } });
+  $('camPct').addEventListener('input', () => { camOpt.size = +$('camPct').value; $('camPctV').textContent = camOpt.size + '%'; }); $('camPct').addEventListener('change', () => camSet({ size: +$('camPct').value }));
+  $('camBW').addEventListener('input', () => { camOpt.bw = +$('camBW').value; $('camBWV').textContent = camOpt.bw; }); $('camBW').addEventListener('change', () => camSet({ bw: +$('camBW').value }));
+  $('camBorder').addEventListener('change', () => camSet({ border: $('camBorder').value }));
+  $('camShadow').addEventListener('change', () => camSet({ shadow: $('camShadow').checked }));
+  $('camMirror').addEventListener('change', () => camSet({ mirror: $('camMirror').checked }));
+  /* drag the camera inside the preview */
+  (() => {
+    const c = $('camStage'); let drag = null;
+    const pos = e => { const r = c.getBoundingClientRect(); return { px: (e.clientX - r.left) / r.width * c.width, py: (e.clientY - r.top) / r.height * c.height }; };
+    c.addEventListener('pointerdown', e => { if (!camStageRect) return; const p = pos(e), r = camStageRect; const inside = p.px >= r.x && p.px <= r.x + r.w && p.py >= r.y && p.py <= r.y + r.h; drag = inside ? { dx: p.px - r.x, dy: p.py - r.y, w: r.w, h: r.h } : { dx: r.w / 2, dy: r.h / 2, w: r.w, h: r.h }; c.setPointerCapture(e.pointerId); c.classList.add('drag'); move(e); });
+    const move = e => { if (!drag) return; const p = pos(e), m = Math.round(Math.min(c.width, c.height) * .03); const fx = (p.px - drag.dx - m) / Math.max(1, c.width - drag.w - 2 * m), fy = (p.py - drag.dy - m) / Math.max(1, c.height - drag.h - 2 * m); camOpt.x = Math.min(1, Math.max(0, fx)); camOpt.y = Math.min(1, Math.max(0, fy)); };
+    c.addEventListener('pointermove', move);
+    const end = () => { if (!drag) return; drag = null; c.classList.remove('drag'); camUi(); saveCam(); };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  })();
   $('camOn').addEventListener('change', async () => { $('camOpts').hidden = !$('camOn').checked; patch({ capCam: $('camOn').checked }); if ($('camOn').checked) await devices(true); camPreview(); });
   $('camSel').addEventListener('change', camPreview);
-  $('camMirror').addEventListener('change', () => { $('camPrev').style.transform = $('camMirror').checked ? 'scaleX(-1)' : ''; });
-  $('camPos').addEventListener('change', () => patch({ capCamPos: $('camPos').value }));
-  $('camSize').addEventListener('change', () => patch({ capCamSize: $('camSize').value }));
+  window.CopyitCamDebug = { get opt() { return camOpt; }, get stream() { return camStream; } };
   $('recFps').addEventListener('change', () => patch({ capFps: +$('recFps').value }));
   $('recQ').addEventListener('change', () => patch({ capQuality: $('recQ').value }));
 
@@ -146,25 +214,18 @@
       if (crop) { const kx = vid.videoWidth / region.bounds.width, ky = vid.videoHeight / region.bounds.height; sx = Math.round(region.rect.x * kx); sy = Math.round(region.rect.y * ky); sw = Math.min(vid.videoWidth - sx, Math.round(region.rect.w * kx)); sh = Math.min(vid.videoHeight - sy, Math.round(region.rect.h * ky)); }
       const cw = evenN(sw), ch = evenN(sh), canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
       const g = canvas.getContext('2d', { alpha: false });
-      let cv = null;
+      let cv = null, camNote = '';
       if (cam) {
-        const cs = await navigator.mediaDevices.getUserMedia({ video: { deviceId: $('camSel').value ? { exact: $('camSel').value } : undefined, width: 1280, height: 720 }, audio: false });
-        cleanup.push(() => cs.getTracks().forEach(t => t.stop()));
-        cv = document.createElement('video'); cv.muted = true; cv.srcObject = cs; await cv.play();
+        try { await openCam(); cv = camEl(); if (cv.paused) await cv.play().catch(() => { }); } catch { notes.push('The camera could not be opened, so it is not in this recording.'); cv = null; }
       }
-      const frac = { s: .16, m: .22, l: .3 }[$('camSize').value] || .22, pos = $('camPos').value, mirror = $('camMirror').checked;
+      const opt = { ...camOpt }, acc = accentCss();
       const draw = () => {
         g.drawImage(vid, sx, sy, sw, sh, 0, 0, cw, ch);
-        if (cv && cv.videoWidth) {
-          const pw = Math.round(cw * frac), ph = Math.round(pw * cv.videoHeight / cv.videoWidth), m = Math.round(cw * .02);
-          const x = pos.endsWith('l') ? m : cw - pw - m, y = pos.startsWith('t') ? m : ch - ph - m, r = Math.round(pw * .08);
-          g.save(); g.beginPath(); g.roundRect(x, y, pw, ph, r); g.clip();
-          if (mirror) { g.translate(x + pw, y); g.scale(-1, 1); g.drawImage(cv, 0, 0, pw, ph); } else g.drawImage(cv, x, y, pw, ph);
-          g.restore(); g.lineWidth = Math.max(2, Math.round(pw * .012)); g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(x, y, pw, ph, r); g.stroke();
-        }
+        if (cv) PIP.draw(g, cv, opt, cw, ch, acc);
       };
       draw(); const timer = setInterval(draw, Math.round(1000 / fps)); cleanup.push(() => clearInterval(timer));
       video = canvas.captureStream(fps).getVideoTracks()[0];
+      if (cam && !cv && !notes.length) notes.push('The camera could not be opened, so it is not in this recording.');
     }
 
     const audioTracks = [];
@@ -243,7 +304,7 @@
     s.built.cleanup();
     if (s.kind === 'live') await B.invoke('cap:streamStop').catch(() => { });
     let out = null; if (s.fileId) out = await B.invoke('cap:recEnd', s.fileId).catch(() => null);
-    session = null; barOn(false);
+    session = null; barOn(false); if ($('camOn').checked) startStage();
     if (out && out.ok) { lastRec = out.file; $('recPath').textContent = out.file; $('recOut').hidden = false; $('recMp4').hidden = !/\.webm$/i.test(out.file); if (tab !== 'rec') setTab('rec'); msg('Recording saved.', true); }
     else if (s.kind === 'live') msg('The live stream has ended.', true);
   }
@@ -292,9 +353,10 @@
     audioMode = ['none', 'system', 'mic', 'both'].includes(S.capAudio) ? S.capAudio : 'none'; radio($('audioMode'), 'a', audioMode);
     $('micWrap').hidden = !(audioMode === 'mic' || audioMode === 'both');
     $('shotFmt').value = S.capFormat === 'jpg' ? 'jpg' : 'png'; $('recFps').value = String(S.capFps || 30); $('recQ').value = S.capQuality || 'std';
-    $('camPos').value = S.capCamPos || 'br'; $('camSize').value = S.capCamSize || 'm'; $('lvUrl').value = S.streamUrl || '';
+    camOpt = PIP.normalize(S); camUi(); $('lvUrl').value = S.streamUrl || '';
     $('recKey').textContent = kbd(S.recHotkey);
     await devices(false);
+    if (S.capCam) { $('camOn').checked = true; $('camOpts').hidden = false; }
     setTab(location.hash.slice(1) || 'shot');
   })();
 })();
