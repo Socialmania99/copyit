@@ -62,3 +62,4 @@ body.recording .cp-top,body.recording .cp-tabs,body.recording .cp-main{display:n
 .cp-posgrid button[data-p=tc]{align-self:start}.cp-posgrid button[data-p=bc]{align-self:end}.cp-posgrid button[data-p=ml]{justify-self:start}.cp-posgrid button[data-p=mr]{justify-self:end}
 .cp-grow{flex:1 1 180px}.cp-grow output{float:right;color:var(--ink)}.cp-grow input[type=range]{width:100%}
 .cp-camsrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+.cp-bubble{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.cp-bubble small{display:block;font-weight:500;color:var(--muted);margin-top:2px;line-height:1.4}

@@ -16,9 +16,10 @@ const INVOKE = new Set([
   'snip:init', 'snip:done',
   'desk:popupPin', 'cmp:open', 'cmp:mini', 'cmp:top', 'cmp:opacity', 'cmp:state', 'cmp:openDash', 'desk:snipText', 'desk:shotRegion', 'desk:shotFull', 'desk:toggleRecord',
   'cap:openStudio', 'cap:dirs', 'cap:openFolder', 'cap:pickDir', 'cap:sources', 'cap:shotScreen', 'cap:shotWindow', 'cap:shotRegion', 'cap:pickRegion',
-  'cap:recBegin', 'cap:recChunk', 'cap:recEnd', 'cap:recBar', 'cap:showFile', 'cap:ffmpeg', 'cap:toMp4', 'cap:pickFfmpeg', 'cap:streamStart', 'cap:streamChunk', 'cap:streamStop'
+  'cap:recBegin', 'cap:recChunk', 'cap:recEnd', 'cap:recBar', 'cap:showFile', 'cap:ffmpeg', 'cap:toMp4', 'cap:pickFfmpeg', 'cap:streamStart', 'cap:streamChunk', 'cap:streamStop',
+  'cap:bubbleOpen', 'cap:bubbleClose', 'bub:ready', 'bub:drag', 'bub:size', 'bub:hide'
 ]);
-const ON = new Set(['st:changed', 'rt:msg', 'desk:toast', 'desk:focus', 'cap:cmd', 'cap:streamState']);
+const ON = new Set(['st:changed', 'rt:msg', 'desk:toast', 'desk:focus', 'cap:cmd', 'cap:streamState', 'bub:init']);
 
 const info = ipcRenderer.sendSync('app:info');
 info.kind = kind;

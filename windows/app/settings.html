@@ -38,7 +38,7 @@
     </header>
 
     <section class="sp-panel" id="cat-general" data-panel="general">
-      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic. Then pick a theme colour.</p><div id="setTheme"></div><h3 class="thm-h">Theme</h3><div class="thm" id="thmRow" role="radiogroup" aria-label="Theme colour"></div></div>
+      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic, then pick a theme colour for buttons and highlights.</p><h3 class="sp-lab">Appearance</h3><div id="setTheme"></div><h3 class="sp-lab">Theme</h3><div class="theme-sw" id="themeSw" role="radiogroup" aria-label="Theme colour"></div></div>
       <div class="sp-card"><h2>Side panel</h2><p class="sp-sub">Keep Copyit open beside the page while you browse.</p><div class="pt-row"><span><b>Toolbar icon opens the side panel</b><small>Instead of the small popup. You can always use the side-panel button inside Copyit, or right-click the toolbar icon.</small></span><input type="checkbox" class="switch" id="tgPanel" aria-label="Toolbar icon opens the side panel"></div></div>
       <div class="sp-card"><h2>Language</h2><p class="sp-sub">Choose the language of Copyit's menus and buttons.</p><select id="langSel" class="sel" aria-label="Language"></select></div>
     </section>
@@ -63,6 +63,7 @@
     <section class="sp-panel" id="cat-privacy" data-panel="privacy" hidden>
       <div class="sp-card"><h2>Privacy &amp; security</h2>
         <label class="set-row"><span><b>Blur sensitive clips</b><small>Hides passwords, API keys, private keys, JWTs and card numbers until you press Reveal.</small></span><input type="checkbox" id="setBlur" class="switch"></label>
+        <label class="set-row"><span><b>Blur saved pictures and videos</b><small>Pictures and video thumbnails stay blurred like sensitive text. Press the eye icon, or Reveal, to see them.</small></span><input type="checkbox" id="setBlurImg" class="switch"></label>
         <label class="set-row"><span><b>Preview links on hover</b><small>Opens a popup of the page, image, video or PDF a link points to. This loads the site, so turn it off if you want zero network requests.</small></span><input type="checkbox" id="setLink" class="switch"></label>
         <label class="set-row"><span><b>Leave sensitive clips out of backups</b><small>Skips them when you export JSON or CSV.</small></span><input type="checkbox" id="setExcl" class="switch"></label>
       </div>

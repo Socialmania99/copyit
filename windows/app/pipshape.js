@@ -36,9 +36,10 @@
   /* where the frame goes on a canvas of cw x ch. x and y are 0..1 positions inside the free space. */
   function rect(o, cw, ch, camAspect) {
     const sh = SHAPES[o.shape] || SHAPES.rounded, asp = sh.aspect || camAspect || 16 / 9;
+    const m = Math.round(Math.min(cw, ch) * .03);
+    if (o.fill) { let w = cw - 2 * m, h = Math.round(w / asp); if (h > ch - 2 * m) { h = ch - 2 * m; w = Math.round(h * asp); } return { x: Math.round((cw - w) / 2), y: Math.round((ch - h) / 2), w, h }; }
     let w = Math.round(cw * o.size / 100), h = Math.round(w / asp);
     const maxH = Math.round(ch * .6); if (h > maxH) { h = maxH; w = Math.round(h * asp); }
-    const m = Math.round(Math.min(cw, ch) * .03);
     const x = Math.round(m + (cw - w - 2 * m) * clamp(o.x, 0, 1)), y = Math.round(m + (ch - h - 2 * m) * clamp(o.y, 0, 1));
     return { x, y, w, h };
   }

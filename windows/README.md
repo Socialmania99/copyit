@@ -3,16 +3,15 @@
 Same Copyit you know from Chrome (same dashboard, popup, side panel, settings, 13 languages), as a Windows desktop app with Microsoft Store packaging.
 The original UI files are used unchanged. A small `chrome.*` compatibility layer (`app/shim.js`) lets them run on the desktop.
 
-## What is new on Windows
+## What is new on Windows (1.2.3)
+- Camera bubble you can drag anywhere on the screen while recording or streaming; seven webcam shapes; Studio button on the dashboard; blurred pictures; *Copy text from image*; formatted previews (web page, Markdown, JSON, table, XML, CSS, colours, settings files, YAML, tokens). See the [release notes](RELEASE-NOTES.md).
+
+## Features
 | Feature | Default |
 |---|---|
 | Save what I copy automatically (clipboard watcher) | **Off** |
 | Skip password-manager copies (Windows "do not store" flags) | On |
 | Copy text from screen (drag a box, on-device OCR), `Ctrl+Shift+O` | Manual |
-| Capture Studio: screenshots, screen recording (screen, window, region), system audio or mic, webcam picture-in-picture, live streaming | Manual |
-| Screenshot `Ctrl+Alt+S`, record or stop `Ctrl+Alt+R`, floating window `Ctrl+Shift+F` | On (change in Settings) |
-| Eye icon on blurred clips: click to reveal and hide again | On |
-| Webcam in recordings | Off |
 | Quick panel from anywhere, `Ctrl+Shift+Y`, tray icon | On |
 | Sensitive-content detection + blur + Reveal button | On |
 | Detects: keys/tokens/passwords, cards, bank/IBAN/UPI, Aadhaar, PAN, SSN, recovery phrases, OTP, (email/phone optional), your own words | per category |
@@ -23,6 +22,8 @@ The original UI files are used unchanged. A small `chrome.*` compatibility layer
 | Clear clipboard N s after copying a sensitive clip | 30 s |
 | Auto-delete sensitive clips after N min | Never |
 | Start with Windows, keep in tray | Off / On |
+| Blur saved pictures and videos | On |
+| Movable camera bubble while recording or streaming a screen | On (when the camera is switched on) |
 
 Every switch is in **Settings > Desktop & privacy tools** and **Settings > Capture tools**. No account, no server, no analytics. Data: `%APPDATA%\Copyit` (Store build: package-local folder). *Delete all Copyit data* button is in the same page.
 
@@ -47,9 +48,3 @@ The Action also makes a normal installer (`Copyit Setup.exe`) and a portable `.e
 * Updating the UI from the Chrome extension: copy the new extension files over `app/`, keep `shim.js desktop.* snip.* sensitive.js`, run `npm run sync-ui`.
 * New desktop strings are English only for now; the original 13 languages still apply to the rest of the UI.
 * Not implemented: Windows Hello / PIN lock (needs a native module).
-
-## Capture Studio notes
-- Screenshots go to `Pictures\Copyit`, recordings to `Videos\Copyit` (change the folder in Settings > Desktop & privacy tools). Recordings are MP4 when the system encoder allows it, otherwise WebM; a "Convert to MP4" button appears for WebM when ffmpeg is installed.
-- System audio is available when you record a whole screen (a Windows limit for window recordings). Microphone narration and the webcam are used only when you choose them.
-- **Live streaming needs [ffmpeg](https://ffmpeg.org/)**, which is not bundled (its builds are GPL). Install with `winget install ffmpeg`, or point Copyit at `ffmpeg.exe` on the Live stream tab. Supported addresses: `rtmp://`, `rtmps://`, `srt://`. The stream key is never saved.
-- Tests: `npm test` (48 unit tests), `npm run e2e` and `npm run e2e:capture` (real app under a virtual display).

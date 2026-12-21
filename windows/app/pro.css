@@ -300,3 +300,23 @@ body.popup #list{padding-bottom:92px}
 body.popup .top .brand p{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;display:flex;align-items:flex-start;gap:4px}
 body.popup .top .brand p .i{margin-top:2px;flex:none}
 body.popup .top .brand>div:last-child{min-width:0;flex:1 1 auto}
+
+/* ---- preview window: format view bar, formatted frames, blurred pictures, text from image ---- */
+.vw-fmtbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex:none}
+.vw-fmtnote{font-size:12px;color:var(--muted)}
+.vw-fmtseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--field)}
+.vw-fmtseg button{border:0;background:transparent;color:var(--ink);font:600 12.5px/1 inherit;padding:7px 12px;border-radius:7px;cursor:pointer}
+.vw-fmtseg button.on{background:var(--accent);color:var(--on,#fff)}
+.vw-body.fmt{padding:0;overflow:auto}
+.vw-body.fmt iframe.vw-fmtframe{height:100%;min-height:260px;border-radius:14px}
+.vw-body.fmt .tablewrap{margin:0;border:0}.vw-body.fmt .tablewrap table{width:100%}
+.vw-body.fmt>.entry-text.md,.vw-body.fmt>.vw-swatches,.vw-body.fmt>.vw-more{padding:14px 16px}
+.vw-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vw-sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}.vw-sw i{display:block;height:74px}.vw-sw code{display:block;padding:8px 10px;font-size:12.5px;word-break:break-all}
+.vw-body.vw-blurred{position:relative}
+.vw-body.vw-blurred>img,.vw-body.vw-blurred>video{filter:blur(18px);transform:scale(1.02);pointer-events:none}
+.vw-unblur{position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.vw-ocrout{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;flex:none}
+.vw-ocrout header{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.vw-ocrout textarea{width:100%;min-height:92px;max-height:200px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:8px 10px;font:13px/1.5 inherit;box-sizing:border-box}
+.entry .sens.pic{opacity:.8}

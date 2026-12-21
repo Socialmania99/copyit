@@ -168,6 +168,8 @@
   $('camBorder').addEventListener('change', () => camSet({ border: $('camBorder').value }));
   $('camShadow').addEventListener('change', () => camSet({ shadow: $('camShadow').checked }));
   $('camMirror').addEventListener('change', () => camSet({ mirror: $('camMirror').checked }));
+  let camBubble = true;
+  $('camBubble').addEventListener('change', () => { camBubble = $('camBubble').checked; patch({ capCamBubble: camBubble }); });
   /* drag the camera inside the preview */
   (() => {
     const c = $('camStage'); let drag = null;
@@ -207,7 +209,17 @@
 
     let video = screen.getVideoTracks()[0];
     const cam = $('camOn').checked, crop = srcStyle === 'region' && region;
-    if (cam || crop) {
+    /* screen and region: the camera is a real window on the screen that the user can drag while recording; one window: drawn into the picture */
+    const bubble = cam && camBubble && src.kind === 'screen';
+    if (bubble) {
+      closeCam();
+      const disp = srcStyle === 'region' && region ? region.displayId : src.displayId;
+      const wpx = Math.round(Math.min(640, Math.max(160, (region && srcStyle === 'region' ? region.bounds.width : (src.bounds ? src.bounds.width : 1920)) * camOpt.size / 100)));
+      const ok = await B.invoke('cap:bubbleOpen', { ...camOpt, deviceId: $('camSel').value || '' }, wpx, disp, { x: camOpt.x, y: camOpt.y }).catch(() => null);
+      if (ok === true) { cleanup.push(() => { B.invoke('cap:bubbleClose').catch(() => { }); }); notes.push('Drag the camera bubble anywhere on the screen while recording. Scroll to resize, double-click to change shape.'); }
+      else notes.push('The camera bubble could not be opened.');
+    }
+    if ((cam && !bubble) || crop) {
       const vid = document.createElement('video'); vid.muted = true; vid.srcObject = new MediaStream([video]); await vid.play();
       await new Promise(r => { if (vid.videoWidth) r(); else vid.onloadedmetadata = r; });
       let sx = 0, sy = 0, sw = vid.videoWidth, sh = vid.videoHeight;
@@ -353,7 +365,7 @@
     audioMode = ['none', 'system', 'mic', 'both'].includes(S.capAudio) ? S.capAudio : 'none'; radio($('audioMode'), 'a', audioMode);
     $('micWrap').hidden = !(audioMode === 'mic' || audioMode === 'both');
     $('shotFmt').value = S.capFormat === 'jpg' ? 'jpg' : 'png'; $('recFps').value = String(S.capFps || 30); $('recQ').value = S.capQuality || 'std';
-    camOpt = PIP.normalize(S); camUi(); $('lvUrl').value = S.streamUrl || '';
+    camOpt = PIP.normalize(S); camUi(); camBubble = S.capCamBubble !== false; $('camBubble').checked = camBubble; $('lvUrl').value = S.streamUrl || '';
     $('recKey').textContent = kbd(S.recHotkey);
     await devices(false);
     if (S.capCam) { $('camOn').checked = true; $('camOpts').hidden = false; }

@@ -5,7 +5,7 @@ const isSet = document.body.classList.contains('settingspage');
 const POP = document.body.classList.contains('popup');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const setTheme = () => { window.CopyitTheme?.applyPreset(); };   // theme colour comes from the preset swatches in Settings
+const setTheme = () => { if (!window.CopyitTheme?.apply(window.CopyitTheme.get())) delete document.documentElement.dataset.theme; };   // colour comes from the custom colour picker only
 setTheme();
 // appearance: light | dark | auto (follow the system)
 const setMode = m => { if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m; else delete document.documentElement.dataset.mode; window.dispatchEvent(new Event('copyit-mode')); };
@@ -103,6 +103,7 @@ const TYPES = {
 const TYPE_ORDER = ['text', 'link', 'code', 'json', 'csv', 'markdown', 'svg', 'image', 'video', 'datauri', 'rich'];
 const isMediaKind = (x, k) => (k === 'link' && (MEDIA_URL.test(String(x.content || '').trim()) || !!videoEmbed(String(x.content || '')))) || k === 'image' || k === 'video' || k === 'svg' || (k === 'datauri' && /^(image|video|audio)\/|^application\/pdf$/.test(dataUriMime(String(x.content || ''))));
 const VIEW_KINDS = ['text', 'link', 'code', 'rich', 'json', 'csv', 'markdown'];
+const isPicKind = (x, k) => k === 'image' || k === 'video' || (k === 'datauri' && /^data:image\//i.test(String(x.content || '').trim()));
 const canPreview = (x, k) => isMediaKind(x, k) || (k === 'link' && /^https?:\/\//i.test(String(x.content || '').trim()));
 const hasBlob = x => BLOB_KINDS.includes(x.kind);
 const MEDIA_URL = /^https?:\/\/\S+\.(png|jpe?g|gif|webp|avif|bmp|svg|ico|mp4|webm|mov|m4v|ogv|mp3|wav|oga|m4a|aac|flac|opus|pdf)(\?\S*)?(#\S*)?$/i;
@@ -266,12 +267,14 @@ function entryHtml(x, q, delay, isNew) {
   const long = !isImg && kind !== 'csv' && kind !== 'svg' && kind !== 'datauri' && (shownTxt.length > 190 || shownTxt.split('\n').length > 4);
   const editing = x.id === editingId;
   const when = x.copiedAt || x.createdAt;
+  const picPriv = isPicKind(x, kind) && settings.blurImages !== false;
   const sens = isImg ? (x.sens || '') : sensitiveOf(c);
-  const blur = ((!!sens && settings.blur) || !!settings.blurAll) && !revealed.has(x.id);
+  const hide = sens || picPriv;                                   // sensitive text, or a picture/video while picture blur is on
+  const blur = !!hide && settings.blur && !revealed.has(x.id);
   const lang = kind === 'code' ? (x.lang || languageOf(c)) : '';
   const kindPill = ['json', 'csv', 'markdown', 'svg', 'image', 'video', 'datauri', 'rich'].includes(kind) ? TYPES[kind].label.replace(/s$/, '') : (lang && lang !== 'code' ? LANG_LABEL[lang] || lang : '');
   const tags = (x.tags || []).map(t => `<button class="tag${t === activeTag ? ' on' : ''}" data-action="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('');
-  const revBtn = (sens && settings.blur && settings.clickReveal !== false) ? `<button class="ib revtog${revealed.has(x.id) ? ' on' : ''}" data-action="reveal" aria-pressed="${revealed.has(x.id)}" title="${revealed.has(x.id) ? 'Hide this clip again' : 'Show this clip'}">${revealed.has(x.id) ? ICON.eye : EYE_OFF}</button>` : '';
+  const revBtn = (hide && settings.blur && settings.clickReveal !== false) ? `<button class="ib revtog${revealed.has(x.id) ? ' on' : ''}" data-action="reveal" aria-pressed="${revealed.has(x.id)}" title="${revealed.has(x.id) ? 'Hide this clip again' : 'Show this clip'}">${revealed.has(x.id) ? ICON.eye : EYE_OFF}</button>` : '';
   const topBtns = `${revBtn}<button class="ib" data-action="share" title="Scan to open on your phone">${SH_ICON.qr}</button>
         <button class="ib${x.favorite ? ' on' : ''}" data-action="favorite" title="${x.favorite ? 'Remove star' : 'Star entry'}">${ICON.star}</button>
         <button class="ib${x.pinned ? ' on' : ''}" data-action="pin" title="${x.pinned ? 'Unpin entry' : 'Pin entry'}">${ICON.pin}</button>`;
@@ -287,7 +290,7 @@ function entryHtml(x, q, delay, isNew) {
         <span class="spacer"></span>
         ${POP ? '' : topBtns}
       </div>
-      ${sens ? `<div class="sens">${ICON.lock}Sensitive · ${esc(sens)}</div>` : ''}
+      ${sens ? `<div class="sens">${ICON.lock}Sensitive · ${esc(sens)}</div>` : (picPriv && settings.blur ? `<div class="sens pic">${ICON.lock}Picture · blurred for privacy</div>` : '')}
       <div class="pv${blur ? ' blurred' : ''}">${previewHtml(x, kind, q)}${blur && settings.clickReveal !== false ? `<button class="reveal" data-action="reveal">${ICON.eye}Reveal</button>` : ''}</div>
       ${tags ? `<div class="tags">${tags}</div>` : ''}
       ${long ? '<button class="more" data-action="toggle">Show more</button>' : ''}
@@ -1029,6 +1032,7 @@ async function openSettingsPage(cat) {                 // Settings is its own pa
 }
 async function fillSettingsPage() {
   $('setBlur').checked = !!settings.blur;
+  if ($('setBlurImg')) $('setBlurImg').checked = settings.blurImages !== false;
   $('setExcl').checked = !!settings.excludeSensitiveFromExport;
   $('setLink').checked = settings.linkPreview !== false;
   $('setDays').value = String(settings.keepDays);
@@ -1038,7 +1042,7 @@ async function fillSettingsPage() {
   $('storageText').textContent = `${fmtBytes(bytes)} used · ${plural(entries.length, 'clip')}${imgs ? ` · ${plural(imgs, 'image/video')}` : ''}`;
 }
 async function saveSettings() {
-  settings = { ...settings, blur: $('setBlur').checked, excludeSensitiveFromExport: $('setExcl').checked, linkPreview: $('setLink').checked, keepDays: +$('setDays').value, maxEntries: +$('setMax').value };
+  settings = { ...settings, blur: $('setBlur').checked, blurImages: $('setBlurImg') ? $('setBlurImg').checked : settings.blurImages, excludeSensitiveFromExport: $('setExcl').checked, linkPreview: $('setLink').checked, keepDays: +$('setDays').value, maxEntries: +$('setMax').value };
   await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
   const before = entries.length;
   await autoClean();
@@ -1173,24 +1177,9 @@ $('importCsv')?.addEventListener('click', () => $('csvFile').click());
 $('jsonFile')?.addEventListener('change', async e => { await importFile(e.target.files[0]); e.target.value = ''; });
 $('csvFile')?.addEventListener('change', async e => { await importFile(e.target.files[0]); e.target.value = ''; });
 $('openSettings')?.addEventListener('click', () => openSettingsPage());
-
-/* ───────── privacy: blur every clip with one click ───────── */
-(() => {
-  const EYE = '<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const OFF = '<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.7A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-  const btn = document.createElement('button'); btn.id = 'privBtn'; btn.type = 'button'; btn.className = 'ib lg priv';
-  function paint() { const on = !!settings.blurAll; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? OFF : EYE; btn.title = on ? 'Privacy mode ON: all clips are blurred. Click to show them (Alt+B)' : 'Privacy mode: click to blur all clips (Alt+B)'; btn.setAttribute('aria-label', btn.title); document.body.classList.toggle('privacy-on', on); }
-  async function flip() { settings = { ...settings, blurAll: !settings.blurAll }; revealed.clear(); paint(); render(); try { await chrome.storage.local.set({ [SETTINGS_KEY]: settings }); } catch { } toast(settings.blurAll ? 'Privacy mode on. Clips are blurred.' : 'Privacy mode off.'); }
-  btn.addEventListener('click', flip);
-  document.addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'b' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { e.preventDefault(); flip(); } });
-  const host = document.querySelector('.top .tools, .hero .tools') || document.querySelector('.hero .actions');
-  if (host && !isSet) { const first = host.firstElementChild; host.insertBefore(btn, first); }
-  paint(); chrome.storage.onChanged.addListener(ch => { if (ch[SETTINGS_KEY]) { settings = { ...DEFAULT_SETTINGS, ...(ch[SETTINGS_KEY].newValue || {}) }; revealed.clear(); paint(); } });
-  try { chrome.storage.local.get(SETTINGS_KEY).then(d => { if (d && d[SETTINGS_KEY]) { settings = { ...settings, ...d[SETTINGS_KEY] }; paint(); } }); } catch { }
-})();
 $('backDash')?.addEventListener('click', () => openDashboard());
 $('backDash2')?.addEventListener('click', () => openDashboard());
-['setBlur', 'setExcl', 'setDays', 'setMax', 'setLink'].forEach(id => $(id)?.addEventListener('change', saveSettings));
+['setBlur', 'setExcl', 'setDays', 'setMax', 'setLink', 'setBlurImg'].forEach(id => $(id)?.addEventListener('change', saveSettings));
 
 $('filterChips')?.addEventListener('click', e => {
   const b = e.target.closest('button[data-filter]'); if (!b) return;
@@ -1311,6 +1300,21 @@ $('vwHead')?.addEventListener('dblclick', e => { if (!e.target.closest('button')
   addEventListener('mouseup', () => { if (g) { g = null; d.classList.remove('dragging'); } });
   d.addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); });
 })();
+let vwSrc = false;                                   // preview window: showing source instead of the formatted view
+function vwFormatted(fm, c, body) {
+  const r = CopyitFmt.render(c, fm); if (!r) return false;
+  body.classList.add('fmt');
+  if (r.kind === 'frame') { body.innerHTML = '<iframe class="vw-rich vw-fmtframe" sandbox="" referrerpolicy="no-referrer" title="Formatted preview"></iframe>'; body.firstChild.srcdoc = r.doc; }
+  else body.innerHTML = r.html;
+  return true;
+}
+function vwFmtBar(fm) {
+  const bar = $('vwFmtBar'); if (!bar) return;
+  bar.hidden = !fm; bar.dataset.has = fm ? '1' : ''; if (!fm) return;
+  $('vwFmtLabel').textContent = CopyitFmt.LABEL[fm] || 'Formatted';
+  $('vwFmtNote').textContent = fm === 'html' || fm === 'css' ? 'Scripts are switched off in this preview.' : '';
+  bar.querySelectorAll('[data-vwf]').forEach(b => { const on = (b.dataset.vwf === 'src') === vwSrc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
 const FRAME_RULE = 9001;
 async function allowFraming() {              // pages may be shown in Copyit's own preview frames only
   try {
@@ -1356,15 +1360,24 @@ function vwRender(x) {
   $('vwTitle').textContent = d ? d.title : (TYPES[k]?.label || 'Text').replace(/s$/, '') + ' clip';
   $('vwSub').textContent = `${srcOf(x).label} · ${dateText(x.copiedAt || x.createdAt)} · ${statLine(x, k)}`.replace(/^ · /, '');
   $('vwPip').hidden = !(d && (d.type === 'video' || d.type === 'audio' || d.type === 'embed'));
-  body.classList.toggle('media', !!d); body.classList.toggle('checker', !!d && d.type === 'svg');
+  body.classList.toggle('media', !!d); body.classList.toggle('checker', !!d && d.type === 'svg'); body.classList.remove('fmt', 'vw-blurred');
+  const fm = (!d && k !== 'link' && !(k === 'rich' && x.html) && typeof CopyitFmt !== 'undefined') ? CopyitFmt.detect(c) : '';
+  vwFmtBar(fm);
   if (d) {
     const u = c.trim();
     body.innerHTML = mediaHtml(d) + (k === 'link' ? `<div class="vw-url"><a class="vw-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a></div>` : '');
     if (d.type === 'web') loadWebFrame(d.src);
-    const v = body.querySelector('video,audio'); if (v) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); });
+    if (isPicKind(x, k) && settings.blur && settings.blurImages !== false && !revealed.has(x.id)) {
+      body.classList.add('vw-blurred'); body.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm vw-unblur" id="vwUnblur">${ICON.eye}<span>Reveal picture</span></button>`);
+      $('vwUnblur').addEventListener('click', () => { revealed.add(x.id); vwRender(x); render(); });
+    } else {
+      const v = body.querySelector('video,audio'); if (v) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); });
+    }
   } else if (k === 'rich' && x.html) {
     body.innerHTML = '<iframe class="vw-rich" sandbox="" referrerpolicy="no-referrer"></iframe>';
     body.firstChild.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'"><base target="_blank"><body style="font:14px/1.6 system-ui,sans-serif;color:#222;margin:12px">${x.html}</body>`;
+  } else if (fm && !vwSrc && vwFormatted(fm, c, body)) {
+    /* formatted view drawn */
   } else if (k === 'markdown') body.innerHTML = `<div class="entry-text md">${mdToHtml(c)}</div>`;
   else if (k === 'link') { const u = c.trim(), ok = /^https?:\/\//i.test(u); body.innerHTML = ok ? `<a class="vw-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : `<div class="vw-text">${esc(c)}</div>`; }
   else if (k === 'json') { const j = jsonInfo(c); body.innerHTML = `<pre class="vw-code">${esc(j ? j.pretty : c)}</pre>`; }
@@ -1378,6 +1391,7 @@ function vwRender(x) {
 function vwMode(edit) {
   if (edit && !VIEW_KINDS.includes(vwKind(vwItem))) return;
   $('vwBody').hidden = edit; $('vwEditWrap').hidden = !edit; if (!edit) fClose();
+  if ($('vwFmtBar')) $('vwFmtBar').hidden = edit || $('vwFmtBar').dataset.has !== '1';
   $('vwViewFoot').hidden = edit; $('vwEditFoot').hidden = !edit;
   const note = $('vwNote'); note.hidden = !(edit && vwKind(vwItem) === 'rich'); note.textContent = 'Editing converts this clip to plain text.';
 }
@@ -1387,7 +1401,7 @@ async function openViewer(x) {
   vwMedia = null;
   if (!text || k === 'link') { try { vwMedia = await describeMedia(x); } catch (err) { toast(err.message, 'err'); if (!text) return; } }
   if (!text && !vwMedia) return;
-  vwItem = x; vwRender(x); vwMode(false);
+  vwItem = x; vwSrc = false; vwRender(x); vwMode(false);
   const dlg = $('viewDialog'); if (!dlg.open) { vwState = 'normal'; vwPaintBtns(); dlg.showModal(); vwSize(); } else if (vwState !== 'normal') { vwSetState('normal'); }
 }
 function vwDiscard() { vwMode(false); $('vwEdit').value = ''; }
@@ -1405,6 +1419,7 @@ async function vwSave() {
   vwMedia = null; if (vwKind(x) === 'link') { try { vwMedia = await describeMedia(x); } catch { } }
   vwRender(x); vwMode(false);
 }
+$('vwFmtBar')?.addEventListener('click', e => { const b = e.target.closest('[data-vwf]'); if (!b || !vwItem) return; vwSrc = b.dataset.vwf === 'src'; vwRender(vwItem); });
 $('vwX')?.addEventListener('click', vwClose);
 $('viewDialog')?.addEventListener('click', e => { const d = $('viewDialog'); if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });   // outside click only, not the resize handle
 $('viewDialog')?.addEventListener('cancel', e => { if (!$('vwEditWrap').hidden) { e.preventDefault(); vwDiscard(); } });   // Esc while editing = discard

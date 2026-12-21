@@ -3,7 +3,7 @@
 const { _electron } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let fails = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) fails++; };
 (async () => {
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'copyit-pip-')), out = fs.mkdtempSync(path.join(os.tmpdir(), 'copyit-pipo-'));
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'copyit-pip-')), out = process.env.PIPOUT || fs.mkdtempSync(path.join(os.tmpdir(), 'copyit-pipo-'));
   const app = await _electron.launch({ executablePath: require('electron'), args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', path.join(__dirname, '..')], env: { ...process.env, COPYIT_DATA: data, COPYIT_TEST: '1' } });
   const page = await app.firstWindow(); const errs = []; page.on('pageerror', e => errs.push(String(e)));
   await sleep(1800);
@@ -14,6 +14,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); let fails = 0; const ok
   await studio.click('#cpTabs [data-tab=rec]'); await sleep(600);
   await studio.check('#camOn'); await sleep(1500);
   ok(await studio.locator('#camShape button').count() === 7, '7 PiP shapes offered');
+  ok(await studio.locator('#camBubble').isChecked(), 'movable camera bubble is on by default');
+  /* ---- bubble: records, moves with the mouse, resizes ---- */
+  await studio.click('#camShape [data-shape=circle]'); await sleep(300);
+  await studio.click('#recGo'); await sleep(3500);
+  const bubWin = () => app.windows().find(w => w.url().includes('campip.html'));
+  ok(!!bubWin(), 'camera bubble window opens while recording');
+  const bounds = () => app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows().find(x => x.getTitle() === 'Copyit camera'); return w ? w.getBounds() : null; });
+  const b0 = await bounds(); console.log('      bubble bounds', JSON.stringify(b0));
+  ok(b0 && b0.x > 800 && b0.y > 400, 'bubble starts at the bottom-right');
+  if (bubWin()) {
+    const cvOk = await bubWin().evaluate(() => { const c = document.getElementById('cv'); const d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3] > 0; });
+    ok(cvOk, 'camera picture drawn in the bubble');
+    const x0 = b0.x + 100, y0 = b0.y + 120;
+    { const sp = spawnSync('python3', [path.join(__dirname, 'xmouse.py'), 'drag', String(x0), String(y0), String(x0 - 500), String(y0 - 300)], { encoding: 'utf8' }); await sleep(500);
+      const b1 = await bounds(); console.log('      after drag', JSON.stringify(b1), sp.stderr.slice(0, 120)); ok(b1 && Math.abs((b0.x - b1.x) - 500) < 40 && Math.abs((b0.y - b1.y) - 300) < 40, 'bubble follows the mouse (moved ' + (b0.x - b1.x) + ',' + (b0.y - b1.y) + ')'); }
+    await bubWin().evaluate(() => document.getElementById('bBig').click()); await sleep(500);
+    const b2 = await bounds(); ok(b2.width > b0.width, 'bigger button resizes the bubble: ' + b0.width + ' -> ' + b2.width);
+    await bubWin().evaluate(() => { document.getElementById('bShape').click(); document.getElementById('bShape').click(); }); await sleep(600);
+    const b3 = await bounds(); ok(b3.height !== b2.height || b3.width !== b2.width, 'shape button changes the frame');
+  }
+  await sleep(1500); await studio.click('#barStop'); await sleep(2500);
+  ok(!bubWin(), 'bubble closes when recording stops');
+  const f0 = fs.readdirSync(out).filter(x => /\.(mp4|webm)$/.test(x)).map(x => ({ x, t: fs.statSync(path.join(out, x)).mtimeMs })).sort((a, b) => b.t - a.t)[0];
+  ok(!!f0, 'bubble recording saved');
+  /* ---- one window / bubble off: the camera is drawn into the picture ---- */
+  await studio.uncheck('#camBubble'); await sleep(300);
   const shapes = ['circle', 'hexagon', 'rounded'];
   for (const sh of shapes) {
     await studio.click(`#camShape [data-shape=${sh}]`); await studio.click('#camPosGrid [data-p=br]', { force: true }); await sleep(300);

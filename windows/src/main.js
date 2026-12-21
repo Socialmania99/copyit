@@ -61,7 +61,7 @@ const icon = () => nativeImage.createFromPath(path.join(BUILD_DIR, 'icon.png'));
 /* ───────────────────────────── custom protocol ───────────────────────────── */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; frame-src *; connect-src 'self' blob: data: https: http:; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'";
-const NO_UI_SCRIPT = new Set(['offscreen.html', 'snip.html']);
+const NO_UI_SCRIPT = new Set(['offscreen.html', 'snip.html', 'campip.html']);
 
 function serveApp(request) {
   let rel;
@@ -544,7 +544,7 @@ app.whenReady().then(() => {
   const ses = session.defaultSession;
   const okPerm = new Set(['clipboard-read', 'clipboard-sanitized-write', 'fullscreen']);
   const capOnly = new Set(['media', 'display-capture']);       // camera, microphone and screen: only the Capture Studio window may ask
-  ses.setPermissionRequestHandler((wc, perm, cb, d) => cb(isAppUrl(d && d.requestingUrl) && (okPerm.has(perm) || (capOnly.has(perm) && kinds.get(wc.id) === 'capture'))));
+  ses.setPermissionRequestHandler((wc, perm, cb, d) => cb(isAppUrl(d && d.requestingUrl) && (okPerm.has(perm) || (capOnly.has(perm) && ['capture', 'campip'].includes(kinds.get(wc.id))))));
   ses.setPermissionCheckHandler((wc, perm, origin) => isAppUrl(origin) && (okPerm.has(perm) || (capOnly.has(perm) && !!wc && kinds.get(wc.id) === 'capture')));
   ses.webRequest.onHeadersReceived((details, cb) => {      // link preview: lift frame blocks, only inside Copyit's own preview frames
     const parent = details.frame && details.frame.parent && details.frame.parent.url;

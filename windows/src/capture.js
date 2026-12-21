@@ -52,7 +52,7 @@ function init(ctx) {
     register(studio, 'capture');
     studio.loadURL(APP_URL + 'capture.html' + (tab ? '#' + tab : ''));
     studio.once('ready-to-show', () => studio.show());
-    studio.on('closed', () => { studio = null; stopStream('The studio was closed.'); for (const id of [...recs.keys()]) closeRec(id); });
+    studio.on('closed', () => { studio = null; bubbleClose(); stopStream('The studio was closed.'); for (const id of [...recs.keys()]) closeRec(id); });
     return studio;
   }
   const studioOpen = () => !!(studio && !studio.isDestroyed());
@@ -228,6 +228,60 @@ function init(ctx) {
     if (r.canceled || !r.filePaths[0]) return { ok: false };
     core.patchSettings({ ffmpegPath: r.filePaths[0] }); return { ok: true, path: r.filePaths[0] };
   });
+
+  /* ---------- camera bubble: a small always-on-top window with the webcam. It is part of the screen, so it appears in the recording
+     or stream, and you can drag it anywhere with the mouse while recording. ---------- */
+  let bub = null, bubDrag = null, bubSize = { w: 280, h: 320 };
+  const BUB_BAR = 40;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function bubbleClose() { if (bubDrag) { clearInterval(bubDrag); bubDrag = null; } if (bub && !bub.isDestroyed()) bub.destroy(); bub = null; }
+  function bubbleOpen(opt = {}, width = 280, displayId, pos = {}) {
+    bubbleClose();
+    const disp = (displayId != null && screen.getAllDisplays().find(d => String(d.id) === String(displayId))) || screen.getPrimaryDisplay(), wa = disp.workArea;
+    const asp = ({ circle: 1, squircle: 1, square: 1, hexagon: 1, portrait: 3 / 4, strip: 21 / 9 })[opt.shape] || 16 / 9;
+    const w = Math.round(clamp(width, 140, Math.min(640, wa.width * .6))), h = Math.round(w / asp) + BUB_BAR;
+    bubSize = { w, h };
+    const fx = clamp(Number.isFinite(+pos.x) ? +pos.x : 1, 0, 1), fy = clamp(Number.isFinite(+pos.y) ? +pos.y : 1, 0, 1), m = 24;
+    bub = new BrowserWindow({
+      width: w, height: h, x: Math.round(wa.x + m + (wa.width - w - 2 * m) * fx), y: Math.round(wa.y + m + (wa.height - h - 2 * m) * fy),
+      show: false, frame: false, transparent: true, hasShadow: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true,
+      focusable: false, alwaysOnTop: true, title: 'Copyit camera', icon: ctx.icon(), backgroundColor: '#00000000',
+      webPreferences: { ...baseWebPrefs('campip'), backgroundThrottling: false }
+    });
+    register(bub, 'campip');
+    try { bub.setContentProtection(false); } catch { }              // the bubble must be seen by the recording
+    bub.setAlwaysOnTop(true, 'screen-saver');
+    bub.setMenuBarVisibility(false);
+    bub.loadURL(APP_URL + 'campip.html');
+    bub.webContents.once('did-finish-load', () => { if (bub && !bub.isDestroyed()) { bub.webContents.send('bub:init', { opt, w }); bub.showInactive(); } });
+    bub.on('closed', () => { bub = null; if (bubDrag) { clearInterval(bubDrag); bubDrag = null; } });
+    return true;
+  }
+  const fromBubble = e => kinds.get(e.sender.id) === 'campip';
+  ipcMain.handle('bub:drag', (e, on) => {
+    if (!fromBubble(e) || !bub || bub.isDestroyed()) return false;
+    if (bubDrag) { clearInterval(bubDrag); bubDrag = null; }
+    if (on) {
+      const c = screen.getCursorScreenPoint(), b = bub.getBounds(), dx = c.x - b.x, dy = c.y - b.y, t0 = Date.now();
+      bubDrag = setInterval(() => {
+        if (!bub || bub.isDestroyed() || Date.now() - t0 > 120000) { clearInterval(bubDrag); bubDrag = null; return; }
+        const p = screen.getCursorScreenPoint(); bub.setBounds({ x: p.x - dx, y: p.y - dy, width: bubSize.w, height: bubSize.h });
+      }, 8);
+    }
+    return true;
+  });
+  ipcMain.handle('bub:size', (e, o = {}) => {
+    if (!fromBubble(e) || !bub || bub.isDestroyed()) return false;
+    const b = bub.getBounds(), wa = screen.getDisplayMatching(b).workArea;
+    const w = Math.round(clamp(+o.w || bubSize.w, 120, Math.min(720, wa.width))), h = Math.round(clamp(+o.h || bubSize.h, 120 + BUB_BAR, wa.height));
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    bubSize = { w, h }; bub.setBounds({ x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), width: w, height: h });
+    return true;
+  });
+  ipcMain.handle('bub:hide', e => { if (fromBubble(e)) bubbleClose(); return true; });
+  ipcMain.handle('bub:ready', e => fromBubble(e));
+  H('cap:bubbleOpen', (_e, opt, width, displayId, pos) => bubbleOpen(opt || {}, +width || 280, displayId, pos || {}));
+  H('cap:bubbleClose', () => { bubbleClose(); return true; });
   H('cap:streamStart', (_e, o) => startStream(o || {}));
   ipcMain.handle('cap:streamChunk', (e, buf) => { if (!fromStudio(e) || !stream) return false; try { if (TEST && process.env.COPYIT_TEST_DUMP) fs.appendFileSync(process.env.COPYIT_TEST_DUMP, Buffer.from(buf)); stream.proc.stdin.write(Buffer.from(buf)); return true; } catch { return false; } });
   H('cap:streamStop', () => ({ ok: stopStream() }));
@@ -235,7 +289,7 @@ function init(ctx) {
   return {
     openStudio, studioOpen, isRecording: () => !!saved,
     command: cmd => { if (studioOpen()) say('cap:cmd', cmd); else { openStudio(); studio.webContents.once('did-finish-load', () => setTimeout(() => say('cap:cmd', cmd), 500)); } },
-    shotScreen, saveShotImage: saveShot, dirs, stopAll: () => { stopStream(); for (const id of [...recs.keys()]) closeRec(id); }
+    shotScreen, saveShotImage: saveShot, dirs, stopAll: () => { bubbleClose(); stopStream(); for (const id of [...recs.keys()]) closeRec(id); }
   };
 }
 

@@ -2,7 +2,7 @@
    Loaded by the popup and dashboard with <script> and by the background worker with importScripts. No DOM needed. */
 var CopyitLib = (() => {
   const KEY = 'savedTexts', BLOB_PREFIX = 'copyitBlob:', SETTINGS = 'copyitSettings';
-  const DEFAULT_SETTINGS = { blur: true, blurAll: false, keepDays: 0, maxEntries: 1000, excludeSensitiveFromExport: false, linkPreview: true, clickCopy: false, clickUnit: 'paragraph', clickSave: true, imgText: false, unlock: false, sidePanel: false,
+  const DEFAULT_SETTINGS = { blur: true, blurImages: true, keepDays: 0, maxEntries: 1000, excludeSensitiveFromExport: false, linkPreview: true, clickCopy: false, clickUnit: 'paragraph', clickSave: true, imgText: false, unlock: false, sidePanel: false,
     /* desktop */ monitor: false, skipPM: true, skipSensitive: false, sensCustom: [], saveScreenText: true, sensDetect: true, sensCats: { secrets: true, financial: true, identity: true, recovery: true, otp: true, contact: false }, scanImages: false, blurAll: false, blurOnUnfocus: false, hideFromCapture: false, clearAfter: 30, sensTtl: 0, autostart: false, closeToTray: true, panelOnTop: true, hotkey: 'CommandOrControl+Shift+Y', ocrHotkey: 'CommandOrControl+Shift+O', firstRunDone: false, clickReveal: true, floatHotkey: 'CommandOrControl+Shift+F', shotHotkey: 'CommandOrControl+Alt+S', recHotkey: 'CommandOrControl+Alt+R', capDir: '', capFormat: 'png', capDelay: 0, capHistory: true, capClipboard: true, capHideSelf: true, capAudio: 'none', capCam: false, capCamPos: 'br', capCamSize: 'm', capFps: 30, ffmpegPath: '', streamUrl: '', floatOpacity: 100 };
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   const MAX_VIDEO_BYTES = 25 * 1024 * 1024;

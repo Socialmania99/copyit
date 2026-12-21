@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Copyit camera</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="campip.css">
+</head><body>
+<div id="bar" role="toolbar" aria-label="Camera bubble">
+  <button type="button" id="bShape" title="Change shape (double-click the camera)" aria-label="Change shape"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><rect x="11" y="6.5" width="10" height="11" rx="2.5"/></svg></button>
+  <button type="button" id="bSmall" title="Smaller (scroll down)" aria-label="Smaller"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  <button type="button" id="bBig" title="Bigger (scroll up)" aria-label="Bigger"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+  <button type="button" id="bMirror" title="Mirror" aria-label="Mirror"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 8L3 12l5 4zM16 8l5 4-5 4z"/></svg></button>
+  <button type="button" id="bHide" title="Hide the camera" aria-label="Hide the camera"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<canvas id="cv" aria-label="Your camera. Drag to move."></canvas>
+<video id="cam" muted playsinline></video>
+<script src="pipshape.js"></script>
+<script src="campip.js"></script>
+</body></html>

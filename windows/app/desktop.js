@@ -47,10 +47,22 @@
   }
   load().then(fillBanner);
 
+  $('openStudio')?.addEventListener('click', () => B.invoke('cap:openStudio'));
+
   /* ---------- "Copy text" for image clips ---------- */
   const body = $('vwBody');
   if (body) {
+    const showOut = txt => {
+      let p = $('vwOcrOut');
+      if (!p) { p = document.createElement('section'); p.id = 'vwOcrOut'; p.className = 'vw-ocrout'; p.innerHTML = '<header><span>Text found in this picture</span><span class="spacer" style="flex:1"></span><button type="button" class="btn sm" id="vwOcrCopy">Copy text</button><button type="button" class="btn sm" id="vwOcrSave" title="Save the text as its own clip">Save as clip</button></header><textarea id="vwOcrText" spellcheck="false"></textarea>'; body.after(p);
+        p.querySelector('#vwOcrCopy').addEventListener('click', async () => { await navigator.clipboard.writeText($('vwOcrText').value).catch(() => { }); say('Text copied'); });
+        p.querySelector('#vwOcrSave').addEventListener('click', async () => { const v = $('vwOcrText').value.trim(); if (!v) return; try { await chrome.runtime.sendMessage({ type: 'SAVE_ENTRY', entry: { content: v, source: 'screen-text' } }); say('Saved as a clip'); } catch { say('Could not save', 'err'); } }); }
+      $('vwOcrText').value = txt; p.hidden = false;
+    };
+    const hideOut = () => { const p = $('vwOcrOut'); if (p) p.hidden = true; };
+    $('viewDialog')?.addEventListener('close', hideOut);
     const addBtn = () => {
+      if (!body.querySelector('img') && $('vwOcrOut') && !$('vwOcrOut').hidden && !body.firstChild) hideOut();
       const foot = $('vwViewFoot'), img = body.querySelector('img');
       let b = $('vwOcr');
       if (!img || !foot) { if (b) b.hidden = true; return; }
@@ -64,7 +76,7 @@
             const blob = await (await fetch(im.currentSrc || im.src)).blob();
             const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
             const r = await B.invoke('desk:ocrImage', url);
-            if (r && r.ok && String(r.text).trim()) { await navigator.clipboard.writeText(String(r.text).trim()); say('Text copied'); }
+            if (r && r.ok && String(r.text).trim()) { const txt = String(r.text).trim(); showOut(txt); await navigator.clipboard.writeText(txt).catch(() => { }); say('Text copied'); }
             else say((r && r.error) || 'No text found in this image', 'err');
           } catch { say('Could not read this image', 'err'); }
           b.disabled = false; b.textContent = old;
