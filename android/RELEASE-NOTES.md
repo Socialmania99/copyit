@@ -11,7 +11,7 @@ Private clipboard history for Android phones, tablets and Chromebooks. Same dash
 - **Capture Studio**: screenshots and screen recording (full screen, app window on Android 14+, or region), system audio, mic narration, camera picture-in-picture, live streaming to RTMP servers
 - **Floating Copyit**: round button with shortcuts for clips, screenshot, record, live and Studio. Swipe to the edge to hide, tap the arrow to bring it back. Hides itself while you capture
 - Privacy screen, hide from screen capture, auto-clear of copied secrets, auto-delete of sensitive clips
-- Light, dark and auto, 13 languages, custom colours (white included), backup and restore
+- Light, dark and auto, 13 languages, 12 theme colours, backup and restore
 
 ### Install the test APK
 1. Download `Copyit-Android-1.2.3.apk` below on your phone.

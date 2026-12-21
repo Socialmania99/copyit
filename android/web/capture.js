@@ -87,7 +87,7 @@
 
   B.on('cap:state', s => {
     if (!s) return; const prev = st.state; st = s; paintBar();
-    if (s.state === 'shot' && s.uri) { lastShot = s; $('shotImg').src = s.thumb || ''; $('shotPath').textContent = `${s.name || 'Screenshot'}  (${s.width} × ${s.height})`; $('shotOut').hidden = false; setTab('shot'); msg('Screenshot saved' + (s.copied ? ' and copied.' : '.'), true); }
+    if (s.state === 'shot' && s.uri) { lastShot = s; window.__copyitLastShot = s; $('shotImg').src = s.thumb || ''; $('shotPath').textContent = `${s.name || 'Screenshot'}  (${s.width} × ${s.height})`; $('shotOut').hidden = false; setTab('shot'); msg('Screenshot saved' + (s.copied ? ' and copied.' : '.'), true); }
     if (s.state === 'idle' && s.uri && s.video) { lastRec = s; $('recPath').textContent = s.name || ''; $('recOut').hidden = false; setTab('rec'); msg('Recording saved.', true); }
     if (s.state === 'idle' && prev === 'live') msg('The live stream has ended.', true);
     if (s.error) msg(s.error);

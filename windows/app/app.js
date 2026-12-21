@@ -5,7 +5,7 @@ const isSet = document.body.classList.contains('settingspage');
 const POP = document.body.classList.contains('popup');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const setTheme = () => { if (!window.CopyitTheme?.apply(window.CopyitTheme.get())) delete document.documentElement.dataset.theme; };   // colour comes from the custom colour picker only
+const setTheme = () => { window.CopyitTheme?.applyPreset(); };   // theme colour comes from the preset swatches in Settings
 setTheme();
 // appearance: light | dark | auto (follow the system)
 const setMode = m => { if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m; else delete document.documentElement.dataset.mode; window.dispatchEvent(new Event('copyit-mode')); };
@@ -267,7 +267,7 @@ function entryHtml(x, q, delay, isNew) {
   const editing = x.id === editingId;
   const when = x.copiedAt || x.createdAt;
   const sens = isImg ? (x.sens || '') : sensitiveOf(c);
-  const blur = !!sens && settings.blur && !revealed.has(x.id);
+  const blur = ((!!sens && settings.blur) || !!settings.blurAll) && !revealed.has(x.id);
   const lang = kind === 'code' ? (x.lang || languageOf(c)) : '';
   const kindPill = ['json', 'csv', 'markdown', 'svg', 'image', 'video', 'datauri', 'rich'].includes(kind) ? TYPES[kind].label.replace(/s$/, '') : (lang && lang !== 'code' ? LANG_LABEL[lang] || lang : '');
   const tags = (x.tags || []).map(t => `<button class="tag${t === activeTag ? ' on' : ''}" data-action="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('');
@@ -1173,6 +1173,21 @@ $('importCsv')?.addEventListener('click', () => $('csvFile').click());
 $('jsonFile')?.addEventListener('change', async e => { await importFile(e.target.files[0]); e.target.value = ''; });
 $('csvFile')?.addEventListener('change', async e => { await importFile(e.target.files[0]); e.target.value = ''; });
 $('openSettings')?.addEventListener('click', () => openSettingsPage());
+
+/* ───────── privacy: blur every clip with one click ───────── */
+(() => {
+  const EYE = '<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OFF = '<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.7A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const btn = document.createElement('button'); btn.id = 'privBtn'; btn.type = 'button'; btn.className = 'ib lg priv';
+  function paint() { const on = !!settings.blurAll; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? OFF : EYE; btn.title = on ? 'Privacy mode ON: all clips are blurred. Click to show them (Alt+B)' : 'Privacy mode: click to blur all clips (Alt+B)'; btn.setAttribute('aria-label', btn.title); document.body.classList.toggle('privacy-on', on); }
+  async function flip() { settings = { ...settings, blurAll: !settings.blurAll }; revealed.clear(); paint(); render(); try { await chrome.storage.local.set({ [SETTINGS_KEY]: settings }); } catch { } toast(settings.blurAll ? 'Privacy mode on. Clips are blurred.' : 'Privacy mode off.'); }
+  btn.addEventListener('click', flip);
+  document.addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'b' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { e.preventDefault(); flip(); } });
+  const host = document.querySelector('.top .tools, .hero .tools') || document.querySelector('.hero .actions');
+  if (host && !isSet) { const first = host.firstElementChild; host.insertBefore(btn, first); }
+  paint(); chrome.storage.onChanged.addListener(ch => { if (ch[SETTINGS_KEY]) { settings = { ...DEFAULT_SETTINGS, ...(ch[SETTINGS_KEY].newValue || {}) }; revealed.clear(); paint(); } });
+  try { chrome.storage.local.get(SETTINGS_KEY).then(d => { if (d && d[SETTINGS_KEY]) { settings = { ...settings, ...d[SETTINGS_KEY] }; paint(); } }); } catch { }
+})();
 $('backDash')?.addEventListener('click', () => openDashboard());
 $('backDash2')?.addEventListener('click', () => openDashboard());
 ['setBlur', 'setExcl', 'setDays', 'setMax', 'setLink'].forEach(id => $(id)?.addEventListener('change', saveSettings));

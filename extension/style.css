@@ -54,6 +54,7 @@
 :root[data-theme=honey]{--g1:#ffd04d;--g2:#fcb853;--g3:#f9a15a;--accent:#b86f02;--accent-rgb:184,111,2;--accent-soft:#ffd98a;--on:#3b2300;--b1:#ffd04d;--b2:#fbb45a;--b3:#ffe9a8}
 :root[data-theme=flame]{--g1:#ffa63d;--g2:#f56a22;--g3:#e8190a;--accent:#dc3f0e;--accent-rgb:220,63,14;--accent-soft:#ffb26b;--on:#fff;--b1:#ffa63d;--b2:#f56a22;--b3:#ff7a59}
 :root[data-theme=aqua]{--g1:#5af5ff;--g2:#52d5ff;--g3:#4ab8ff;--accent:#0a8fc4;--accent-rgb:10,143,196;--accent-soft:#8ae6ff;--on:#052b3a;--b1:#5af5ff;--b2:#4ab8ff;--b3:#a6f0ff}
+:root[data-theme=graphite]{--g1:#8d92a3;--g2:#4a4e5c;--g3:#15161b;--accent:#3a3f4b;--accent-rgb:58,63,75;--accent-soft:#c9ccd6;--on:#fff;--b1:#9aa0b2;--b2:#5b6070;--b3:#c9ccd6}
 :root[data-theme=custom]{--accent:var(--acc-l)}
 :root[data-mode=dark][data-theme]{--accent:var(--accent-soft)}
 @media (prefers-color-scheme:dark){:root:not([data-mode])[data-theme]{--accent:var(--accent-soft)}}
@@ -689,13 +690,19 @@ a.dn{text-decoration:none}
 
 
 /* ───────────── Clean UI: no animation, plain background ───────────── */
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .aurora,.fx,.glow-bg,.fx-cursor{display:none!important}
 body{background:var(--bg)}
 /* Multicolor theme: flat colours, no gradients */
-:root:not([data-theme=mono]){--bg:#f4f5f7;--card:#fff;--card-solid:#fff;--card-edge:rgba(0,0,0,.06);--line:rgba(0,0,0,.10);--field:#fff;--ink:#16181d;--muted:#5d6572;--faint:#9099a6;--hover:rgba(59,110,245,.08);
-  --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
-:root:not([data-theme=mono])[data-mode=dark]{--bg:#0f1115;--card:#181b21;--card-solid:#181b21;--card-edge:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--field:#1f232b;--ink:#eef0f4;--muted:#a3abb8;--faint:#6d7685;--hover:rgba(143,168,255,.12);--shadow:0 1px 2px rgba(0,0,0,.4)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=mono]):not([data-mode]){--bg:#0f1115;--card:#181b21;--card-solid:#181b21;--card-edge:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--field:#1f232b;--ink:#eef0f4;--muted:#a3abb8;--faint:#6d7685;--hover:rgba(143,168,255,.12);--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root:not([data-theme=mono]){--bg:#f4f5f7;--card:#fff;--card-solid:#fff;--card-edge:rgba(0,0,0,.06);--line:rgba(0,0,0,.10);--field:#fff;--ink:#16181d;--muted:#5d6572;--faint:#9099a6;--hover:rgba(var(--accent-rgb),.1);
+  --grad4:linear-gradient(#475569,#475569);--shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
+:root:not([data-theme=mono])[data-mode=dark]{--bg:#0f1115;--card:#181b21;--card-solid:#181b21;--card-edge:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--field:#1f232b;--ink:#eef0f4;--muted:#a3abb8;--faint:#6d7685;--hover:rgba(var(--accent-rgb),.1);--shadow:0 1px 2px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=mono]):not([data-mode]){--bg:#0f1115;--card:#181b21;--card-solid:#181b21;--card-edge:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--field:#1f232b;--ink:#eef0f4;--muted:#a3abb8;--faint:#6d7685;--hover:rgba(var(--accent-rgb),.1);--shadow:0 1px 2px rgba(0,0,0,.4)}}
+/* default blue gradient (no theme picked) + preset gradients come from :root[data-theme=…] above */
+:root:not([data-theme]),:root[data-theme=aurora]{--accent:#2f5fe0;--accent-soft:#8fa8ff;--accent-rgb:47,95,224;--g1:#5a8bff;--g2:#3b6ef5;--g3:#2745d8;--b1:#5a8bff;--b2:#3b6ef5;--b3:#8fa8ff;--on:#fff}
+:root:not([data-theme])[data-mode=dark],:root[data-theme=aurora][data-mode=dark]{--accent:#8fa8ff;--accent-rgb:143,168,255}
+@media (prefers-color-scheme:dark){:root:not([data-theme]):not([data-mode]),:root[data-theme=aurora]:not([data-mode]){--accent:#8fa8ff;--accent-rgb:143,168,255}}
+:root[data-theme]:not([data-theme=mono]):not([data-theme=aurora]) .bar .fill{background:var(--grad)}
 :root:not([data-theme=mono]) .s1 .bubble,:root:not([data-theme=mono]) .s2 .bubble,:root:not([data-theme=mono]) .s3 .bubble,:root:not([data-theme=mono]) .s4 .bubble{background-image:none}
 :root:not([data-theme=mono]) .s1 .bubble{background-color:#3b6ef5}:root:not([data-theme=mono]) .s2 .bubble{background-color:#e0457b}:root:not([data-theme=mono]) .s3 .bubble{background-color:#f59e0b}:root:not([data-theme=mono]) .s4 .bubble{background-color:#10a37f}
 :root:not([data-theme=mono]) .danger-btn,:root:not([data-theme=mono]) .btn.danger-btn,:root:not([data-theme=mono]) .sh-card .danger-btn{background:#e11d48}
@@ -706,6 +713,7 @@ body{background:var(--bg)}
 
 :root[data-theme=mono][data-mode=dark] .logo path{stroke:#111}
 @media (prefers-color-scheme:dark){:root[data-theme=mono]:not([data-mode]) .logo path{stroke:#111}}
+.logo,.tile,.bubble,.btn.primary,.fab,.btn,.ib,.dn-badge{box-shadow:none!important;filter:none!important}
 .logo::after{display:none}
 
 .datasec h3{margin:14px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -898,6 +906,7 @@ h3.tt{margin:10px 0 2px;font-size:13px;font-weight:700}
 .vw-audio{width:100%;display:grid;place-items:center;padding:36px 12px;border-radius:10px;background:linear-gradient(135deg,#dfe7ff,#f3f6ff)}.vw-audio audio{width:min(520px,100%)}
 :root[data-mode=dark] .vw-audio{background:linear-gradient(135deg,#1d2f6b,#12131a)}
 /* custom accent colour (set by theme.js) — must stay last */
+:root[data-theme=graphite]{--g1:#8d92a3;--g2:#4a4e5c;--g3:#15161b;--accent:#3a3f4b;--accent-rgb:58,63,75;--accent-soft:#c9ccd6;--on:#fff;--b1:#9aa0b2;--b2:#5b6070;--b3:#c9ccd6}
 :root[data-theme=custom]{--accent:var(--acc-l)}
 :root[data-theme=custom][data-mode=dark]{--accent:var(--accent-soft)}
 @media (prefers-color-scheme:dark){:root[data-theme=custom]:not([data-mode]){--accent:var(--accent-soft)}}
@@ -920,6 +929,55 @@ header .tools:has(#themeBtn){margin:0;padding:0;border:0;gap:8px;display:flex}
 header .tools:has(#themeBtn){gap:8px}
 
 /* side panel: same UI as the popup, fills the panel */
-.popup.panel{width:100%;height:100vh;min-width:320px}
+.popup.panel{width:100%;height:100vh;min-width:0;overflow-x:hidden}
 .popup.panel .palette{top:60px}
 .aurora i{display:none}
+
+/* menus must always sit above the toolbar, chips and cards below the header */
+.hero{position:relative;z-index:70}
+.langmenu{max-height:min(440px,calc(100vh - 140px));background:var(--card-solid)}
+@media (max-width:480px){
+  .hero{gap:10px;margin-bottom:14px}
+  .hero .brand{flex:1 1 180px}
+  .hero p{display:none}
+  .hero .tools{flex-wrap:wrap;gap:8px}
+  .hero .actions{flex:1 1 100%;width:100%}
+  .hero .actions .btn{flex:1 1 auto;justify-content:center}
+  .toolbar,.dashboard .toolbar{flex-wrap:wrap;gap:8px}
+  .toolbar .search,.toolbar>.search{flex:1 1 100%;min-width:0}
+  .seg{max-width:100%}.seg button{padding:6px 10px}
+  .langmenu{width:min(190px,calc(100vw - 24px))}
+  .insights .stats{grid-template-columns:1fr 1fr}
+}
+/* narrow side panel (<340px): header, search, chips shrink instead of clipping */
+@media (max-width:340px){
+  .popup.panel .top{flex-wrap:wrap;gap:8px;max-width:100%}
+  .popup.panel .top .brand{flex:1 1 100%}
+  .popup.panel .top .tools{flex-wrap:wrap;gap:6px;max-width:100%}
+  .popup.panel .toolbar,.popup.panel .segrow,.popup.panel .chiprow{max-width:100%;min-width:0}
+  .popup.panel .seg{overflow-x:auto;scrollbar-width:none}
+  .popup.panel .info .tip{max-width:min(250px,calc(100vw - 24px))}
+}
+@media (max-width:340px){
+  .popup.panel .bottom{flex-wrap:wrap;gap:6px;padding:8px 12px;min-width:0}
+  .popup.panel .bottom #toolsHost,.popup.panel .bottom .bicons{min-width:0;max-width:100%;flex-wrap:wrap}
+  .popup.panel .bottom #count{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .popup.panel .fab{right:12px}
+}
+/* narrow: language menu anchors to the header so it never leaves the screen */
+@media (max-width:480px){
+  .hero .langwrap{position:static}
+  .hero .langmenu{left:0;right:auto;top:calc(100% + 6px)}
+}
+@media (max-width:340px){
+  .popup.panel .top{position:relative;z-index:70}
+  .popup.panel .top .langwrap{position:static}
+  .popup.panel .top .langmenu{left:12px;right:auto;top:calc(100% + 6px);width:min(190px,calc(100vw - 24px))}
+  .popup .list{padding-bottom:84px}
+  .popup.panel .empty{padding-left:12px;padding-right:76px}
+}
+.hero .actions #shotOpen{white-space:nowrap}
+/* privacy mode (blur every clip) */
+.ib.priv.on{background:var(--grad);color:var(--on);border-color:transparent;box-shadow:0 6px 16px -6px rgba(var(--accent-rgb),.7)}
+.privacy-on .pv.blurred>:not(.reveal){filter:blur(9px);opacity:.8}
+.pv.blurred .reveal{z-index:2}

@@ -1,4 +1,4 @@
-/* Copyit text reader engine (v1.2.1, "multi-pass").
+/* Copyit text reader engine (v1.2.3, "multi-pass").
    Takes a picture (ImageBitmap or canvas), prepares several versions of it, reads each with the bundled
    Tesseract engine, scores every result and keeps the best one. Everything runs on this device.
    Passes: (1) the picture's own colours turned into dark-on-light, (2) the same at a size the reader likes best,

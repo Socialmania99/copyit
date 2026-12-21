@@ -1,5 +1,5 @@
 'use strict';
-/* End-to-end test for: click-to-reveal eye, theme swatches, tray popup close + drag, floating window, Capture Studio
+/* End-to-end test for: click-to-reveal eye, white swatch, tray popup close + drag, floating window, Capture Studio
    (screenshots, recording with webcam + mic, live stream through ffmpeg). Run: xvfb-run -a node test/e2e-capture.js */
 const { _electron } = require('playwright');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
@@ -41,8 +41,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await setS({ clickReveal: true }); await sleep(400);
 
   /* ---- theme swatches ---- */
-  await page.goto('copyit://app/settings.html#general'); await sleep(900);
-  ok(await page.locator('#themeSw button').count() === 11, 'theme swatches in Appearance');
+  await page.goto('copyit://app/settings.html#appearance'); await sleep(900);
+  ok(await page.locator('#thmRow button').count() === 12, '12 theme swatches in Appearance');
+  ok(await page.locator('#gpSw').count() === 0, 'custom colour builder removed');
   await page.goto('copyit://app/dashboard.html'); await sleep(900);
 
   /* ---- tray popup: close button + drag ---- */

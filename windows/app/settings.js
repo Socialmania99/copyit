@@ -30,25 +30,12 @@
   })();
   show(location.hash.slice(1));
 })();
-/* theme colour: ten gradient swatches. The chosen gradient colours buttons, active chips and highlights; backgrounds stay plain white or black. */
+/* theme colour: preset swatches */
 (() => {
-  const T = window.CopyitTheme, host = document.getElementById('themeSw'); if (!T || !host) return;
-  const THEMES = [
-    ['Ruby', '#ef4444', '#a4161a'], ['Sunset', '#ffb347', '#ff4f9a'], ['Mint', '#14b8a6', '#4ade80'], ['Ocean', '#4f86f7', '#1e3a8a'],
-    ['Sky', '#9cc3ff', '#5b9bff'], ['Violet', '#a855f7', '#ec4899'], ['Lime', '#22c55e', '#f5d90a'], ['Amber', '#fbbf24', '#f59e0b'],
-    ['Flame', '#fb923c', '#dc2626'], ['Cyan', '#22d3ee', '#3b82f6'], ['Mono', '#1c1c1f', '#9a9aa2', true]
-  ];
-  const cur = () => { const g = T.gget(); return g ? THEMES.findIndex(t => g.stops[0] === t[1] && g.stops[1] === t[2]) : -1; };
-  const paint = () => {
-    const sel = cur();
-    host.innerHTML = THEMES.map((t, i) => `<button type="button" role="radio" aria-checked="${i === sel}" class="${i === sel ? 'on' : ''}" data-i="${i}" title="${t[0]}" aria-label="${t[0]}" style="background:linear-gradient(180deg,${t[1]},${t[2]})"></button>`).join('');
-  };
-  host.addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]'); if (!b) return;
-    const t = THEMES[+b.dataset.i];
-    if (b.classList.contains('on')) { T.gset(null); T.set(''); } else { T.gset({ stops: [t[1], t[2]], style: 'linear', angle: 180, raw: !!t[3] }); T.set(''); }
-    paint();
-  });
-  paint();
-  addEventListener('storage', paint);
+  const T = window.CopyitTheme, row = document.getElementById('thmRow'); if (!T || !row) return;
+  const P = [['aurora','Blue','#4a8dff','#2a45d8'],['ruby','Ruby','#ff5a5a','#b3262e'],['sunset','Sunset','#ffd15c','#ff55d0'],['mint','Mint','#5ae8c3','#1f9e91'],['ocean','Ocean','#4aa5d6','#1f2a7a'],['sky','Sky','#a9d8ff','#6a8dff'],['orchid','Orchid','#9b45f5','#f25aa8'],['lime','Lime','#3fb95f','#f0f550'],['honey','Honey','#ffd04d','#f9a15a'],['flame','Flame','#ffa63d','#e8190a'],['aqua','Aqua','#5af5ff','#4ab8ff'],['graphite','Graphite','#e4e6ee','#15161b']];
+  row.innerHTML = P.map(([k, n, a, b]) => `<button type="button" role="radio" data-p="${k}" title="${n}" aria-label="${n}" style="--a:${a};--b:${b}"><svg class="i ck" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></button>`).join('');
+  const mark = () => row.querySelectorAll('button').forEach(b => { const on = b.dataset.p === T.getPreset(); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  row.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { T.setPreset(b.dataset.p); mark(); } });
+  mark();
 })();

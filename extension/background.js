@@ -9,6 +9,7 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({ id: 'save-image-url', title: 'Save image address to Copyit', contexts: ['image'] });
     chrome.contextMenus.create({ id: 'save-page-url', title: 'Save page address to Copyit', contexts: ['page'] });
     chrome.contextMenus.create({ id: 'copy-image', title: 'Copy image directly (Copyit)', contexts: ['image'] });
+    chrome.contextMenus.create({ id: 'take-screenshot', title: 'Take a screenshot (Copyit)', contexts: ['page', 'frame'] });
     chrome.contextMenus.create({ id: 'copy-frame', title: 'Copy video frame as image (Copyit)', contexts: ['video'] });
     chrome.contextMenus.create({ id: 'preview-media', title: 'Preview in Copyit', contexts: ['image', 'video'] });
     chrome.contextMenus.create({ id: 'open-side-panel', title: 'Open Copyit in side panel', contexts: ['action'] });
@@ -21,6 +22,7 @@ syncPanel();
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'open-side-panel') { try { await chrome.sidePanel.open({ windowId: tab?.windowId ?? (await chrome.windows.getCurrent()).id }); } catch { } return; }
+  if (info.menuItemId === 'take-screenshot') { chrome.tabs.create({ url: chrome.runtime.getURL('screenshot.html') + (tab?.id ? '?t=' + tab.id : '') }); return; }
   if (info.menuItemId === 'ocr-media') { ocrFromMenu(info, tab); return; }
   if (info.menuItemId === 'copy-image' || info.menuItemId === 'copy-frame') { mediaFromMenu(info, tab, info.menuItemId === 'copy-frame' ? 'frame' : 'image'); return; }
   if (info.menuItemId === 'preview-media') { previewFromMenu(info, tab); return; }

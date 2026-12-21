@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copyit Screenshot</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="screenshot.css">
+</head>
+<body class="shotpage">
+<header class="sh-top"><a class="sh-brand" href="dashboard.html"><img src="icons/icon48.png" width="34" height="34" alt=""><b>Copyit</b><span>Screenshot</span></a>
+  <a class="btn" href="dashboard.html">Back to dashboard</a></header>
+
+<main id="pick" class="sh-wrap">
+  <h1>Take a screenshot</h1>
+  <p class="sh-sub">Pick a type. Everything stays on your device. Nothing is uploaded.</p>
+  <div class="sh-grid" id="modes">
+    <button class="sh-mode" data-mode="area"><i>▭</i><b>Selected area</b><span>Drag a box on the page</span></button>
+    <button class="sh-mode" data-mode="visible"><i>🖥</i><b>Visible part</b><span>What you see in the tab</span></button>
+    <button class="sh-mode" data-mode="full"><i>↕</i><b>Full page</b><span>Scroll and stitch the whole page</span></button>
+    <button class="sh-mode" data-mode="screen"><i>🪟</i><b>Any screen or app</b><span>Pick a monitor, a window or a tab</span></button>
+  </div>
+  <section class="card sh-opts">
+    <label>Timer <select id="delay"><option value="0">No delay</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+    <label>Format <select id="fmt"><option value="png">PNG (sharp)</option><option value="jpeg">JPG (smaller)</option></select></label>
+    <label class="sh-chk"><input type="checkbox" class="switch" id="autoSave" checked> Save to Copyit</label>
+  </section>
+  <p id="target" class="sh-note"></p>
+  <p id="msg" class="sh-msg" hidden></p>
+  <p class="sh-note">Tip: <b>Any screen or app</b> works for other programs too. Chrome asks which screen or window to capture, then Copyit takes the picture after the timer. Shortcut <b>Ctrl+Shift+S</b> in this page starts the last type again.</p>
+</main>
+
+<main id="edit" class="sh-wrap" hidden>
+  <div class="sh-bar">
+    <div class="seg" id="tools"><button data-t="none" class="on">View</button><button data-t="crop">Crop</button><button data-t="blur">Blur</button><button data-t="box">Hide</button></div>
+    <span class="spacer"></span><span id="dim" class="sh-note"></span>
+  </div>
+  <div class="sh-stage" id="stage"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
+  <div class="sh-actions">
+    <button class="btn primary" id="copyImg">Copy image</button>
+    <button class="btn" id="dl">Download</button>
+    <button class="btn" id="saveClip">Save to Copyit</button>
+    <button class="btn" id="shareBtn">Share…</button>
+    <span class="spacer"></span>
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="again">New screenshot</button>
+  </div>
+</main>
+
+<dialog id="shareDlg">
+  <h2>Share this screenshot</h2>
+  <p class="sh-note">Copyit makes one small web page (.html file) that holds the picture. It opens in any browser, with no account. Send the file, or upload it to any place you like (Drive, Dropbox, your website) to get a link.</p>
+  <div class="sh-radio"><label><input type="radio" name="acc" value="private" checked> <b>Private code</b><span>Only people who know the code can see it. The picture is encrypted.</span></label>
+  <label><input type="radio" name="acc" value="public"> <b>Public</b><span>Anyone with the file or link can see it. No code.</span></label></div>
+  <div id="codeRow" class="sh-code"><input id="code" type="text" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn" id="newCode" type="button">New code</button><button class="btn" id="copyCode" type="button">Copy code</button></div>
+  <div class="sh-actions"><button class="btn primary" id="mkShare">Create share page</button><button class="btn" id="nativeShare">Share with…</button><span class="spacer"></span><button class="btn" id="closeShare">Close</button></div>
+  <p id="shareMsg" class="sh-note"></p>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+<script src="lib.js"></script>
+<script src="screenshot.js"></script>
+</body>
+</html>

@@ -30,3 +30,12 @@
   })();
   show(location.hash.slice(1));
 })();
+/* theme colour: preset swatches */
+(() => {
+  const T = window.CopyitTheme, row = document.getElementById('thmRow'); if (!T || !row) return;
+  const P = [['aurora','Blue','#4a8dff','#2a45d8'],['ruby','Ruby','#ff5a5a','#b3262e'],['sunset','Sunset','#ffd15c','#ff55d0'],['mint','Mint','#5ae8c3','#1f9e91'],['ocean','Ocean','#4aa5d6','#1f2a7a'],['sky','Sky','#a9d8ff','#6a8dff'],['orchid','Orchid','#9b45f5','#f25aa8'],['lime','Lime','#3fb95f','#f0f550'],['honey','Honey','#ffd04d','#f9a15a'],['flame','Flame','#ffa63d','#e8190a'],['aqua','Aqua','#5af5ff','#4ab8ff'],['graphite','Graphite','#e4e6ee','#15161b']];
+  row.innerHTML = P.map(([k, n, a, b]) => `<button type="button" role="radio" data-p="${k}" title="${n}" aria-label="${n}" style="--a:${a};--b:${b}"><svg class="i ck" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></button>`).join('');
+  const mark = () => row.querySelectorAll('button').forEach(b => { const on = b.dataset.p === T.getPreset(); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  row.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { T.setPreset(b.dataset.p); mark(); } });
+  mark();
+})();

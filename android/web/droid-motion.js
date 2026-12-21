@@ -21,7 +21,7 @@
     if (!hero || !act || !brand || $('.hero-top', hero)) return;
     const top = document.createElement('div'); top.className = 'hero-top';
     const tools = document.createElement('div'); tools.className = 'ab-tools';
-    ['#openSettings', '.langwrap', '#themeBtn', '#donate'].forEach(s => { const n = $(s, act); if (n) tools.append(n); });
+    ['#privBtn', '#openSettings', '.langwrap', '#themeBtn', '#donate'].forEach(s => { const n = $(s, act); if (n) tools.append(n); });
     hero.insertBefore(top, brand); top.append(brand, tools);
   }
   tidyHero();

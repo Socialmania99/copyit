@@ -1,0 +1,33 @@
+body.shotpage{min-height:100vh}
+.sh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;flex-wrap:wrap}
+.sh-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:18px}
+.sh-brand span{font-weight:600;color:var(--muted);padding-left:10px;border-left:1px solid var(--line)}
+.sh-wrap{max-width:980px;margin:0 auto;padding:8px 24px 48px}
+.sh-wrap h1{font-size:30px;letter-spacing:-.02em;margin:8px 0 4px}
+.sh-sub,.sh-note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0 16px}
+.sh-mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.sh-mode:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 12px 26px -14px rgba(var(--accent-rgb),.6)}
+.sh-mode.last{border-color:var(--accent)}
+.sh-mode i{font-style:normal;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;color:var(--on);background:var(--grad)}
+.sh-mode b{font-size:16px}.sh-mode span{font-size:12.5px;color:var(--muted)}
+.sh-opts{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:14px 18px;margin-bottom:12px}
+.sh-opts label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.sh-msg{margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(225,29,72,.1);color:#e11d48;font-size:13.5px}
+.sh-bar,.sh-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.spacer{flex:1}
+.sh-stage{position:relative;display:flex;justify-content:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:repeating-conic-gradient(rgba(128,128,128,.12) 0 25%,transparent 0 50%) 0 0/20px 20px;overflow:auto;max-height:68vh}
+#cv{display:block;max-width:100%;height:auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);cursor:crosshair;touch-action:none}
+#sel{position:absolute;border:2px dashed var(--accent);background:rgba(var(--accent-rgb),.14);pointer-events:none}
+#shareDlg{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:18px;background:var(--card-solid);color:var(--ink);padding:22px;box-sizing:border-box}
+#shareDlg::backdrop{background:rgba(10,12,24,.55)}
+#shareDlg h2{margin:0 0 8px}
+.sh-radio{display:grid;gap:10px;margin:14px 0}
+.sh-radio label{display:grid;grid-template-columns:auto 1fr;column-gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.sh-radio label span{grid-column:2;font-size:12.5px;color:var(--muted)}
+.sh-code{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sh-code input{flex:1 1 160px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 16px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em}
+@media (max-width:560px){.sh-wrap{padding:8px 14px 40px}.sh-actions .btn{flex:1 1 auto}}
+.shotpage a.btn{text-decoration:none;color:var(--ink)}
+.shotpage .seg .thumb{display:none}
+.shotpage .seg button.on{background:var(--grad);color:var(--on);border-radius:10px}

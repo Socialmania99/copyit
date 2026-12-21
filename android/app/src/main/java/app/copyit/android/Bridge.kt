@@ -96,6 +96,8 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         "cap:recPause" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_PAUSE)); null }
         "cap:recResume" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_RESUME)); null }
         "cap:showFile" -> { val j = a.getJSONObject(0); MediaSave.view(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
+        "cap:readImage" -> { val j = a.getJSONObject(0); val bytes = try { c.contentResolver.openInputStream(Uri.parse(j.getString("uri")))?.use { it.readBytes() } } catch (_: Exception) { null }
+            if (bytes == null) err("Could not read the screenshot.") else if (bytes.size > 14_000_000) err("This screenshot is too large to share as a page. Use Share instead.") else o("ok" to true, "dataUrl" to ("data:" + j.optString("mime", "image/png") + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))) }
         "cap:shareFile" -> { val j = a.getJSONObject(0); MediaSave.share(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
         else -> null
     }
