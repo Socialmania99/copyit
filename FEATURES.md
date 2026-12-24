@@ -1,4 +1,4 @@
-# Copyit features (1.2.3)
+# Copyit features (Chrome, Windows and Android, all 1.2.3)
 
 | Area | What it does |
 |---|---|
@@ -14,6 +14,7 @@
 | Privacy | Local storage only, blur sensitive, retention limits, export/import backup |
 | Languages | English, Spanish, French, German, Portuguese, Italian, Russian, Arabic, Hindi, Japanese, Korean, Simplified and Traditional Chinese |
 | Screenshot (extension) | Area, visible, full page, any screen or app; timer; crop and blur; share page with private code or public |
+| Privacy mode (extension) | Blur all clips with the eye button or Alt+B; Reveal one at a time |
 | Themes | Appearance: Light, dark or auto, plus 12 theme colours (one tap) |
 | Settings | General, Page tools, Privacy, Storage, Import/export, Danger zone, plus About Copyit under Support |
 

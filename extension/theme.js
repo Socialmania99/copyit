@@ -64,10 +64,17 @@
     return n;
   }
   const pset = n => { if (!NAMES.includes(n)) return; try { localStorage.setItem(PK, n); } catch { } try { chrome.storage.local.set({ [PK]: n }); } catch { } papply(n); try { dispatchEvent(new Event('copyit-preset')); } catch { } };
-  window.CopyitTheme = { apply, get, set, hex2rgb, rgb2hsl, hsl2rgb, toHex, gget, gset, gradCss, applyGrad, applyPreset: papply, setPreset: pset, getPreset: pget, PRESETS: NAMES };
+  /* gradient angle (0 to 180 degrees) for buttons and highlights. Backgrounds are never touched. */
+  const AK = 'copyitAngle', DEF_ANG = 135;
+  const clampA = v => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(180, Math.max(0, v)) : DEF_ANG; };
+  const aget = () => { try { const v = localStorage.getItem(AK); return v === null || v === '' ? DEF_ANG : clampA(v); } catch { return DEF_ANG; } };
+  const aapply = a => { if (a === DEF_ANG) root.style.removeProperty('--ang'); else root.style.setProperty('--ang', a + 'deg'); return a; };
+  const aset = v => { const a = clampA(v); try { a === DEF_ANG ? localStorage.removeItem(AK) : localStorage.setItem(AK, String(a)); } catch { } try { chrome.storage.local.set({ [AK]: a }); } catch { } aapply(a); try { dispatchEvent(new Event('copyit-angle')); } catch { } return a; };
+  window.CopyitTheme = { getAngle: aget, setAngle: aset, DEFAULT_ANGLE: DEF_ANG, apply, get, set, hex2rgb, rgb2hsl, hsl2rgb, toHex, gget, gset, gradCss, applyGrad, applyPreset: papply, setPreset: pset, getPreset: pget, PRESETS: NAMES };
   try { localStorage.removeItem(KEY); localStorage.removeItem(GK); } catch { }
   try { chrome.storage.local.remove([KEY, GK]); } catch { }
-  papply();
-  addEventListener('storage', e => { if (e.key === PK) papply(); });
+  papply(); aapply(aget());
+  addEventListener('storage', e => { if (e.key === PK) papply(); if (e.key === AK) aapply(aget()); });
+  try { chrome.storage.local.get(AK).then(r => { const v = r && r[AK]; if (v !== undefined && v !== null && clampA(v) !== aget()) { try { clampA(v) === DEF_ANG ? localStorage.removeItem(AK) : localStorage.setItem(AK, String(clampA(v))); } catch { } aapply(clampA(v)); } }); } catch { }
   try { chrome.storage.local.get(PK).then(r => { const v = r && r[PK]; if (v && v !== pget() && NAMES.includes(v)) { try { localStorage.setItem(PK, v); } catch { } papply(v); } }); } catch { }
 })();

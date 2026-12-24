@@ -13,6 +13,8 @@
 <header class="lb-bar">
   <div class="lb-title"><b id="vTitle">Preview</b><small id="vSub"></small></div>
   <span class="spacer"></span>
+  <div class="vw-zoom" role="group" aria-label="Zoom"><button type="button" class="ib" id="vZout" title="Zoom out (Ctrl + scroll down)" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button type="button" class="vw-zv" id="vZval" title="Reset to 100%" aria-label="Reset zoom">100%</button><button type="button" class="ib" id="vZin" title="Zoom in (Ctrl + scroll up)" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+  <button type="button" class="btn sm lt-btn" id="vText" hidden title="Select and copy the words inside this picture or video" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h4M7 5v14M5 19h4M15 9h4M17 9v10M15 19h4"/></svg><span>Select text</span></button>
   <button class="btn sm" id="vOpen" hidden>Open in new tab</button>
   <button class="btn sm" id="vDl" hidden>Download</button>
   <button class="btn sm" id="vCopy" hidden>Copy</button>
@@ -20,6 +22,8 @@
 <main id="vBody" class="lb-body"><p class="v-msg">Loading…</p></main>
 <div id="vToast" role="status"></div>
 <script src="lib.js"></script>
+<script src="zoom.js"></script>
+<script src="livetext.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
   async function open() {
     let q = '';
     try { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); if (t && t.id && !/dashboard\.html$|screenshot\.html$/.test(t.url || '')) q = '?t=' + t.id; } catch { }
-    try { await chrome.tabs.create({ url: chrome.runtime.getURL('screenshot.html') + q }); } catch { location.href = 'screenshot.html' + q; }
+    let tid = 0; try { tid = Number(new URLSearchParams(q).get('t')) || 0; } catch { }
+    try { const r = await chrome.runtime.sendMessage({ type: 'SHOT_OPEN', tabId: tid }); if (!r || !r.ok) throw new Error('no'); } catch { location.href = 'screenshot.html' + q; }
     if (document.body.classList.contains('popup') && !document.body.classList.contains('panel')) window.close();
   }
   function add() {

@@ -31,8 +31,10 @@
   }
 
   /* ───────── target tab ───────── */
+  let wantTab = 0;
+  chrome.runtime.onMessage.addListener(m => { if (m && m.type === 'SHOT_TARGET' && m.tabId && $('edit').hidden) wantTab = m.tabId; });   // a new request while still choosing: aim at that page
   async function targetTab() {
-    const p = new URLSearchParams(location.search), want = Number(p.get('t'));
+    const p = new URLSearchParams(location.search), want = wantTab || Number(p.get('t'));
     if (want) { try { return await chrome.tabs.get(want); } catch { } }
     const all = await chrome.tabs.query({});
     const ok = all.filter(t => t.id !== own && !/^(chrome|edge|about|chrome-extension|devtools):/.test(t.url || '') && !(t.url || '').startsWith('https://chromewebstore.google.com') && !(t.url || '').startsWith('https://chrome.google.com/webstore'));
@@ -138,9 +140,10 @@
 
   /* ───────── editor ───────── */
   const cv = $('cv'), sel = $('sel');
-  function setImage(c) { cur = c; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); undo = []; $('undo').disabled = true; setTool('none'); $('pick').hidden = true; $('edit').hidden = false; $('dim').textContent = `${c.width} × ${c.height} px`; window.scrollTo(0, 0); }
-  function snap() { const c = mkCanvas(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0); undo.push(c); if (undo.length > 12) undo.shift(); $('undo').disabled = false; }
-  $('undo').onclick = () => { const c = undo.pop(); if (!c) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); $('dim').textContent = `${c.width} × ${c.height} px`; $('undo').disabled = !undo.length; };
+  const lt = CopyitLiveText.attach({ host: $('stage'), getMedia: () => cv, btn: $('selText'), toast });     // drag over the words in the screenshot to copy them
+  function setImage(c) { lt.reset(); cur = c; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); undo = []; $('undo').disabled = true; setTool('none'); $('pick').hidden = true; $('edit').hidden = false; $('dim').textContent = `${c.width} × ${c.height} px`; window.scrollTo(0, 0); }
+  function snap() { lt.reset(); const c = mkCanvas(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0); undo.push(c); if (undo.length > 12) undo.shift(); $('undo').disabled = false; }
+  $('undo').onclick = () => { const c = undo.pop(); if (!c) return; lt.reset(); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); $('dim').textContent = `${c.width} × ${c.height} px`; $('undo').disabled = !undo.length; };
   function setTool(t) { tool = t; document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); cv.style.cursor = t === 'none' ? 'default' : 'crosshair'; sel.hidden = true; }
   $('tools').onclick = e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); };
   let drag = null;
@@ -177,9 +180,15 @@
       const res = await chrome.runtime.sendMessage({ type: 'SAVE_ENTRY', blob: dataUrl, entry: { content: `Image ${cv.width}×${cv.height} ${ext}`, kind: 'image', source: 'screenshot', hash, image: { mime: b.type, w: cv.width, h: cv.height, size: b.size, thumb: t.toDataURL('image/webp', .8) } } });
       if (res && res.ok === false) throw new Error(res.error || 'Could not save');
       toast(quiet ? 'Saved to Copyit' : 'Saved to Copyit. Find it in your dashboard.');
+      if (!quiet) setTimeout(() => window.close(), 900);          // an explicit Save finishes the job: close the window
     } catch (e) { toast(e.message || String(e), true); }
   }
   $('saveClip').onclick = () => saveToCopyit(false);
+  $('openDash').onclick = async () => {                           // focus the open dashboard (or open one); this window stays until the shot is saved or discarded
+    const u = chrome.runtime.getURL('dashboard.html');
+    try { const t = (await chrome.tabs.query({ url: u + '*' }))[0]; if (t) { await chrome.tabs.update(t.id, { active: true }); await chrome.windows.update(t.windowId, { focused: true }); } else await chrome.tabs.create({ url: u }); } catch { }
+  };
+  $('discard').onclick = () => window.close();                      // Discard: throw the picture away and close
   $('again').onclick = () => { $('edit').hidden = true; $('pick').hidden = false; cur = null; };
 
   /* ───────── share ───────── */

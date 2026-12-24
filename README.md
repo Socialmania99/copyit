@@ -6,6 +6,18 @@ Private clipboard history for **Chrome and Windows**. Save text, links, code and
 
 **Watch the full walkthrough (A to Z):** [YouTube](https://www.youtube.com/watch?v=yBsWLqtX6pM) · [copyit-demo.mp4](docs/copyit-demo.mp4) · [1 minute Short](https://www.youtube.com/shorts/EUDZ5jeeSEk)
 
+## Get Copyit
+| Platform | Status | Get it |
+|---|---|---|
+| Chrome extension 1.2.3 | Available | [Chrome Web Store](https://chromewebstore.google.com/detail/copyit/phokgcdobnnnphlgjdolipokigmmlgfh) |
+| Windows app 1.2.3 (10 and 11) | Pre-release | [GitHub Releases](https://github.com/Socialmania99/Copyit/releases) · [details](https://socialmania99.com/copyit/windows.html) |
+| Android app 1.2.3 (8.0+) | Pre-release | [GitHub Releases](https://github.com/Socialmania99/Copyit/releases) · [details](https://socialmania99.com/copyit/android.html) |
+
+## What's new in 1.2.3 (Chrome)
+- Store name: **Copyit: Free Private Clipboard History**.
+- Screenshot tool, Share page, Privacy mode (Alt+B), 12 colour themes, redesigned interface.
+- After uninstalling, an optional feedback form opens (no data sent).
+
 ## What's new in 1.2.3 (Windows)
 - **Movable camera bubble.** While you record the screen or stream live, your webcam appears as a small always-on-top bubble on the screen. Drag it anywhere with the mouse while recording, scroll to resize, double-click to change the shape. It is part of the picture, so it is in the video and the stream. Recording a single window draws the camera at the place chosen in Studio instead.
 - **Webcam shapes.** Circle, squircle, rounded, square, portrait, hexagon and wide strip, with size, border colour and width, shadow and mirror, and a live placement preview in Capture Studio.
@@ -14,7 +26,7 @@ Private clipboard history for **Chrome and Windows**. Save text, links, code and
 - **Copy text from saved pictures.** Open a picture in Preview, press *Copy text from image*, and the text appears under the picture to copy or save as a clip.
 - **Formatted previews.** Preview shows a clip the way its format is meant to be seen, with a Preview / Source switch: web pages (HTML, scripts off), Markdown, JSON and XML trees, tables, CSS, colour codes, settings files, YAML and tokens.
 - **New look.** A cleaner layout with spring animations, ten theme colours with Light, Dark and Auto, and fixes for the language menu overlap and the webcam missing from recordings.
-- Chrome extension and Android: version number aligned to 1.2.3, no feature changes.
+- Android: version number aligned to 1.2.3, no feature changes.
 
 ## What's new in 1.2.1
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.

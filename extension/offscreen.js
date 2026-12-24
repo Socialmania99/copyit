@@ -36,7 +36,7 @@ async function run(msg) {
   const src = await source(msg);
   try {
     const r = await getEngine().read(src);
-    return { ok: true, text: r.text, confidence: r.confidence };
+    return msg.words ? { ok: true, text: r.text, confidence: r.confidence, lines: r.lines || [], size: r.size } : { ok: true, text: r.text, confidence: r.confidence };
   } finally { src.close && src.close(); sleepWorker(); }
 }
 

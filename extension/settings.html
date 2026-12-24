@@ -8,6 +8,7 @@
 <script src="i18n-data.js"></script><script src="i18n.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="ui123.css">
 </head>
 <body class="settingspage">
 <div class="sp-shell">
@@ -37,7 +38,7 @@
     </header>
 
     <section class="sp-panel" id="cat-general" data-panel="general">
-      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic. Then pick a theme colour.</p><div id="setTheme"></div><h3 class="thm-h">Theme</h3><div class="thm" id="thmRow" role="radiogroup" aria-label="Theme colour"></div></div>
+      <div class="sp-card"><h2>Appearance</h2><p class="sp-sub">Choose light, dark or automatic. Then pick a theme colour.</p><div id="setTheme"></div><h3 class="thm-h">Theme</h3><div class="thm" id="thmRow" role="radiogroup" aria-label="Theme colour"></div><h3 class="thm-h">Gradient angle</h3><div class="ang"><input type="range" id="angRange" min="0" max="180" step="1" value="135" aria-label="Gradient angle in degrees" aria-valuemin="0" aria-valuemax="180"><output id="angOut" for="angRange">135°</output><button type="button" class="btn" id="angReset">Reset</button></div><div class="ang-prev" id="angPrev" aria-hidden="true"></div><p class="sp-sub">Turns the colour gradient on buttons and highlights from 0° to 180°. Backgrounds stay plain white or black.</p></div>
       <div class="sp-card"><h2>Side panel</h2><p class="sp-sub">Keep Copyit open beside the page while you browse.</p><div class="pt-row"><span><b>Toolbar icon opens the side panel</b><small>Instead of the small popup. You can always use the side-panel button inside Copyit, or right-click the toolbar icon.</small></span><input type="checkbox" class="switch" id="tgPanel" aria-label="Toolbar icon opens the side panel"></div></div>
       <div class="sp-card"><h2>Language</h2><p class="sp-sub">Choose the language of Copyit's menus and buttons.</p><select id="langSel" class="sel" aria-label="Language"></select></div>
     </section>
@@ -98,5 +99,6 @@
 <script src="app.js"></script>
 <script src="tools.js"></script>
 <script src="settings.js"></script>
+<script src="motion123.js" defer></script>
 </body>
 </html>

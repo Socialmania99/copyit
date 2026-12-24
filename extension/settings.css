@@ -95,3 +95,11 @@ body.settingspage{margin:0;min-height:100vh;background:var(--bg);color:var(--ink
 .thm button .ck{width:20px;height:20px;opacity:0;transform:scale(.4);transition:all .3s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));stroke-width:3}
 .thm button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--card-solid),0 0 0 5px var(--ink)}
 .thm button.on .ck{opacity:1;transform:scale(1)}
+
+/* gradient angle slider */
+.ang{display:flex;align-items:center;gap:12px;margin-top:2px}
+.ang input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:10px;border-radius:99px;margin:0;outline-offset:4px;cursor:pointer;background:linear-gradient(90deg,var(--g1),var(--g3)) 0/var(--fill,75%) 100% no-repeat,var(--line)}
+.ang input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--g2);box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.ang output{min-width:46px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.ang-prev{height:42px;border-radius:12px;margin:12px 0 6px;background:var(--grad);border:1px solid var(--line)}
+.thm button{background:linear-gradient(var(--ang,180deg),var(--a),var(--b))}

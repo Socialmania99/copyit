@@ -8,7 +8,7 @@
   --rose:#e11d48; --gold:#f59e0b; --green:#10b981;
   --violet:var(--accent); --indigo:var(--accent); --on:#fff;
   --g1:#ff7a59; --g2:#f6573b; --g3:#e0391f;
-  --grad:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);
+  --grad:linear-gradient(var(--ang,135deg),var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);
   --grad2:linear-gradient(315deg,var(--g1),var(--g3));
   --grad4:linear-gradient(135deg,#64748b,#1e293b);
   --b1:#ff8a6b; --b2:#ffc2a8; --b3:#ffd9c9;

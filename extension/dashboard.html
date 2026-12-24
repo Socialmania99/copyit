@@ -7,6 +7,7 @@
 <script src="theme.js"></script>
 <script src="i18n-data.js"></script><script src="i18n.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui123.css">
 </head>
 <body class="dashboard">
 <div id="splash" aria-hidden="true"><div class="splash-logo"><img src="icons/icon128.png" alt="" width="88" height="88"></div><b>Copyit</b></div>
@@ -86,6 +87,7 @@
 </dialog>
 <dialog id="viewDialog">
   <div class="vw-head" id="vwHead"><span class="vw-tile" id="vwTile"></span><div class="vw-ttl"><h2 id="vwTitle">Preview</h2><small id="vwSub"></small></div><span class="spacer"></span><button type="button" class="ib" id="vwPip" hidden title="Pop out (picture in picture)" aria-label="Pop out this video or audio in a small window"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="12" y="11.5" width="7" height="5" rx="1.2"/></svg></button><button type="button" class="ib" id="vwMode" title="Switch to mobile view (vertical)" aria-label="Switch between mobile and desktop view"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="7.5" width="12" height="9" rx="2"/><path d="M4 12a8 8 0 0 1 2.4-5.7M20 12a8 8 0 0 1-2.4 5.7M6.4 3.8v2.5h2.5M17.6 20.2v-2.5h-2.5"/></svg></button><button type="button" class="ib" id="vwMin" title="Minimize" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button type="button" class="ib" id="vwMax" title="Maximize" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button><button type="button" class="ib" id="vwX" title="Close">&#10005;</button></div>
+  <div class="vw-bar" id="vwBar"><button type="button" class="btn sm lt-btn" id="vwText" hidden title="Select and copy the words inside this picture or video" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h4M7 5v14M5 19h4M15 9h4M17 9v10M15 19h4"/></svg><span>Select text</span></button><div class="vw-fmt seg" id="vwFmt" role="group" aria-label="Preview format" hidden><button type="button" data-f="visual" class="on">Visual</button><button type="button" data-f="plain">Plain text</button><button type="button" data-f="split" title="Source and preview side by side">Split</button></div><span class="spacer"></span><div class="vw-zoom" role="group" aria-label="Zoom"><button type="button" class="ib" id="vwZout" title="Zoom out (Ctrl + scroll down)" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button type="button" class="vw-zv" id="vwZval" title="Reset to 100%" aria-label="Reset zoom">100%</button><button type="button" class="ib" id="vwZin" title="Zoom in (Ctrl + scroll up)" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div></div>
   <div class="vw-body" id="vwBody"></div>
   <div class="vw-find" id="vwFind" hidden><input id="vwFindIn" type="text" placeholder="Find in text" autocomplete="off" spellcheck="false"><span id="vwFindCnt" class="vw-cnt"></span><button type="button" class="btn sm" id="vwFindCase" title="Match case">Aa</button><button type="button" class="btn sm" id="vwFindPrev" title="Previous (Shift+Enter)">&#8593;</button><button type="button" class="btn sm" id="vwFindNext" title="Next (Enter)">&#8595;</button><button type="button" class="ib" id="vwFindX" title="Close find (Esc)">&#10005;</button></div>
   <div class="vw-editwrap" id="vwEditWrap" hidden><div class="vw-hl" id="vwHl" aria-hidden="true"></div><textarea id="vwEdit" class="vw-edit" spellcheck="false"></textarea></div>
@@ -100,9 +102,12 @@
 <script src="lib.js"></script>
 <script src="pip.js"></script>
 <script src="qrcode.js"></script>
+<script src="zoom.js"></script>
+<script src="livetext.js"></script>
 <script src="app.js"></script>
 <script src="share.js"></script>
 <script src="tools.js"></script>
 <script src="shot-entry.js"></script>
+<script src="motion123.js" defer></script>
 </body>
 </html>

@@ -1,12 +1,28 @@
 # Changelog
 
 ## 1.2.3 - December 2026 (Chrome, Windows, Android)
+- Added: gradient angle slider (0° to 180°) in Settings, Appearance. Changes the colour gradient on buttons and highlights live; Reset puts it back. Backgrounds stay plain white or black.
+- Added: **Select text** on pictures, videos and screenshots. In the preview window, the dashboard preview and the Screenshot editor, press Select text, drag the cursor over any words in the picture or the paused video frame, and they are copied at once (Ctrl+A selects everything, double-click a word, triple-click a line). Reading uses the OCR engine bundled in the extension, on your device; nothing is uploaded.
+- Added: **Split** view in text, code, HTML and rich-text previews: the raw source on the left, the rendered result on the right (HTML and rich text are drawn live in a locked, script-free frame; Markdown, CSV, JSON and code show their formatted view).
+- Added: text, code and rich-text previews have a Visual / Plain text switch (code and JSON are colour-highlighted, CSV is a table, Markdown and rich text are rendered). Every preview (text, code, rich text, images, video, SVG, PDF, web) has zoom - and + buttons; click the percentage to reset, or hold Ctrl and scroll.
+- Fixed: a picture that fails to load in the preview now shows a message (the old inline handler was blocked by the extension security policy).
+- Changed: Screenshot now opens in one small popup window that stays open until you Save to Copyit or Discard (no click-outside close). Asking for a second screenshot focuses the open window. The right-click preview window, Docs and Feedback links, Settings and the dashboard also reuse the one that is already open.
+- Changed: Chrome Web Store name is now "Copyit: Free Private Clipboard History".
+- Added: Screenshot tool (selected area, visible part, full page, any screen or app; timer, PNG/JPG, crop, blur, hide, copy, download, save to Copyit).
+- Added: Share page. One self-contained file with optional private code (AES-GCM). No upload.
+- Added: Privacy mode (blur all clips). Eye button or Alt+B.
+- Added: optional feedback form opens after the extension is uninstalled (no data sent).
+- Changed: redesigned interface with smooth motion, 12 colour themes, plain white or black backgrounds. Custom colour builder removed.
+- Fixed: language menu overlap, narrow side panel layout, settings drawer shadow.
+- Website: Windows and Android apps (GitHub Releases pre-releases) added to the home page, docs and privacy policy.
+- Fixed (security and data safety): a clip saved from the right-click menu could be lost if a dashboard was open and changed something at the same time; a freshly saved picture could lose its image while a dashboard was open; Copyit now accepts messages only from its own pages and scripts; fetching media for a page is limited to public addresses and a 25 MB streamed cap; the page-preview rule is removed when the preview closes.
+- Added: storage schema marker (`copyitSchema`) for future updates. Settings now warn that "Copy from protected pages" changes how a page handles copy and right-click.
 - Windows: movable camera bubble while recording or streaming a screen (drag with the mouse, scroll to resize, double-click for shape).
 - Windows: webcam picture-in-picture fixed and extended (seven frame shapes, size, border, shadow, mirror, drag placement, live preview).
 - Windows: new professional layout and animations; Settings colour options reduced to Appearance and ten theme colours.
 - Windows: fixed the language menu overlap and cut-off panel header; Store screenshots rebuilt as real Windows windows.
 - Windows: Capture Studio button on the dashboard; saved pictures blurred with an on/off switch; Copy text from image in Preview; formatted previews with a Source switch.
-- Chrome extension and Android: version number aligned to 1.2.3, no feature changes.
+- Android: version number aligned to 1.2.3, no feature changes.
 
 ## Windows 1.2.1 - December 2026 (first release of Copyit for Windows)
 - Added: Copyit for Windows, a desktop app built from the same UI as the extension (`windows/`). Windows 10 1809 or later, x64 and ARM64; Microsoft Store package, installer and portable exe.

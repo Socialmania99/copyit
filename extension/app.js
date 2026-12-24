@@ -133,12 +133,18 @@ async function load() {
   const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, FOLDERS_KEY]);
   folders = Array.isArray(data[FOLDERS_KEY]) ? data[FOLDERS_KEY] : [];
   entries = Array.isArray(data[KEY]) ? data[KEY] : [];
+  knownIds = new Set(entries.map(e => e.id));
   settings = { ...DEFAULT_SETTINGS, ...(data[SETTINGS_KEY] || {}) };
   await autoClean();
   render();
   pruneBlobs();
 }
+let knownIds = new Set();                            // clip ids this page has already seen
 async function persist() {
+  try {                                              // keep clips saved elsewhere (right-click menu, other window) since we last looked
+    const stored = (await chrome.storage.local.get(KEY))[KEY];
+    if (Array.isArray(stored)) { const extra = stored.filter(x => x && !knownIds.has(x.id)); if (extra.length) { entries = extra.concat(entries); extra.forEach(x => knownIds.add(x.id)); } }
+  } catch { }
   await chrome.storage.local.set({ [KEY]: entries });
   render();
 }
@@ -149,7 +155,8 @@ async function autoClean() {
 async function pruneBlobs() {                        // delete stored images whose clip no longer exists
   try {
     if (!chrome.storage.local.getKeys) return;
-    const ids = new Set(entries.map(e => e.id));
+    const fresh = (await chrome.storage.local.get(KEY))[KEY];           // re-read: a clip saved a moment ago must not lose its picture
+    const ids = new Set((Array.isArray(fresh) ? fresh : entries).map(e => e.id));
     const dead = (await chrome.storage.local.getKeys()).filter(k => k.startsWith(BLOB_PREFIX) && !ids.has(k.slice(BLOB_PREFIX.length)));
     if (dead.length) await chrome.storage.local.remove(dead);
   } catch { }
@@ -161,8 +168,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes[FOLDERS_KEY]) { folders = Array.isArray(changes[FOLDERS_KEY].newValue) ? changes[FOLDERS_KEY].newValue : []; render(); }
   if (!changes[KEY]) { if (changes[SETTINGS_KEY]) render(); return; }
   const next = Array.isArray(changes[KEY].newValue) ? changes[KEY].newValue : [];
-  if (JSON.stringify(next) === JSON.stringify(entries)) return;
-  entries = next; render();
+  if (next.length === entries.length && JSON.stringify(next) === JSON.stringify(entries)) return;   // different length = changed, skip the costly compare
+  entries = next; next.forEach(x => x && knownIds.add(x.id)); render();
 });
 
 /* ───────────── rendering ───────────── */
@@ -210,8 +217,8 @@ function emptyHtml(hasAny) {
   </div>`;
 }
 
-const csvTable = info => {
-  const head = info.rows[0].slice(0, 12), body = info.rows.slice(1, 41), extraRows = info.count - body.length, extraCols = info.cols - head.length;
+const csvTable = (info, full) => {
+  const head = info.rows[0].slice(0, full ? 40 : 12), body = info.rows.slice(1, full ? 501 : 41), extraRows = info.count - body.length, extraCols = info.cols - head.length;
   return `<div class="tablewrap"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${head.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${extraRows > 0 || extraCols > 0 ? `<div class="fmtline">${[extraRows > 0 ? `+${plural(extraRows, 'more row')}` : '', extraCols > 0 ? `+${plural(extraCols, 'more column')}` : ''].filter(Boolean).join(' · ')}</div>` : ''}`;
 };
 
@@ -251,7 +258,7 @@ function previewHtml(x, kind, q) {
     case 'rich': return raw('') + `<div class="fmtline"><span class="fmt-pill">Keeps formatting</span>${htmlFeatures(x.html).map(f => `<span class="fmt-pill">${f}</span>`).join('')}</div>`;
     case 'link': { const u = c.trim(), ok = /^https?:\/\//i.test(u), uk = ok ? urlKind(u) : '';
       const em = ok ? videoEmbed(u) : null, lab = em ? em.label : ({ image: 'Image link', svg: 'Vector link', video: 'Video link', audio: 'Audio link', pdf: 'PDF link', web: 'Website' }[uk] || '');
-      const thumb = em && em.thumb && settings.linkPreview !== false ? `<div class="imgwrap vidwrap" data-peek="yt"><img class="thumb" alt="${esc(em.label)} thumbnail" loading="lazy" src="${esc(em.thumb)}" onerror="this.parentNode.remove()"><span class="playbadge">${ICON.video}${esc(em.provider === 'youtube' ? 'YouTube' : 'Vimeo')}</span></div>` : '';
+      const thumb = em && em.thumb && settings.linkPreview !== false ? `<div class="imgwrap vidwrap" data-peek="yt"><img class="thumb" alt="${esc(em.label)} thumbnail" loading="lazy" src="${esc(em.thumb)}" data-rm="1"><span class="playbadge">${ICON.video}${esc(em.provider === 'youtube' ? 'YouTube' : 'Vimeo')}</span></div>` : '';
       return raw('') + thumb + (domainOf(c) ? `<div class="linkline">${ICON.link}${esc(domainOf(c))}${lab ? `<span class="fmt-pill">${lab}</span>` : ''}</div>` : ''); }
     default: return raw('');
   }
@@ -849,13 +856,14 @@ async function openLightbox(x) {
   if (!lb) {
     lb = document.createElement('dialog'); lb.id = 'lightbox';
     lb.innerHTML = `<div class="lb-bar"><div class="lb-title"><b></b><small></small></div><span class="spacer"></span>
-      <button class="btn sm" data-lb="open">${ICON.open}<span>Open in new tab</span></button><button class="btn sm" data-lb="dl">${ICON.download}<span>Download</span></button><button class="btn sm" data-lb="copy">${ICON.copy}<span>Copy</span></button><button class="ib" data-lb="close" title="Close (Esc)">${ICON.close}</button></div><div class="lb-body"></div>`;
+      <div class="vw-zoom" role="group" aria-label="Zoom"><button type="button" class="ib" data-lb="zout" title="Zoom out" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button type="button" class="vw-zv" data-lb="zval" title="Reset to 100%" aria-label="Reset zoom">100%</button><button type="button" class="ib" data-lb="zin" title="Zoom in" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+      <button type="button" class="btn sm lt-btn" data-lb="text" title="Select and copy the words inside this picture or video" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h4M7 5v14M5 19h4M15 9h4M17 9v10M15 19h4"/></svg><span>Select text</span></button><button class="btn sm" data-lb="open">${ICON.open}<span>Open in new tab</span></button><button class="btn sm" data-lb="dl">${ICON.download}<span>Download</span></button><button class="btn sm" data-lb="copy">${ICON.copy}<span>Copy</span></button><button class="ib" data-lb="close" title="Close (Esc)">${ICON.close}</button></div><div class="lb-body"></div>`;
     document.body.append(lb);
     lb.addEventListener('click', async e => {
       if (e.target === lb || e.target.classList?.contains('lb-body')) { lb.close(); return; }
       const img = e.target.closest('.lb-body img'); if (img) { img.parentNode.classList.toggle('zoom'); return; }
       const b = e.target.closest('[data-lb]'); if (!b) return;
-      const cur = lb._d, act = b.dataset.lb;
+      const cur = lb._d, act = b.dataset.lb; if (act === 'text' || act === 'zout' || act === 'zin' || act === 'zval') return;
       try {
         if (act === 'close') lb.close();
         else if (act === 'open') { const url = cur.openUrl || URL.createObjectURL(cur.blob()); await chrome.tabs.create({ url }); }
@@ -863,19 +871,24 @@ async function openLightbox(x) {
         else if (act === 'copy') { if (cur.img) await writeClip({ 'image/png': cur.blob().type === 'image/png' ? cur.blob() : await toPngBlob(cur.src) }); else await navigator.clipboard.writeText(cur.copy || cur.openUrl || ''); toast('Copied'); }
       } catch (err) { toast(`Could not do that: ${err.message}`, 'err'); }
     });
-    lb.addEventListener('close', () => { lb.querySelector('.lb-body').innerHTML = ''; });
+    const lbBody = lb.querySelector('.lb-body');
+    if (window.CopyitZoom) lb._zm = CopyitZoom.attach(lbBody, { out: lb.querySelector('[data-lb=zout]'), inn: lb.querySelector('[data-lb=zin]'), val: lb.querySelector('[data-lb=zval]') });
+    if (window.CopyitLiveText) lb._lt = CopyitLiveText.attach({ host: lbBody, getMedia: () => lbBody.querySelector('img, video'), btn: lb.querySelector('[data-lb=text]'), toast: (m, bad) => toast(m, bad ? 'err' : undefined) });
+    lb.addEventListener('close', () => { lb._lt && lb._lt.reset(); lbBody.innerHTML = ''; });
   }
   lb._d = d;
   lb.querySelector('.lb-title b').textContent = d.title; lb.querySelector('.lb-title small').textContent = d.sub || '';
   lb.querySelector('[data-lb=dl]').hidden = d.type === 'web' || (!d.blob && !d.openUrl);
   lb.querySelector('[data-lb=copy]').hidden = !(d.img || d.copy || d.openUrl);
   lb.querySelector('[data-lb=open]').hidden = false;
+  lb.querySelector('[data-lb=text]').hidden = !['image', 'svg', 'video'].includes(d.type);
+  if (lb._zm) lb._zm.reset(); if (lb._lt) lb._lt.reset();
   const body = lb.querySelector('.lb-body'); body.className = 'lb-body t-' + d.type + (d.type === 'svg' ? ' checker' : '');
   body.innerHTML = d.type === 'video' ? `<video src="${esc(d.src)}" controls autoplay loop playsinline></video>`
     : d.type === 'embed' ? `<iframe src="${esc(d.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
     : d.type === 'pdf' ? `<iframe src="${esc(d.src)}"></iframe>`
     : d.type === 'web' ? `<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="${esc(d.src)}"></iframe><div class="lb-note">Some sites block being shown here. Use “Open in new tab”.</div>`
-    : `<img alt="" src="${esc(d.src)}" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'Could not load this file.'}))">`;
+    : `<img alt="" src="${esc(d.src)}" data-fallback="1">`;
   lb.showModal();
 }
 $('list')?.addEventListener('click', e => {                         // the picture itself also opens the preview
@@ -890,7 +903,13 @@ async function openPreview(x) {                                       // small w
       const u = safeUrl(String(x.content || '').trim().split(/\s+/)[0]), t = u && urlKind(u);
       if (t === 'web' || t === 'embed') url = (videoEmbed(u) || {}).watch || u;
     }
-    try { await chrome.windows.create({ url, type: 'popup', width: W, height: H, left: Math.round((screen.availWidth - W) / 2), top: Math.round((screen.availHeight - H) / 3) }); return; } catch { }
+    try {                                                              // one preview window: reuse it
+      const id = (await chrome.storage.session.get('viewWin')).viewWin;
+      if (id != null) { try { const w = await chrome.windows.get(id, { populate: true }); if (w.tabs && w.tabs[0]) { await chrome.tabs.update(w.tabs[0].id, { url }); await chrome.windows.update(id, { focused: true }); return; } } catch { } }
+      const w = await chrome.windows.create({ url, type: 'popup', width: W, height: H, left: Math.round((screen.availWidth - W) / 2), top: Math.round((screen.availHeight - H) / 3) });
+      try { await chrome.storage.session.set({ viewWin: w.id }); } catch { }
+      return;
+    } catch { }
   }
   openLightbox(x);
 }
@@ -1018,6 +1037,10 @@ function clearAll() {
 }
 
 /* ───────────── settings (dashboard) ───────────── */
+async function openUrlOnce(url) {                      // reuse the tab if this page is already open
+  try { const base = url.split('?')[0], t = (await chrome.tabs.query({ url: base + '*' }))[0]; if (t) { await chrome.tabs.update(t.id, { active: true }); try { await chrome.windows.update(t.windowId, { focused: true }); } catch { } return; } } catch { }
+  chrome.tabs.create({ url });
+}
 const SET_URL = chrome.runtime.getURL('settings.html');
 async function openSettingsPage(cat) {                 // Settings is its own page: reuse an open one, otherwise open it in this tab (dashboard) or a new tab (popup)
   const url = SET_URL + (cat ? '#' + cat : '');
@@ -1128,8 +1151,8 @@ document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click',
     const k = b.dataset.c;
     if (k === 'email') { try { await navigator.clipboard.writeText(SUPPORT); toast('Support email copied'); } catch { toast('Could not copy. Write to ' + SUPPORT, 'err'); } }
     else if (k === 'coffee') openDonate();
-    else if (k === 'feedback') chrome.tabs.create({ url: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + SUPPORT + '&su=' + encodeURIComponent('Copyit feedback') });
-    else if (k === 'docs') chrome.tabs.create({ url: 'https://socialmania99.com/copyit/docs.html' });
+    else if (k === 'feedback') openUrlOnce('https://mail.google.com/mail/?view=cm&fs=1&to=' + SUPPORT + '&su=' + encodeURIComponent('Copyit feedback'));
+    else if (k === 'docs') openUrlOnce('https://socialmania99.com/copyit/docs.html');
   });
 })();
 // Open the dashboard once: focus a tab that already has it, otherwise create one.
@@ -1310,6 +1333,7 @@ $('vwHead')?.addEventListener('dblclick', e => { if (!e.target.closest('button')
   d.addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); });
 })();
 const FRAME_RULE = 9001;
+addEventListener('pagehide', () => { try { chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [FRAME_RULE] }); } catch { } });
 async function allowFraming() {              // pages may be shown in Copyit's own preview frames only
   try {
     await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [FRAME_RULE], addRules: [{ id: FRAME_RULE, priority: 1, action: { type: 'modifyHeaders', responseHeaders: [{ header: 'x-frame-options', operation: 'remove' }, { header: 'content-security-policy', operation: 'remove' }, { header: 'content-security-policy-report-only', operation: 'remove' }] }, condition: { resourceTypes: ['sub_frame'], initiatorDomains: [chrome.runtime.id] } }] });
@@ -1339,6 +1363,44 @@ $('vwPip')?.addEventListener('click', async () => {
   if (!r.ok) toast(r.msg, 'err');
 });
 function viewById(id) { const x = entries.find(i => i.id === id); if (x) openViewer(x); else toast('That clip no longer exists.', 'err'); }
+
+/* ───────────── preview formats: Visual and Plain text ───────────── */
+const HL_KW = /^(?:abstract|as|async|await|bool|boolean|break|case|catch|char|class|const|continue|def|default|del|do|double|elif|else|enum|except|export|extends|false|final|finally|float|fn|for|from|func|function|if|import|in|int|interface|is|lambda|let|long|match|mod|new|nil|none|null|of|package|pass|private|protected|public|pub|raise|return|self|static|string|struct|super|switch|this|throw|true|try|type|typeof|undefined|use|var|void|while|with|yield|SELECT|FROM|WHERE|INSERT|INTO|UPDATE|DELETE|JOIN|ORDER|GROUP|BY|LIMIT|AND|OR|NOT|CREATE|TABLE)$/;
+function hlCode(src) {                                  // small, safe syntax colouring: comments, strings, numbers, keywords
+  const re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*|--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d[\d_.]*(?:e[+-]?\d+)?\b)|(\b[A-Za-z_$][\w$]*\b)/g;
+  let out = '', last = 0, m; src = String(src);
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : HL_KW.test(m[4]) ? 'k' : '';
+    out += t ? `<span class="hl-${t}">${esc(m[0])}</span>` : esc(m[0]);
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+function hlJson(pretty) {
+  return esc(pretty).replace(/(&quot;(?:\\.|(?!&quot;).)*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)/g, (m, s, colon, kw, num) => s ? `<span class="hl-${colon ? 'k' : 's'}">${s}</span>${colon || ''}` : kw ? `<span class="hl-k">${kw}</span>` : `<span class="hl-n">${num}</span>`);
+}
+let vwFmt = 'visual', vwZoom = null, vwText = null;
+const FMT_KINDS = ['text', 'code', 'rich', 'json', 'csv', 'markdown'];
+const RICH_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'"><base target="_blank"><body style="font:14px/1.6 system-ui,sans-serif;color:#222;margin:12px">`;
+const looksHtml = s => /^\s*(<!doctype\s+html|<html[\s>]|<body[\s>])/i.test(s) || /<([a-z][\w-]*)(\s[^<>]*)?>[\s\S]*<\/\1>/i.test(s) || /<(br|hr|img)\b[^<>]*\/?>/i.test(s);
+function vwSplit(x, k, c, body) {                        // split screen: the source on one side, what it looks like on the other
+  const htmlSrc = k === 'rich' && x.html ? x.html : (k === 'code' || k === 'text' || k === 'rich') && looksHtml(c) ? c : '';
+  const raw = htmlSrc || c;
+  body.innerHTML = `<div class="vw-split"><section class="vw-pane"><h4>Source</h4><pre class="vw-code vw-plain">${esc(raw)}</pre></section><section class="vw-pane"><h4>Preview</h4><div class="vw-pv"></div></section></div>`;
+  const pv = body.querySelector('.vw-pv');
+  if (htmlSrc) { const f = document.createElement('iframe'); f.className = 'vw-rich'; f.setAttribute('sandbox', ''); f.referrerPolicy = 'no-referrer'; f.srcdoc = RICH_CSP + htmlSrc; pv.append(f); }
+  else pv.innerHTML = vwTextBody(x, k, c, 'visual') || `<div class="vw-text">${esc(c)}</div>`;
+}
+function vwTextBody(x, k, c, fmt) {                      // returns the HTML for a text-like clip in "visual" or "plain" form
+  if (fmt === 'plain') return `<pre class="vw-code vw-plain">${esc(c)}</pre>`;
+  if (k === 'rich' && x.html) return null;               // handled as a sandboxed frame by the caller
+  if (k === 'markdown') return `<div class="entry-text md">${mdToHtml(c)}</div>`;
+  if (k === 'json') { const j = jsonInfo(c); return `<pre class="vw-code">${j ? hlJson(j.pretty) : hlCode(c)}</pre>`; }
+  if (k === 'csv') { const i = csvInfo(c); return i ? csvTable(i, true) : `<pre class="vw-code">${esc(c)}</pre>`; }
+  if (k === 'code') return `<pre class="vw-code">${hlCode(c)}</pre>`;
+  return `<div class="vw-text">${esc(c)}</div>`;
+}
 let vwMedia = null;
 function mediaHtml(d) {
   return d.type === 'video' ? `<video src="${esc(d.src)}" controls autoplay loop playsinline></video>`
@@ -1346,7 +1408,7 @@ function mediaHtml(d) {
     : d.type === 'embed' ? `<iframe class="vw-frame" src="${esc(d.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="vw-hint">Video not playing? <a href="${esc(d.openUrl || d.src)}" target="_blank" rel="noopener noreferrer">Watch it on the original site</a></p>`
     : d.type === 'pdf' ? `<iframe class="vw-frame" src="${esc(d.src)}"></iframe>`
     : d.type === 'web' ? `<iframe class="vw-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><p class="vw-hint">Pages that need you to sign in, like Google Docs, may not show here. Use Open in new tab.</p>`
-    : `<img alt="" src="${esc(d.src)}" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'Could not load this file.'}))">`;
+    : `<img alt="" src="${esc(d.src)}" data-fallback="1">`;
 }
 function vwRender(x) {
   const k = vwKind(x), c = String(x.content || ''), body = $('vwBody'), d = vwMedia, text = VIEW_KINDS.includes(k);
@@ -1354,17 +1416,20 @@ function vwRender(x) {
   $('vwTitle').textContent = d ? d.title : (TYPES[k]?.label || 'Text').replace(/s$/, '') + ' clip';
   $('vwSub').textContent = `${srcOf(x).label} · ${dateText(x.copiedAt || x.createdAt)} · ${statLine(x, k)}`.replace(/^ · /, '');
   $('vwPip').hidden = !(d && (d.type === 'video' || d.type === 'audio' || d.type === 'embed'));
-  body.classList.toggle('media', !!d); body.classList.toggle('checker', !!d && d.type === 'svg');
+  body.classList.toggle('split', !d && vwFmt === 'split' && FMT_KINDS.includes(k)); body.classList.toggle('media', !!d); body.classList.toggle('checker', !!d && d.type === 'svg');
   if (d) {
     const u = c.trim();
     body.innerHTML = mediaHtml(d) + (k === 'link' ? `<div class="vw-url"><a class="vw-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a></div>` : '');
     if (d.type === 'web') loadWebFrame(d.src);
     const v = body.querySelector('video,audio'); if (v) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); });
+  } else if (FMT_KINDS.includes(k) && vwFmt === 'split') {
+    vwSplit(x, k, c, body);
+  } else if (FMT_KINDS.includes(k) && vwTextBody(x, k, c, vwFmt) !== null) {
+    body.innerHTML = vwTextBody(x, k, c, vwFmt);
   } else if (k === 'rich' && x.html) {
     body.innerHTML = '<iframe class="vw-rich" sandbox="" referrerpolicy="no-referrer"></iframe>';
     body.firstChild.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'"><base target="_blank"><body style="font:14px/1.6 system-ui,sans-serif;color:#222;margin:12px">${x.html}</body>`;
-  } else if (k === 'markdown') body.innerHTML = `<div class="entry-text md">${mdToHtml(c)}</div>`;
-  else if (k === 'link') { const u = c.trim(), ok = /^https?:\/\//i.test(u); body.innerHTML = ok ? `<a class="vw-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : `<div class="vw-text">${esc(c)}</div>`; }
+  } else if (k === 'link') { const u = c.trim(), ok = /^https?:\/\//i.test(u); body.innerHTML = ok ? `<a class="vw-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : `<div class="vw-text">${esc(c)}</div>`; }
   else if (k === 'json') { const j = jsonInfo(c); body.innerHTML = `<pre class="vw-code">${esc(j ? j.pretty : c)}</pre>`; }
   else if (k === 'code' || k === 'csv') body.innerHTML = `<pre class="vw-code">${esc(c)}</pre>`;
   else body.innerHTML = `<div class="vw-text">${esc(c)}</div>`;
@@ -1372,10 +1437,14 @@ function vwRender(x) {
   $('vwOpen').hidden = !(isLink || (d && (d.openUrl || d.blob))); $('vwLive').hidden = true;
   $('vwDl').hidden = !(d && d.blob && d.type !== 'web');
   $('vwEditBtn').hidden = !text;
+  const fm = $('vwFmt'); fm.hidden = !(!d && FMT_KINDS.includes(k));
+  fm.querySelectorAll('button').forEach(b => { const on = b.dataset.f === vwFmt; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('vwText').hidden = !(d && ['image', 'svg', 'video'].includes(d.type));
+  if (vwZoom) vwZoom.refresh();
 }
 function vwMode(edit) {
   if (edit && !VIEW_KINDS.includes(vwKind(vwItem))) return;
-  $('vwBody').hidden = edit; $('vwEditWrap').hidden = !edit; if (!edit) fClose();
+  $('vwBody').hidden = edit; $('vwBar').hidden = edit; $('vwEditWrap').hidden = !edit; if (!edit) fClose();
   $('vwViewFoot').hidden = edit; $('vwEditFoot').hidden = !edit;
   const note = $('vwNote'); note.hidden = !(edit && vwKind(vwItem) === 'rich'); note.textContent = 'Editing converts this clip to plain text.';
 }
@@ -1385,7 +1454,7 @@ async function openViewer(x) {
   vwMedia = null;
   if (!text || k === 'link') { try { vwMedia = await describeMedia(x); } catch (err) { toast(err.message, 'err'); if (!text) return; } }
   if (!text && !vwMedia) return;
-  vwItem = x; vwRender(x); vwMode(false);
+  vwItem = x; vwFmt = 'visual'; if (vwZoom) vwZoom.reset(); vwRender(x); vwMode(false);
   const dlg = $('viewDialog'); if (!dlg.open) { vwState = 'normal'; vwPaintBtns(); dlg.showModal(); vwSize(); } else if (vwState !== 'normal') { vwSetState('normal'); }
 }
 function vwDiscard() { vwMode(false); $('vwEdit').value = ''; }
@@ -1451,6 +1520,9 @@ $('viewDialog')?.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey)
 $('vwCopy')?.addEventListener('click', async () => { try { const d = vwMedia, k = vwKind(vwItem); if (d && !VIEW_KINDS.includes(k)) { if (d.img) await writeClip({ 'image/png': d.blob().type === 'image/png' ? d.blob() : await toPngBlob(d.src) }); else await navigator.clipboard.writeText(d.copy || d.openUrl || ''); } else await defaultCopy(vwItem, k); toast('Copied'); } catch (err) { toast(`Could not copy: ${err.message}`, 'err'); } });
 $('vwOpen')?.addEventListener('click', () => { const d = vwMedia; chrome.tabs.create({ url: d && !(kindOf(vwItem) === 'link') ? (d.openUrl || URL.createObjectURL(d.blob())) : (d && d.openUrl) || vwItem.content.trim() }); });
 $('vwDl')?.addEventListener('click', () => { if (vwMedia && vwMedia.blob) { download(vwMedia.name, vwMedia.blob()); toast('Download started'); } });
+if ($('vwBody') && window.CopyitLiveText) vwText = CopyitLiveText.attach({ host: $('vwBody'), getMedia: () => $('vwBody').querySelector('img, video'), btn: $('vwText'), toast: (m, bad) => toast(m, bad ? 'err' : undefined) });
+if ($('vwBody') && window.CopyitZoom) vwZoom = CopyitZoom.attach($('vwBody'), { out: $('vwZout'), inn: $('vwZin'), val: $('vwZval') });
+$('vwFmt')?.addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b || b.dataset.f === vwFmt || !vwItem) return; vwFmt = b.dataset.f; vwRender(vwItem); });
 $('viewDialog')?.addEventListener('close', () => { if (vwSkipClose) { vwSkipClose = false; return; } $('vwBody').innerHTML = ''; });
 $('vwLive')?.addEventListener('click', () => openPreview(vwItem));
 
@@ -1574,3 +1646,8 @@ const boot = () => load().then(() => {
 });
 document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();   // after share.js has loaded
 requestAnimationFrame(moveThumb);
+
+document.addEventListener('error', e => {                           // a picture that cannot load: say so (an inline onerror is blocked by the extension's CSP)
+  const im = e.target; if (im && im.tagName === 'IMG' && im.dataset.rm) { im.parentNode && im.parentNode.remove(); return; }
+  if (im && im.tagName === 'IMG' && im.dataset.fallback) im.replaceWith(Object.assign(document.createElement('p'), { textContent: 'Could not load this file.', className: 'v-msg' }));
+}, true);

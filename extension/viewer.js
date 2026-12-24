@@ -57,6 +57,9 @@ function wire(d) {
 }
 (async () => {
   const body = $('vBody'), id = new URLSearchParams(location.search).get('id');
+  const zm = CopyitZoom.attach(body, { out: $('vZout'), inn: $('vZin'), val: $('vZval') });   // zoom - / + for every kind of preview
+  new MutationObserver(() => { if (!body.dataset.zbusy) { body.dataset.zbusy = '1'; zm.refresh(); setTimeout(() => delete body.dataset.zbusy, 0); } }).observe(body, { childList: true });
+  const lt = CopyitLiveText.attach({ host: body, getMedia: () => body.querySelector('img, video'), btn: $('vText'), toast });
   try {
     const items = (await chrome.storage.local.get(KEY))[KEY] || [];
     const qu = new URLSearchParams(location.search).get('url');
@@ -81,15 +84,17 @@ function wire(d) {
     if (vid) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => { }); });
     if (d.type === 'web') probe(d.src).then(k => {          // extension-less image/video URLs: show them as media instead of an empty frame
       if (!k || !body.querySelector('iframe')) return;
-      d.type = k; body.className = 'lb-body t-' + k;
+      d.type = k; body.className = 'lb-body t-' + k; $('vText').hidden = false;
       body.innerHTML = k === 'image' ? `<img alt="" src="${esc(d.src)}">` : `<video src="${esc(d.src)}" controls autoplay muted loop playsinline></video>`;
       body.querySelector('img')?.addEventListener('click', () => body.classList.toggle('zoom'));
       $('vSub').textContent = (k === 'image' ? 'Image' : 'Video') + ' · ' + d.sub;
     });
     body.querySelector('img')?.addEventListener('error', () => { body.innerHTML = '<p class="v-msg">Could not load this file.</p>'; });
     body.querySelector('img')?.addEventListener('click', e => body.classList.toggle('zoom'));
+    $('vText').hidden = !['image', 'svg', 'video'].includes(d.type);
     $('vOpen').hidden = false; $('vDl').hidden = d.type === 'web' || (!d.blob && !d.openUrl); $('vCopy').hidden = !(d.png || d.copy || d.openUrl);
     wire(d);
   } catch (err) { body.innerHTML = `<p class="v-msg">${esc(err.message)}</p>`; }
 })();
 addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
+addEventListener('pagehide', () => { try { chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [9001] }); } catch { } });

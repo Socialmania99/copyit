@@ -2,7 +2,22 @@ importScripts('lib.js');
 const { KEY, BLOB_PREFIX, BLOB_KINDS, SETTINGS, DEFAULT_SETTINGS, norm, detectKind, languageOf, isRichHtml, applyRetention } = CopyitLib;
 const MAX_TEXT = 2000000, MAX_HTML = 300000;
 
+/* After the extension is uninstalled, Chrome opens this optional feedback form in a new tab.
+   Nothing is sent: the address is fixed, with no user data attached. */
+const FEEDBACK_FORM = 'https://forms.gle/5xosbUjjQCbYKNNR9';
+try { chrome.runtime.setUninstallURL(FEEDBACK_FORM); } catch (e) { }
+
+const SCHEMA_VERSION = 1, SCHEMA_KEY = 'copyitSchema';   // bump when the saved clip format changes, and add a step in migrate()
+async function migrate() {
+  try {
+    const cur = (await chrome.storage.local.get(SCHEMA_KEY))[SCHEMA_KEY] || 0;
+    if (cur >= SCHEMA_VERSION) return;
+    // 0 -> 1: no data change, the version marker is new in 1.2.3
+    await chrome.storage.local.set({ [SCHEMA_KEY]: SCHEMA_VERSION });
+  } catch (e) { console.warn('Copyit migrate:', e && e.message); }
+}
 chrome.runtime.onInstalled.addListener(() => {
+  migrate();
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: 'save-selected-text', title: 'Save selected text to Copyit', contexts: ['selection'] });
     chrome.contextMenus.create({ id: 'save-link', title: 'Save link address to Copyit', contexts: ['link'] });
@@ -20,9 +35,29 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(() => { syncScripts(); syncPanel(); });
 syncPanel();
 
+
+/* One window per feature: a second request focuses the open one instead of opening more. */
+async function openPopupOnce(key, url, W, H, reuse) {
+  try {
+    const id = (await chrome.storage.session.get(key))[key];
+    if (id != null) { const w = await chrome.windows.get(id, { populate: true }); const t = w.tabs && w.tabs[0]; if (t) { if (reuse && url) await chrome.tabs.update(t.id, { url }); await chrome.windows.update(id, { focused: true }); return w; } }
+  } catch { }
+  let left, top;
+  try { const c = await chrome.windows.getLastFocused(); left = Math.max(0, Math.round((c.left || 0) + ((c.width || 1200) - W) / 2)); top = Math.max(0, Math.round((c.top || 0) + ((c.height || 800) - H) / 4)); } catch { }
+  const w = await chrome.windows.create({ url, type: 'popup', width: W, height: H, left, top });
+  try { await chrome.storage.session.set({ [key]: w.id }); } catch { }
+  return w;
+}
+async function openScreenshot(tabId) {      // Screenshot lives in ONE popup window that stays until the shot is saved or discarded
+  const base = chrome.runtime.getURL('screenshot.html');
+  const found = (await chrome.tabs.query({ url: base + '*' }))[0];
+  if (found) { try { if (tabId) chrome.runtime.sendMessage({ type: 'SHOT_TARGET', tabId }).catch(() => { }); await chrome.windows.update(found.windowId, { focused: true }); } catch { } return; }
+  await openPopupOnce('shotWin', base + (tabId ? '?t=' + tabId : ''), 1120, 800, false);
+}
+
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'open-side-panel') { try { await chrome.sidePanel.open({ windowId: tab?.windowId ?? (await chrome.windows.getCurrent()).id }); } catch { } return; }
-  if (info.menuItemId === 'take-screenshot') { chrome.tabs.create({ url: chrome.runtime.getURL('screenshot.html') + (tab?.id ? '?t=' + tab.id : '') }); return; }
+  if (info.menuItemId === 'take-screenshot') { openScreenshot(tab?.id); return; }
   if (info.menuItemId === 'ocr-media') { ocrFromMenu(info, tab); return; }
   if (info.menuItemId === 'copy-image' || info.menuItemId === 'copy-frame') { mediaFromMenu(info, tab, info.menuItemId === 'copy-frame' ? 'frame' : 'image'); return; }
   if (info.menuItemId === 'preview-media') { previewFromMenu(info, tab); return; }
@@ -56,7 +91,7 @@ async function saveEntry(input, blob) {
     if (content.length > MAX_TEXT) return { ok: false, error: 'That text is too large to save (over 2 MB).' };
   }
   const existing = isImg ? items.find(x => x.hash && x.hash === input.hash) : items.find(x => !BLOB_KINDS.includes(x.kind) && norm(x.content) === norm(content));
-  let id, duplicate = false;
+  let id, duplicate = false, pendingBlob = {};
   if (existing) {
     existing.copiedAt = now; existing.copies = (existing.copies || 1) + 1; existing.source = input.source || existing.source;
     id = existing.id; duplicate = true;
@@ -65,7 +100,7 @@ async function saveEntry(input, blob) {
     const e = { id, content, createdAt: now, copiedAt: now, updatedAt: null, favorite: false, pinned: false, copies: 1, source: input.source || 'manual' };
     if (isImg) {
       e.kind = input.kind; e.image = input.image; e.hash = input.hash || '';
-      await chrome.storage.local.set({ [BLOB_PREFIX + id]: blob });
+      pendingBlob = { [BLOB_PREFIX + id]: blob };   // written in the same call as the list (no window where a blob has no clip)
     } else {
       let kind = detectKind(content);
       const html = typeof input.html === 'string' ? input.html : '';
@@ -76,18 +111,25 @@ async function saveEntry(input, blob) {
     items.unshift(e);
   }
   const { kept, removed } = applyRetention(items, settings);
-  await chrome.storage.local.set({ [KEY]: kept });
+  await chrome.storage.local.set({ [KEY]: kept, ...pendingBlob });
   const gone = removed.filter(x => BLOB_KINDS.includes(x.kind)).map(x => BLOB_PREFIX + x.id);
   if (gone.length) await chrome.storage.local.remove(gone);
   return { ok: true, id, duplicate };
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (sender.id !== chrome.runtime.id) return;          // only Copyit's own pages and scripts
   if (message?.target === 'offscreen') return;
   if (message?.type === 'OCR_CAPTURE') {
     runOcr(sender.tab, message.rect, message.viewW, message.viewH, message.image).then(sendResponse);
     return true;
   }
+  if (message?.type === 'OCR_WORDS' && typeof message.image === 'string' && message.image.startsWith('data:image/')) {   // the preview and screenshot pages ask for word boxes
+    (async () => { await ensureOffscreen(); return chrome.runtime.sendMessage({ target: 'offscreen', type: 'OCR_RUN', image: message.image, words: true }); })()
+      .then(r => sendResponse(r || { ok: false, error: 'The text reader did not answer.' }), e => sendResponse({ ok: false, error: 'The text reader could not start: ' + (e && e.message || e) }));
+    return true;
+  }
+  if (message?.type === 'SHOT_OPEN') { openScreenshot(message.tabId).then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false })); return true; }
   if (message?.type === 'SYNC_SCRIPTS') { syncScripts().then(() => sendResponse({ ok: true })); return true; }
   if (message?.type === 'SAVE_ENTRY') {
     enqueue(() => saveEntry(message.entry || {}, message.blob)).then(sendResponse).catch(error => sendResponse({ ok: false, error: error.message }));
@@ -188,19 +230,24 @@ async function mediaFromMenu(info, tab, mode) {
 async function previewFromMenu(info, tab) {
   const u = info.srcUrl || '';
   if (!/^(https?:|data:)/i.test(u)) { if (tab && tab.id != null) await pageMsg(tab, { type: 'MEDIA_MSG', text: 'This file cannot be previewed', note: 'It has no public address. Use Copy image instead.' }); return; }
-  const W = 560, H = 500;
-  let left, top;
-  try { const w = await chrome.windows.getCurrent(); left = Math.round((w.left || 0) + ((w.width || 1000) - W) / 2); top = Math.round((w.top || 0) + ((w.height || 700) - H) / 3); } catch { }
-  chrome.windows.create({ url: chrome.runtime.getURL('viewer.html?url=' + encodeURIComponent(u)), type: 'popup', width: W, height: H, left, top });
+  await openPopupOnce('viewWin', chrome.runtime.getURL('viewer.html?url=' + encodeURIComponent(u)), 560, 500, true);
 }
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|\[?::1?\]?|\[?f[cd][0-9a-f:]*\]?|\[?fe80[0-9a-f:]*\]?)$/i;
+const MAX_FETCH = 25 * 1048576;
 async function fetchMedia(url) {                 // used when the page itself may not read a picture (other site, no CORS)
   if (!/^https?:/i.test(url)) throw new Error('not a web address');
+  if (PRIVATE_HOST.test(new URL(url).hostname)) throw new Error('private addresses are not allowed');
   const r = await fetch(url, { credentials: 'omit' }); if (!r.ok) throw new Error('HTTP ' + r.status);
-  const buf = await r.arrayBuffer(); if (buf.byteLength > 25 * 1048576) throw new Error('too large');
-  let bin = '', a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) bin += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+  if (Number(r.headers.get('content-length') || 0) > MAX_FETCH) throw new Error('too large');
+  const rd = r.body.getReader(), parts = []; let size = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; size += value.length; if (size > MAX_FETCH) { rd.cancel(); throw new Error('too large'); } parts.push(value); }
+  const a = new Uint8Array(size); let o = 0; for (const p of parts) { a.set(p, o); o += p.length; }
+  let bin = ''; for (let i = 0; i < a.length; i += 0x8000) bin += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
   return 'data:' + (r.headers.get('content-type') || 'image/png').split(';')[0] + ';base64,' + btoa(bin);
 }
 chrome.runtime.onMessage.addListener((m, _s, send) => {
+  if (_s.id !== chrome.runtime.id) return;
   if (m && m.type === 'SHOT') { const wid = _s.tab && _s.tab.windowId; chrome.tabs.captureVisibleTab(wid, { format: 'png' }).then(dataUrl => send({ ok: true, dataUrl })).catch(e => send({ ok: false, error: String(e && e.message || e) })); return true; }
-  if (m && m.type === 'FETCH_MEDIA') { fetchMedia(m.url).then(dataUrl => send({ ok: true, dataUrl })).catch(e => send({ ok: false, error: String(e && e.message || e) })); return true; }
+  if (m && m.type === 'FETCH_MEDIA') {
+    if (!_s.tab) { send({ ok: false, error: 'not allowed' }); return; } fetchMedia(m.url).then(dataUrl => send({ ok: true, dataUrl })).catch(e => send({ ok: false, error: String(e && e.message || e) })); return true; }
 });

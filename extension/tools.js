@@ -22,7 +22,7 @@
       <div class="pt-sep"></div>
       <div class="pt-row"><span><b>Copy text from images &amp; videos</b><small>Hover a picture or paused video, press Copy text.</small></span><input type="checkbox" class="switch" id="tgImg" aria-label="Copy text from images and videos"></div>
       <div class="pt-sep"></div>
-      <div class="pt-row"><span><b>Copy from protected pages</b><small>Works where copy, select or right-click is blocked. Reload the page after turning on.</small></span><input type="checkbox" class="switch" id="tgUnlock" aria-label="Copy from protected pages"></div>
+      <div class="pt-row"><span><b>Copy from protected pages</b><small>Works where copy, select or right-click is blocked. Reload the page after turning on. It changes how pages handle copy and right-click, so turn it off if a site misbehaves.</small></span><input type="checkbox" class="switch" id="tgUnlock" aria-label="Copy from protected pages"></div>
       <p class="tool-note" id="toolNote" hidden></p>`;
   }
   function build(popup) {

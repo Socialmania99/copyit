@@ -39,3 +39,13 @@
   row.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { T.setPreset(b.dataset.p); mark(); } });
   mark();
 })();
+/* gradient angle slider (0 to 180 degrees) */
+(() => {
+  const T = window.CopyitTheme, r = document.getElementById('angRange'), o = document.getElementById('angOut'), z = document.getElementById('angReset'); if (!T || !r) return;
+  const paint = a => { r.value = a; o.textContent = a + '°'; r.setAttribute('aria-valuenow', a); r.style.setProperty('--fill', (a / 180 * 100) + '%'); };
+  paint(T.getAngle());
+  r.addEventListener('input', () => paint(T.setAngle(r.value)));
+  z.addEventListener('click', () => paint(T.setAngle(T.DEFAULT_ANGLE)));
+  addEventListener('copyit-angle', () => paint(T.getAngle()));
+  addEventListener('storage', e => { if (e.key === 'copyitAngle') paint(T.getAngle()); });
+})();
