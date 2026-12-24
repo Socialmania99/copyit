@@ -1,9 +1,10 @@
 # Chrome Web Store: Copyit 1.2.3 (copy and paste)
 
 ## Step by step
+0. This is an UPDATE of the live Copyit. Nothing is removed: every earlier feature stays. The package version 1.2.3 must be higher than the version now live; if the live version is already 1.2.3, tell me and I will raise it.
 1. Open https://chrome.google.com/webstore/devconsole and click **Copyit**.
 2. Left menu **Package** > **Upload new package** > choose `copyit-extension-1.2.3-for-Chrome-Store.zip` (manifest.json is at the zip root). Wait for "Uploaded".
-3. Left menu **Store listing**. Paste the Name (read-only field: it comes from the manifest, shown below), Summary, Description. Upload the 5 screenshots, small tile and marquee from the images zip. Save draft.
+3. Left menu **Store listing**. Paste the Name (read-only field: it comes from the manifest, shown below), Summary, Description. Replace the 5 screenshots (1280x800), the small promo tile (440x280) and the marquee (1400x560) with the files in the images zip, in the number order of their names. Keep the 128x128 icon. Save draft.
 4. Left menu **Privacy**. Paste the Single purpose, permission justifications and remote code answer. Tick data usage: none collected. Privacy policy URL below. Save draft.
 5. Left menu **Distribution**: Public, All regions, Free.
 6. Click **Submit for review**. Leave "Skip review" unchecked. Keep "Publish automatically" ticked.
@@ -38,6 +39,9 @@ WHAT YOU CAN DO
 • 13 languages
 
 NEW IN 1.2.3
+• Select text: drag the cursor over the words in a picture, a paused video frame or a screenshot and they are copied at once. The text is read on your device
+• Preview in Visual, Plain text or Split view (source on one side, the rendered result on the other) for text, code, HTML and rich text
+• Zoom - and + buttons on every preview
 • Screenshot tool: selected area, visible part, full page, or any screen or app. Timer, PNG or JPG, crop, blur and hide parts, copy, download or save to Copyit
 • Share page: turn a screenshot into one self-contained file, with an optional private code. Nothing is uploaded
 • Privacy mode: blur every clip with one click or Alt+B
@@ -59,7 +63,7 @@ Support: socialmania99@gmail.com
 If you uninstall Copyit, Chrome opens a short optional feedback form. Nothing is sent from your device.
 
 ## What's new (version notes, paste in "Release notes" if asked)
-1.2.3: Select text: drag over words in any picture, video frame or screenshot to copy them (read on your device). Previews have a Visual / Plain text switch and zoom - / + buttons. New Screenshot tool (area, visible part, full page, any screen or app), Share page with optional private code, Privacy mode (Alt+B), redesigned interface with smooth motion, 12 colour themes with a gradient angle slider (0 to 180 degrees). Screenshot opens in one popup window that stays until you save or discard. Name is now "Copyit: Free Private Clipboard History". If you uninstall, an optional feedback form opens.
+1.2.3: Select text: drag over words in any picture, video frame or screenshot to copy them (read on your device). Previews have Visual, Plain text and Split views and zoom - / + buttons. New Screenshot tool (area, visible part, full page, any screen or app), Share page with optional private code, Privacy mode (Alt+B), redesigned interface with smooth motion, 12 colour themes with a gradient angle slider (0 to 180 degrees). Screenshot opens in one popup window that stays until you save or discard. Name is now "Copyit: Free Private Clipboard History". If you uninstall, an optional feedback form opens.
 
 ## Single purpose
 Copyit keeps a private history of text, links, code and images that the user chooses to save, so they can search and copy them again.
