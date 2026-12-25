@@ -28,7 +28,7 @@ class ReceiveActivity : Activity() {
                     }
                 }
             }
-        } catch (_: Exception) { }
+        } catch (e: Exception) { }
         toastUi(if (saved) "Saved to Copyit" else "Nothing to save")
         // processing happens in a Copyit page: open the app quietly in the background if none is running
         if (saved && MainActivity.current == null && FloatingService.instance == null) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

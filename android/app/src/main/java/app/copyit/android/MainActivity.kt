@@ -34,7 +34,7 @@ class MainActivity : AppCompatActivity(), Host {
         Store.init(this); Inbox.init(this); ensureChannels(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val root = FrameLayout(this)
-        val pair = WebFactory.create(this, "main", this, chooser = { cb, p -> fileCb?.onReceiveValue(null); fileCb = cb; try { pick.launch(p.createIntent()); true } catch (_: Exception) { fileCb = null; false } })
+        val pair = WebFactory.create(this, "main", this, chooser = { cb, p -> fileCb?.onReceiveValue(null); fileCb = cb; try { pick.launch(p.createIntent()); true } catch (e: Exception) { fileCb = null; false } })
         web = pair.first; bridge = pair.second
         root.addView(web, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, ins ->

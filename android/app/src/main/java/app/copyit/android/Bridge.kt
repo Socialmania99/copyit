@@ -43,7 +43,7 @@ class Bridge(private val c: Context, private val kind: String, private val host:
 
     @JavascriptInterface fun invoke(id: Int, ch: String, argsJson: String) {
         if (!okOrigin) { reply(id, false, "blocked"); return }
-        val a = try { JSONArray(argsJson) } catch (_: Exception) { JSONArray() }
+        val a = try { JSONArray(argsJson) } catch (e: Exception) { JSONArray() }
         Thread {
             try {
                 val r = handle(ch, a)
@@ -73,7 +73,7 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         "clip:read" -> if (kind == "float") null else Clip.read(c)
         "clip:peek" -> Clip.read(c)?.let { o("text" to it.optString("text")) } ?: o()
         "clip:write" -> { val j = a.getJSONObject(0); writeClip(j.optString("text"), j.optBoolean("sensitive"), j.optInt("clearAfter", 0)); o("ok" to true) }
-        "net:fetchImage" -> { val r = NetGuard.fetchImageOrError(a.optString(0)); if (r.first == null) err(r.third ?: "Could not download it.") else o("ok" to true, "dataUrl" to ("data:" + r.second + ";base64," + Base64.encodeToString(r.first, Base64.NO_WRAP))) }
+        "net:fetchImage" -> { val (bytes, mime, problem) = NetGuard.fetchImageOrError(a.optString(0)); if (bytes == null) err(problem ?: "Could not download it.") else o("ok" to true, "dataUrl" to ("data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))) }
         "ui:bars" -> { val j = a.getJSONObject(0); ui.post { MainActivity.current?.setBars(j.optBoolean("dark")) }; null }
         "clip:viaActivity" -> { c.startActivity(Intent(c, ClipboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); o("ok" to true) }
         // desk (names kept so the unchanged UI keeps working)
@@ -102,10 +102,10 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         "cap:recPause" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_PAUSE)); null }
         "cap:recResume" -> { c.startService(Intent(c, CaptureService::class.java).setAction(CaptureService.ACT_RESUME)); null }
         "cap:showFile" -> { val j = a.getJSONObject(0); MediaSave.view(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
-        "cap:readImage" -> { val j = a.getJSONObject(0); val bytes = try { c.contentResolver.openInputStream(Uri.parse(j.getString("uri")))?.use { it.readBytes() } } catch (_: Exception) { null }
+        "cap:readImage" -> { val j = a.getJSONObject(0); val bytes = try { c.contentResolver.openInputStream(Uri.parse(j.getString("uri")))?.use { it.readBytes() } } catch (e: Exception) { null }
             if (bytes == null) err("Could not read the screenshot.") else if (bytes.size > 14_000_000) err("This screenshot is too large to share as a page. Use Share instead.") else o("ok" to true, "dataUrl" to ("data:" + j.optString("mime", "image/png") + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))) }
         // Discard in the screenshot sheet: removes only a picture Copyit itself saved (its own MediaStore entry)
-        "cap:discard" -> { val u = Uri.parse(a.getJSONObject(0).getString("uri")); val ok = u.scheme == "content" && u.authority == "media" && try { c.contentResolver.delete(u, null, null) > 0 } catch (_: Exception) { false }; o("ok" to ok) }
+        "cap:discard" -> { val u = Uri.parse(a.getJSONObject(0).getString("uri")); var ok = false; if (u.scheme == "content" && u.authority == "media") { ok = try { c.contentResolver.delete(u, null, null) > 0 } catch (e: Exception) { false } }; o("ok" to ok) }
         "cap:shareFile" -> { val j = a.getJSONObject(0); MediaSave.share(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
         else -> null
     }
@@ -120,15 +120,15 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         ui.post {
             val cm = c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             val clip = android.content.ClipData.newPlainText("Copyit", text)
-            if (sensitive) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }   // Android 13+ hides it from the clipboard preview
+            if (sensitive && Build.VERSION.SDK_INT >= 28) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }   // Android 13+ hides it from the clipboard preview
             cm.setPrimaryClip(clip)
             if (sensitive && clearAfter > 0) ui.postDelayed({
-                try { val cur = cm.primaryClip?.getItemAt(0)?.coerceToText(c)?.toString(); if (cur == text) { if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(android.content.ClipData.newPlainText("", "")) } } catch (_: Exception) { }
+                try { val cur = cm.primaryClip?.getItemAt(0)?.coerceToText(c)?.toString(); if (cur == text) { if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(android.content.ClipData.newPlainText("", "")) } } catch (e: Exception) { }
             }, clearAfter * 1000L)
         }
     }
     private fun askOverlay() {
-        try { c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+        try { c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
     }
     private fun saveDownload(j: JSONObject): Any {
         val name = j.optString("name", "copyit-file").replace(Regex("[^\\w. -]"), "_")
@@ -143,4 +143,4 @@ class Bridge(private val c: Context, private val kind: String, private val host:
     }
 }
 
-fun BuildConfig_VERSION(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "1.2.3" } catch (_: Exception) { "1.2.3" }
+fun BuildConfig_VERSION(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "1.2.3" } catch (e: Exception) { "1.2.3" }

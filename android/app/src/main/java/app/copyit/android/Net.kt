@@ -30,7 +30,7 @@ object NetGuard {
         if (u.userInfo != null) return "That link is not allowed."
         val h = u.host.lowercase()
         if (h.isEmpty() || h == "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return "That address is private."
-        val all = try { resolve(h) } catch (_: Exception) { return "Could not find that address." }
+        val all = try { resolve(h) } catch (e: Exception) { return "Could not find that address." }
         if (all.isEmpty() || all.any { isPrivate(it) }) return "That address is private."
         return null
     }
@@ -43,7 +43,7 @@ object NetGuard {
     }
     /** Downloads one picture (image/*) with every redirect re-checked. Returns bytes, mime, error. */
     fun fetchImageOrError(start: String): Triple<ByteArray?, String, String?> {
-        var url = try { URL(start) } catch (_: Exception) { return Triple(null, "", "That is not a link.") }
+        var url = try { URL(start) } catch (e: Exception) { return Triple(null, "", "That is not a link.") }
         repeat(6) {
             checkUrl(url)?.let { return Triple(null, "", it) }
             val c = url.openConnection() as HttpURLConnection
@@ -77,9 +77,9 @@ object Tabs {
     private var intent: CustomTabsIntent? = null
     fun open(c: Context, url: String) {
         val u = Uri.parse(url); if (u.scheme != "https" && u.scheme != "http" && u.scheme != "mailto") return
-        if (u.scheme == "mailto") { try { c.startActivity(Intent(Intent.ACTION_SENDTO, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { c.toastUi("No mail app found") }; return }
+        if (u.scheme == "mailto") { try { c.startActivity(Intent(Intent.ACTION_SENDTO, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { c.toastUi("No mail app found") }; return }
         val i = intent ?: CustomTabsIntent.Builder().setShowTitle(true).build().also { intent = it }
         try { i.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP); i.launchUrl(c, u) }
-        catch (_: Exception) { try { c.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { c.toastUi("No app can open this link") } }
+        catch (e: Exception) { try { c.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { c.toastUi("No app can open this link") } }
     }
 }
