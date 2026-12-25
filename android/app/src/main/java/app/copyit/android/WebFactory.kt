@@ -20,6 +20,7 @@ object WebFactory {
         w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             allowFileAccess = false; allowContentAccess = false
+            if (android.os.Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = true
             mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false
@@ -30,13 +31,14 @@ object WebFactory {
         val bridge = Bridge(c, kind, host)
         w.addJavascriptInterface(bridge, "CopyitNative")
         w.webViewClient = object : WebViewClient() {
-            override fun onPageStarted(v: WebView, url: String?, f: android.graphics.Bitmap?) { if (kind == "main" && url != null && url.contains("capture.html")) FloatingService.collapse() }
+            override fun onPageStarted(v: WebView, url: String?, f: android.graphics.Bitmap?) { bridge.okOrigin = url != null && url.startsWith(ORIGIN); if (kind == "main" && url != null && url.contains("capture.html")) FloatingService.collapse() }
+            override fun onPageFinished(v: WebView, url: String?) { bridge.okOrigin = url != null && url.startsWith(ORIGIN) }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(r.url)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val u = r.url.toString()
                 if (u.startsWith(ORIGIN)) return false
                 if (!r.isForMainFrame) return false           // link previews load inside Copyit's own preview frame
-                if (u.startsWith("http") || u.startsWith("mailto:")) { try { c.startActivity(Intent(Intent.ACTION_VIEW, r.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { } }
+                if (u.startsWith("https:") || u.startsWith("mailto:")) Tabs.open(c, u)
                 return true
             }
         }.apply(extra)

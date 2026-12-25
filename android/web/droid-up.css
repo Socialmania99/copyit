@@ -1,0 +1,73 @@
+/* Copyit for Android 1.2.3 upgrade layer. Backgrounds stay plain white / plain black: colour goes on buttons, tabs, switches and highlights only. */
+
+/* gradient angle: every button / tab / switch gradient follows --ang (default 135deg) */
+html.android{--grad:linear-gradient(var(--ang,135deg),var(--g1) 0%,var(--g2) 55%,var(--g3) 100%)}
+.ang-box{margin-top:14px}.ang-sub{margin:2px 0 10px}
+.ang-bar{height:18px;border-radius:99px;background:var(--grad);box-shadow:0 8px 16px -10px rgba(var(--accent-rgb),.8)}
+.ang-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.ang-row input[type=range]{flex:1 1 160px;min-width:120px;height:44px;margin:0;background:transparent;accent-color:var(--acc-l,#2a45d8);-webkit-appearance:none;appearance:none}
+.ang-row input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--line)}
+.ang-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin-top:-18px;border-radius:50%;border:3px solid #fff;background:var(--grad);box-shadow:0 6px 14px -4px rgba(var(--accent-rgb),.8)}
+.ang-row output{min-width:46px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.ang-row .btn{min-height:44px}
+
+/* tools row above a preview: view pill, Select text, zoom */
+.up-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;position:sticky;top:0;z-index:4;background:var(--card-solid,var(--card))}
+.up-bar[hidden],.up-tools[hidden]{display:none}
+.up-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.up-sel{min-height:44px;gap:6px}.up-sel.on{background:var(--grad);color:var(--on);border-color:transparent}.up-sel[hidden]{display:none}
+.zm-grp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--field)}
+.zm-grp button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink,inherit);font:700 13px/1 inherit;display:grid;place-items:center;cursor:pointer;padding:0 6px}
+.zm-grp .zm-p{min-width:58px;font-variant-numeric:tabular-nums}.zm-grp button:disabled{opacity:.35}
+.zm-grp .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.zm-on>*,.zm-on .vs-pane>*{transform:scale(var(--zm,1));transform-origin:0 0}
+.zm-on.vw-body,.zm-on.lb-body,.zm-on.zm-box,.zm-on#vBody{display:block!important;overflow:auto!important;place-items:start}
+.zm-on.lb-body img,.zm-on#vBody img,.zm-on.zm-box img{max-width:none}
+.zm-box{overflow:auto;max-height:min(60vh,520px);border-radius:12px;touch-action:pan-x pan-y}.zm-box img{display:block;max-width:100%}
+.zm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.zm-host{margin-left:auto}
+
+/* Visual | Plain text | Split */
+.vs-pill{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--field);gap:2px;max-width:100%}
+.vs-pill[hidden]{display:none}
+.vs-pill button{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:transparent;color:var(--ink,inherit);font:700 13px/1 inherit;cursor:pointer;white-space:nowrap}
+.vs-pill button[aria-checked=true]{background:var(--grad);color:var(--on);box-shadow:0 6px 14px -8px rgba(var(--accent-rgb),.9)}
+.vs-plain{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.vs-table{overflow:auto}.vs-table table{border-collapse:collapse;font-size:13px}.vs-table th,.vs-table td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}.vs-table th{background:var(--field)}
+.vs-more{font-size:12px;opacity:.7}
+.vs-frame{width:100%;min-height:200px;height:100%;border:0;background:#fff;border-radius:8px}
+#vwBody.vs-on{display:grid;grid-template-rows:minmax(0,var(--vs-r,50%)) 18px minmax(0,1fr);padding:0;overflow:hidden}
+#vwBody.vs-on .vs-pane{min-height:0;overflow:auto;padding:12px 14px}
+.vs-div{position:relative;cursor:row-resize;touch-action:none;background:var(--field);border-block:1px solid var(--line)}
+.vs-div::before{content:"";position:absolute;inset:-13px 0}                 /* 44px touch target */
+.vs-div::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:4px;margin:-2px 0 0 -22px;border-radius:9px;background:var(--grad)}
+.vs-div:focus-visible{outline:2px solid var(--acc-l,#2a45d8)}
+@media (min-width:720px){
+  #vwBody.vs-on{grid-template-rows:none;grid-template-columns:minmax(0,var(--vs-r,50%)) 18px minmax(0,1fr)}
+  .vs-div{cursor:col-resize;border-block:0;border-inline:1px solid var(--line)}
+  .vs-div::before{inset:0 -13px}.vs-div::after{width:4px;height:44px;margin:-22px 0 0 -2px}
+}
+
+/* Select text */
+.lt-layer{position:fixed;z-index:60;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y pinch-zoom}
+.lt-w{position:absolute;border-radius:3px;background:transparent;pointer-events:none;box-shadow:inset 0 -1px 0 rgba(var(--accent-rgb),.28)}
+.lt-w.sel{background:rgba(var(--accent-rgb),.34);box-shadow:none}
+.lt-h{position:absolute;width:24px;height:24px;border-radius:0 50% 50% 50%;background:var(--grad);border:2px solid #fff;box-shadow:0 4px 10px -2px rgba(0,0,0,.45);transform:translateY(2px);z-index:2;touch-action:none}
+.lt-h::before{content:"";position:absolute;inset:-12px}                    /* 44px touch area around the 24px handle */
+.lt-h[hidden]{display:none}
+.lt-bar{position:fixed;z-index:61;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:8px 10px;border-radius:99px;background:var(--card-solid,#fff);border:1px solid var(--line);box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.lt-bar .btn{min-height:44px}.lt-tip{font-size:12.5px;opacity:.75;padding:0 6px;white-space:nowrap}.lt-tip[hidden],.lt-bar [hidden]{display:none}
+.lt-note,.lt-flash{position:fixed;z-index:70;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 16px;border-radius:99px;background:#111;color:#fff;font:600 13px/1.3 system-ui,sans-serif;max-width:calc(100vw - 24px);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+.lt-flash{opacity:0;pointer-events:none;transition:opacity .2s}.lt-flash.on{opacity:1}
+dialog.lt-pick{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--ink,inherit)}
+dialog.lt-pick:not([open]){display:none}
+.lt-pick-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.lt-pick-top .btn{min-height:44px}
+.lt-pick-body{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;padding:10px}.lt-pick-body img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* discard confirm */
+dialog.up-dlg{width:min(420px,calc(100vw - 24px));border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--card-solid,#fff);color:var(--ink,inherit)}
+dialog.up-dlg::backdrop{background:rgba(0,0,0,.5)}
+.up-dlg h2{margin:0 0 6px;font-size:18px}.up-dlg p{margin:0 0 14px;opacity:.8;font-size:14px}
+.up-foot{display:flex;gap:8px;justify-content:flex-end}.up-foot .btn{min-height:44px;min-width:88px}
+#shotOut .cp-row{flex-wrap:wrap;gap:8px}#shotOut .cp-row .btn{min-height:44px}
+
+@media (max-width:359px){.vs-pill button{padding:0 9px;font-size:12px}.zm-grp button{min-width:44px}.up-tools{margin-left:0}}

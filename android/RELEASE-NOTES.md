@@ -13,6 +13,16 @@ Private clipboard history for Android phones, tablets and Chromebooks. Same dash
 - Privacy screen, hide from screen capture, auto-clear of copied secrets, auto-delete of sensitive clips
 - Light, dark and auto, 13 languages, 12 theme colours, backup and restore
 
+### New in this build
+- **Select text** on pictures, paused video frames and screenshots: touch and hold, drag, two handles, double-tap a word, triple-tap a line. Lifting your finger copies. Words are read on your phone.
+- **Visual | Plain text | Split** preview for text, code, HTML, rich text, JSON, CSV and Markdown
+- **Zoom** (50% to 300%) with buttons or pinch on every preview
+- **Gradient angle** slider (0 to 180 degrees) in Settings > Appearance
+- **Screenshot sheet** stays until you Save or Discard, survives rotation, Back asks before discarding
+- Status bar and navigation bar match Light, Dark and Auto
+- Safer: bridge only answers the app's own pages, web links open in one Custom Tab, no private-network downloads, share intents are checked, no cleartext traffic
+- Settings > About > **Send feedback** (optional form)
+
 ### Install the test APK
 1. Download `Copyit-Android-1.2.3.apk` below on your phone.
 2. Open it and allow *Install unknown apps* for your browser or file manager when Android asks.

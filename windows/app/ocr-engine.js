@@ -1,4 +1,4 @@
-/* Copyit text reader engine (v1.2.1, "multi-pass").
+/* Copyit text reader engine (v1.2.3, "multi-pass").
    Takes a picture (ImageBitmap or canvas), prepares several versions of it, reads each with the bundled
    Tesseract engine, scores every result and keeps the best one. Everything runs on this device.
    Passes: (1) the picture's own colours turned into dark-on-light, (2) the same at a size the reader likes best,
@@ -381,7 +381,8 @@
       const alnum = (text.match(/[\p{L}\p{N}]/gu) || []).length, top = Math.max(0, ...cur.map(w => w.c));
       if (alnum < 4 || (alnum < 8 && top < 88) || (cur.length <= 3 && cur.every(w => w.c < 80))) text = '';
       const sc = scoreOf(cur);
-      return { text, confidence: Math.round(100 * sc.quality), kept: sc.kept };
+      const lines = text ? curLines.map(l => l.ws.filter(keepWord).map(w => ({ t: w.t, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }))).filter(l => l.length) : [];
+      return { text, confidence: Math.round(100 * sc.quality), kept: sc.kept, lines, size: { w: s.w, h: s.h } };
     }
 
     function gutters(cv) {

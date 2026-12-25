@@ -11,6 +11,7 @@ val keystoreProps = Properties().apply {
 }
 
 android {
+    testOptions { unitTests.isReturnDefaultValues = true }
     namespace = "app.copyit.android"
     compileSdk = 36
 
@@ -58,6 +59,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.browser:browser:1.8.0")   // one reused Custom Tab for web links
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("com.github.pedroSG94.RootEncoder:library:2.5.5")   // RTMP screen streaming
 }

@@ -42,7 +42,10 @@ class MainActivity : AppCompatActivity(), Host {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom); WindowInsetsCompat.CONSUMED
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed() } }
+            override fun handleOnBackPressed() {
+                // the page gets the first go (close a selection, a sheet or a preview); only then the app goes back
+                web.evaluateJavascript("(window.__copyitBack?window.__copyitBack():false)") { r -> if (r != "true") { if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed() } } }
+            }
         })
         Bus.add(settingsSink); applySettings()
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && getSharedPreferences("p", 0).getBoolean("asked", false).not()) {
@@ -70,4 +73,10 @@ class MainActivity : AppCompatActivity(), Host {
     }
     override fun closeSelf() { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
     fun hide() { moveTaskToBack(true) }
+    /** Status and navigation bars follow the page: plain white in light mode, plain black in dark mode. */
+    fun setBars(dark: Boolean) {
+        val bg = if (dark) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        @Suppress("DEPRECATION") run { window.statusBarColor = bg; window.navigationBarColor = bg }
+        WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+    }
 }

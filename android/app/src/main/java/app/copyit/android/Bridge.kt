@@ -25,6 +25,8 @@ interface Host {
 
 /** The one small door between Copyit's pages and the phone (window.CopyitNative). Only Copyit's own pages are ever loaded here. */
 class Bridge(private val c: Context, private val kind: String, private val host: Host) {
+    /** Set by the WebView client: true only while the page on screen is one of Copyit's own pages. */
+    @Volatile var okOrigin = false
     private val sink: (String, JSONArray) -> Unit = { ch, args ->
         if (ch == "native:settings") { /* handled by the window */ } else js("__emit(${JSONObject.quote(ch)},${JSONObject.quote(args.toString())})")
     }
@@ -35,11 +37,12 @@ class Bridge(private val c: Context, private val kind: String, private val host:
     private fun reply(id: Int, ok: Boolean, s: String) = js("__cb($id,$ok,${JSONObject.quote(s)})")
     private fun overlayOk() = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c)
 
-    @JavascriptInterface fun info(): String = JSONObject().put("kind", kind).put("version", BuildConfig_VERSION(c)).put("store", false)
-        .put("settings", Store.settings()).put("sdk", Build.VERSION.SDK_INT).toString()
-    @JavascriptInterface fun takeInbox(): String = Inbox.take(c)
+    @JavascriptInterface fun info(): String = if (!okOrigin) "{}" else JSONObject().put("kind", kind).put("version", BuildConfig_VERSION(c)).put("store", false)
+        .put("settings", Store.settings()).put("sdk", Build.VERSION.SDK_INT).put("lowRam", (c.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice).toString()
+    @JavascriptInterface fun takeInbox(): String = if (!okOrigin) "[]" else Inbox.take(c)
 
     @JavascriptInterface fun invoke(id: Int, ch: String, argsJson: String) {
+        if (!okOrigin) { reply(id, false, "blocked"); return }
         val a = try { JSONArray(argsJson) } catch (_: Exception) { JSONArray() }
         Thread {
             try {
@@ -69,6 +72,9 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         // clipboard
         "clip:read" -> if (kind == "float") null else Clip.read(c)
         "clip:peek" -> Clip.read(c)?.let { o("text" to it.optString("text")) } ?: o()
+        "clip:write" -> { val j = a.getJSONObject(0); writeClip(j.optString("text"), j.optBoolean("sensitive"), j.optInt("clearAfter", 0)); o("ok" to true) }
+        "net:fetchImage" -> { val r = NetGuard.fetchImageOrError(a.optString(0)); if (r.first == null) err(r.third ?: "Could not download it.") else o("ok" to true, "dataUrl" to ("data:" + r.second + ";base64," + Base64.encodeToString(r.first, Base64.NO_WRAP))) }
+        "ui:bars" -> { val j = a.getJSONObject(0); ui.post { MainActivity.current?.setBars(j.optBoolean("dark")) }; null }
         "clip:viaActivity" -> { c.startActivity(Intent(c, ClipboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); o("ok" to true) }
         // desk (names kept so the unchanged UI keeps working)
         "desk:status" -> o("version" to BuildConfig_VERSION(c), "store" to Store.bytes(), "dataDir" to "private app storage", "hotkeys" to o())
@@ -98,15 +104,28 @@ class Bridge(private val c: Context, private val kind: String, private val host:
         "cap:showFile" -> { val j = a.getJSONObject(0); MediaSave.view(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
         "cap:readImage" -> { val j = a.getJSONObject(0); val bytes = try { c.contentResolver.openInputStream(Uri.parse(j.getString("uri")))?.use { it.readBytes() } } catch (_: Exception) { null }
             if (bytes == null) err("Could not read the screenshot.") else if (bytes.size > 14_000_000) err("This screenshot is too large to share as a page. Use Share instead.") else o("ok" to true, "dataUrl" to ("data:" + j.optString("mime", "image/png") + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))) }
+        // Discard in the screenshot sheet: removes only a picture Copyit itself saved (its own MediaStore entry)
+        "cap:discard" -> { val u = Uri.parse(a.getJSONObject(0).getString("uri")); val ok = u.scheme == "content" && u.authority == "media" && try { c.contentResolver.delete(u, null, null) > 0 } catch (_: Exception) { false }; o("ok" to ok) }
         "cap:shareFile" -> { val j = a.getJSONObject(0); MediaSave.share(c, Uri.parse(j.getString("uri")), j.optString("mime", "*/*")); null }
         else -> null
     }
 
     private fun openUrl(url: String) {
         if (url.isEmpty()) return
-        if (Regex("^(https?:|mailto:)", RegexOption.IGNORE_CASE).containsMatchIn(url)) {
-            try { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { c.toastUi("No app can open this link") }
-        } else ui.post { host.navigate(url) }
+        if (Regex("^(https?:|mailto:)", RegexOption.IGNORE_CASE).containsMatchIn(url)) ui.post { Tabs.open(c, url) }
+        else ui.post { host.navigate(url) }
+    }
+    private fun writeClip(text: String, sensitive: Boolean, clearAfter: Int) {
+        if (text.isEmpty()) return
+        ui.post {
+            val cm = c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val clip = android.content.ClipData.newPlainText("Copyit", text)
+            if (sensitive) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }   // Android 13+ hides it from the clipboard preview
+            cm.setPrimaryClip(clip)
+            if (sensitive && clearAfter > 0) ui.postDelayed({
+                try { val cur = cm.primaryClip?.getItemAt(0)?.coerceToText(c)?.toString(); if (cur == text) { if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(android.content.ClipData.newPlainText("", "")) } } catch (_: Exception) { }
+            }, clearAfter * 1000L)
+        }
     }
     private fun askOverlay() {
         try { c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }

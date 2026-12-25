@@ -24,13 +24,15 @@ const copy = (from, to, skip) => {
 copy(SRC, OUT, DROP);
 copy(OVER, OUT);
 
-const head = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="bridge.js"></script><script src="shim.js"></script><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="droid.css"><link rel="stylesheet" href="droid-ui.css">';
-const tail = '<script src="droid.js"></script><script src="droid-motion.js"></script>';
+const head = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="bridge.js"></script><script src="shim.js"></script><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="droid.css"><link rel="stylesheet" href="droid-ui.css"><link rel="stylesheet" href="droid-up.css">';
+const up = '<script src="viewsplit.js"></script><script src="zoom.js"></script><script src="livetext.js"></script><script src="droid-up.js"></script>';
+const tail = '<script src="droid.js"></script><script src="droid-motion.js"></script>' + up;
 for (const f of fs.readdirSync(OUT).filter(n => n.endsWith('.html'))) {
   const p = path.join(OUT, f); let h = fs.readFileSync(p, 'utf8');
   h = h.replace(/<meta name="viewport"[^>]*>/i, '');
   h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + head) : head + h;
-  if (!PAGES_NO_UI.has(f)) h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, tail + '</body>') : h + tail;
+  const t = PAGES_NO_UI.has(f) ? '<script src="zoom.js"></script><script src="livetext.js"></script><script src="droid-up.js"></script>' : tail + (f === 'capture.html' ? '<script src="shotsheet.js"></script>' : '');
+  h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, t + '</body>') : h + t;
   fs.writeFileSync(p, h);
 }
 // Windows wording -> phone wording in the unchanged UI strings

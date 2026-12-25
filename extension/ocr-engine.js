@@ -381,8 +381,7 @@
       const alnum = (text.match(/[\p{L}\p{N}]/gu) || []).length, top = Math.max(0, ...cur.map(w => w.c));
       if (alnum < 4 || (alnum < 8 && top < 88) || (cur.length <= 3 && cur.every(w => w.c < 80))) text = '';
       const sc = scoreOf(cur);
-      // word boxes (picture pixels, in reading order) so a page can let people select the text with the cursor
-      const lines = text ? curLines.map(l => ({ pi: l.pi, ws: l.ws.filter(w => (w.t || '').trim()).map(w => ({ t: w.t.trim(), x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 })) })).filter(l => l.ws.length) : [];
+      const lines = text ? curLines.map(l => l.ws.filter(keepWord).map(w => ({ t: w.t, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }))).filter(l => l.length) : [];
       return { text, confidence: Math.round(100 * sc.quality), kept: sc.kept, lines, size: { w: s.w, h: s.h } };
     }
 

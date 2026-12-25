@@ -141,7 +141,7 @@ class CaptureService : Service() {
                 else if (s.optBoolean("capHistory", true)) Inbox.add(this, JSONObject().put("type", "image").put("dataUrl", Clip.bitmapToDataUrl(bmp, 2400, png)).put("source", "screenshot"))
                 if (s.optBoolean("capClipboard", true) && uri != null) try { Clip.writeUri(this, uri) } catch (_: Exception) { }
                 val thumb = Clip.bitmapToDataUrl(bmp, 480, false)
-                push(JSONObject().put("state", "shot").put("uri", uri.toString()).put("mime", if (png) "image/png" else "image/jpeg").put("name", name).put("width", bmp.width).put("height", bmp.height).put("thumb", thumb).put("copied", s.optBoolean("capClipboard", true)))
+                push(JSONObject().put("state", "shot").put("uri", uri.toString()).put("mime", if (png) "image/png" else "image/jpeg").put("name", name).put("width", bmp.width).put("height", bmp.height).put("thumb", thumb).put("copied", s.optBoolean("capClipboard", true)).put("history", s.optBoolean("capHistory", true)))
                 notifyDone(name, uri)
                 toastUi(if (job.optBoolean("ocr")) "Reading the text…" else "Screenshot saved")
                 st = JSONObject().put("state", "idle")

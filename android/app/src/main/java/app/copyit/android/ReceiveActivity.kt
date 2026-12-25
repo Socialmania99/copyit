@@ -13,6 +13,8 @@ class ReceiveActivity : Activity() {
         Store.init(this); Inbox.init(this)
         val i = intent; var saved = false
         try {
+            val len = (i.getStringExtra(Intent.EXTRA_TEXT) ?: i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: "").length
+            if (!IntentCheck.allowed(i.action, i.type, len)) throw SecurityException("blocked")
             when (i.action) {
                 Intent.ACTION_PROCESS_TEXT -> i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { Inbox.add(this, JSONObject().put("type", "text").put("text", it).put("source", "share")); saved = true }
                 Intent.ACTION_SEND -> {
