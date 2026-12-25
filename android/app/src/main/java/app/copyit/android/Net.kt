@@ -41,7 +41,7 @@ object NetGuard {
         while (true) { val n = s.read(buf); if (n < 0) break; total += n; if (total > max) throw IOException("That file is larger than ${max / 1024 / 1024} MB."); out.write(buf, 0, n) }
         return out.toByteArray()
     }
-    /** Downloads one picture (image/*) with every redirect re-checked. Returns bytes, mime, error. */
+    /** Downloads one picture (any image type) with every redirect re-checked. Returns bytes, mime, error. */
     fun fetchImageOrError(start: String): Triple<ByteArray?, String, String?> {
         var url = try { URL(start) } catch (e: Exception) { return Triple(null, "", "That is not a link.") }
         repeat(6) {
