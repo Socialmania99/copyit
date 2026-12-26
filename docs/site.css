@@ -798,8 +798,8 @@ footer{background:var(--panel)}
 .orbit .key{
   position:relative;width:100%;height:100%;transition:none;
   filter:drop-shadow(0 15px 14px var(--shade));
-  transform:perspective(650px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--lift,1));
-  translate:var(--dx,0px) var(--dy,0px);
+  transform:translate3d(0,0,0);
+  
 }
 .orbit .key:after{
   content:"";position:absolute;inset:0;opacity:var(--shine,0);
@@ -836,10 +836,6 @@ footer{background:var(--panel)}
   }
   .index .intro .btn:hover:after{opacity:1}
 }
-@media(min-width:701px) and (prefers-reduced-motion:no-preference) and (any-pointer:fine){
-  /* Independent translate and scale keep scroll drift and mouse movement composable. */
-  .index .alpine{scale:1.045}
-}
 @media(max-width:1160px){
   .sky-keys{--upper-x:17%;--lower-x:11.8%;--lower-y:63%}
 }
@@ -874,3 +870,56 @@ footer{background:var(--panel)}
 @media(prefers-reduced-motion:reduce),print{
   .sky-light,.orbit .key:after{display:none}
 }
+
+/* Move the backdrop independently from the vertical scroll animation. */
+.sky-track{position:absolute;inset:0;pointer-events:none;z-index:-2}
+.index .hero[data-motion=on] .alpine{scale:1.064}
+.index .hero[data-motion=off] .alpine,.index .hero[data-motion=off] .bob{animation:none!important}
+.index .hero[data-motion=off] .intro .btn:after{display:none}
+.index .hero.moving :is(.sky-track,.sky-light,.sparkles,.orbit .key){will-change:transform}
+.index .hero[data-motion=on] .sky-light{display:block}
+.index .hero[data-motion=on] .key:after{display:block}
+.cursor-orbit{
+  position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0;
+  width:30px;height:30px;border-radius:50%;border:1px solid #3360e097;
+  box-shadow:0 0 13px #3280ff26,inset 0 0 0 1px #ffffff6b;
+}
+[data-theme=dark] .cursor-orbit{border-color:#afd1ffb8;box-shadow:0 0 15px #4281ff49}
+.cursor-orbit:before{
+  content:"";position:absolute;width:6px;height:6px;top:0;right:0;
+  background:#406eff;border:1px solid white;border-radius:50%
+}
+[data-theme=dark] .cursor-orbit:before{background:#a8c6ff;border-color:#475cff}
+.intro .chips .motion-wrap{gap:0}
+#motionToggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:5px 9px;margin:-6px 0;border-radius:99px;
+  background:var(--glass);color:var(--ink);border:1px solid var(--edge);
+  font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 2px 7px #18295409;
+}
+#motionToggle:hover{background:var(--panel)}
+#motionToggle svg{display:block;height:14px;width:14px;fill:currentColor;stroke:none}
+#motionToggle[aria-pressed=true] .resume,#motionToggle[aria-pressed=false] .pause{display:none}
+#motionToggle[aria-pressed=false]{color:var(--accent)}
+@media(max-width:700px){
+  .sky-keys{--lower-x:7.7%}
+  .sky-keys .orbit:is(.text-key,.photo-key){width:10.2%}
+  .intro .chips{row-gap:10px}
+  .intro .chips .motion-wrap{width:100%;display:flex;justify-content:center}
+  #motionToggle{margin:0;padding:5px 10px;font-size:12px}
+  .index .demo{margin-top:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  /* An explicit opt-in permits tracking. Keep unattended animation disabled. */
+  .hero[data-motion=on] .cursor-orbit{display:block}
+}
+/* Local feedback even in a static HTML viewer with scripting disabled. */
+@media(prefers-reduced-motion:no-preference){
+  .hero:not([data-motion]) .orbit{pointer-events:auto}
+  .hero:not([data-motion]) .orbit .key{transition:transform .28s}
+  .hero:not([data-motion]) .orbit:hover .key{transform:scale(1.14) rotate(6deg)}
+  .hero:not([data-motion]) .sky-track{transition:transform .65s ease}
+  .hero:not([data-motion]):has(.link-key:hover,.text-key:hover) .sky-track{transform:scale(1.038) translateX(1%)}
+  .hero:not([data-motion]):has(.code-key:hover,.photo-key:hover) .sky-track{transform:scale(1.038) translateX(-1%)}
+}
+@media print{.cursor-orbit,.motion-wrap{display:none!important}}

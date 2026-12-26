@@ -1,3 +1,180 @@
+// Hero motion runs separately from navigation, galleries and the clipboard demo.
+(() => {
+  'use strict';
+  const hero = document.querySelector('.index .hero');
+  if (!hero) return;
+  const sky = hero.querySelector('.sky-keys');
+  const toggle = hero.querySelector('#motionToggle');
+  const backdrop = hero.querySelector('.sky-track');
+  const light = hero.querySelector('.sky-light');
+  const sparkles = hero.querySelector('.sparkles');
+  const ring = hero.querySelector('.cursor-orbit');
+  const demo = hero.querySelector('.demo');
+  const keys = Array.from(hero.querySelectorAll('.orbit'), (slot,i) => ({
+    slot, art:slot.querySelector('.key'), depth:[41,33,53,46][i]
+  }));
+  if (!sky || !toggle || !light || !backdrop || !sparkles || !ring || !demo || keys.length!==4) return;
+  const on = (el, type, fn) => el.addEventListener(type, fn);
+  const storage = 'copyitHeroMotion';
+  const system = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let choice = null;
+  try { choice = localStorage.getItem(storage); } catch (_) {}
+  let enabled = false, frame = 0, last = 0, point = null, touchActive = false;
+  let x = 0, y = 0, fade = 0, haloX = 0, haloY = 0;
+  const clamp = value => Math.min(1,Math.max(-1,value));
+  const px = n => n.toFixed(2) + 'px';
+  const move = (x,y) => 'translate3d('+px(x)+','+px(y)+',0)';
+  const elements = [backdrop,sparkles,light,ring,...keys.map(k=>k.art)];
+
+  function clearMotion() {
+    cancelAnimationFrame(frame);
+    point = null;
+    frame = last = x = y = fade = 0;
+    touchActive = false;
+    for (const el of elements) {
+      for(const prop of ['transform','opacity','--shine','--reflection']) el.style.removeProperty(prop);
+    }
+    hero.classList.remove('moving');
+  }
+  function setMode() {
+    enabled = choice === 'on' || (choice !== 'off' && !system.matches);
+    hero.dataset.motion = enabled ? 'on' : 'off';
+    toggle.hidden = false;
+    toggle.setAttribute('aria-pressed',String(enabled));
+    toggle.querySelector('span').textContent = enabled ? 'Motion on' : 'Motion off';
+    toggle.title = enabled ? 'Pause cursor and floating effects' : 'Enable cursor and floating effects';
+    if (!enabled) clearMotion();
+  }
+  on(toggle,'click',() => {
+    choice = enabled ? 'off' : 'on';
+    try { localStorage.setItem(storage,choice); } catch (_) {}
+    setMode();
+    if(enabled) {
+      const box = toggle.getBoundingClientRect();
+      track(box.left+box.width/2,box.top+box.height/2,true);
+    }
+  });
+  if (system.addEventListener) on(system,'change',setMode);
+  setMode();
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function settle() {
+    if (!point && !frame && !fade) return;
+    point = null;
+    schedule();
+  }
+  // Respond to actual input, including embedded previews and hybrid devices.
+  // Never cancel touch events: scrolling, zooming and links stay native.
+  function track(clientX,clientY,touch) {
+    if (!enabled || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+    point = {clientX,clientY,touch};
+    schedule();
+  }
+  function pointer(e) {
+    if (touchActive && e.type === 'mousemove') return;
+    if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents && e.type === 'mousemove') return;
+    track(e.clientX,e.clientY,e.pointerType === 'touch');
+  }
+  on(window,'pointermove',pointer);
+  on(window,'mousemove',pointer);
+  on(window,'pointerdown',pointer);
+  on(window,'pointerup',e => { if (e.pointerType === 'touch') settle(); });
+  on(window,'pointercancel',settle);
+  function touch(e) {
+    if (e.touches.length !== 1) { settle(); return; }
+    touchActive = true;
+    track(e.touches[0].clientX,e.touches[0].clientY,true);
+  }
+  function endTouch() { touchActive = false; settle(); }
+  on(hero,'touchstart',touch);
+  on(hero,'touchmove',touch);
+  on(window,'touchend',endTouch);
+  on(window,'touchcancel',endTouch);
+  on(document.documentElement,'mouseleave',settle);
+  on(window,'blur',settle);
+  on(window,'resize',clearMotion);
+  on(window,'scroll',settle);
+  on(document,'visibilitychange',clearMotion);
+  on(window,'pagehide',clearMotion);
+
+  function draw(time) {
+    frame = 0;
+    if (!enabled || !hero.isConnected) return;
+    const bounds = hero.getBoundingClientRect();
+    const field = sky.getBoundingClientRect();
+    const demoTop = demo.getBoundingClientRect().top;
+    if (!field.width || !field.height || demoTop <= 0 || bounds.top > innerHeight) {
+      if(fade) clearMotion();
+      return;
+    }
+    if (point && (point.clientY < bounds.top || point.clientY > bounds.bottom)) point = null;
+    if (!point && !fade) return;
+    const boxes = keys.map(k => k.slot.getBoundingClientRect());
+    const viewportWidth = document.documentElement.clientWidth;
+    const dt = last ? Math.max(1,time-last) : 18;
+    last = time;
+    const speed = 1-Math.exp(-dt/(point ? 66 : 104));
+    const tx = point ? clamp((point.clientX-field.left)*2/field.width-1) : 0;
+    const ty = point ? clamp((point.clientY-field.top)*2/field.height-1) : 0;
+    const target = point ? 1 : 0;
+    if (point) {
+      const ease = fade ? 1-Math.exp(-dt/46) : 1;
+      haloX += (point.clientX-bounds.left-haloX)*ease;
+      haloY += (point.clientY-bounds.top-haloY)*ease;
+    }
+    x += (tx-x)*speed;
+    y += (ty-y)*speed;
+    fade += (target-fade)*speed;
+    const done = Math.max(Math.abs(tx-x),Math.abs(ty-y),Math.abs(target-fade)) < .001 &&
+      (!point || Math.hypot(point.clientX-bounds.left-haloX,point.clientY-bounds.top-haloY) < .2);
+    if (done && !point) { clearMotion(); return; }
+    if (done) { x=tx; y=ty; fade=target; last=0; }
+    const narrow = field.width <= 700;
+    const range = Math.min(1,field.width/1230);
+    const depth = narrow ? Math.min(.23,field.width/2350) : range;
+    const centerX = field.left+field.width*(x+1)*.5;
+    const centerY = field.top+field.height*(y+1)*.5;
+    hero.classList.add('moving');
+    backdrop.style.transform = move(-x*27*range,-y*17*range);
+    sparkles.style.transform = move(x*23*depth,y*16*depth);
+    light.style.opacity = fade.toFixed(3);
+    light.style.transform = move(haloX,haloY)+' translate(-50%,-50%)';
+    ring.style.transform = move(haloX,haloY)+' translate(-50%,-50%)';
+    ring.style.opacity = point && !point.touch && point.clientY > field.top-20 && point.clientY < demoTop ? '1' : '0';
+    keys.forEach(({art,depth:amount},i) => {
+      const box = boxes[i];
+      if (!box.width) return;
+      const rx = (centerX-box.left)/box.width-.5;
+      const ry = (centerY-box.top)/box.height-.5;
+      const near = Math.max(0,1-Math.hypot(rx,ry)/2.05)*fade;
+      const lift = 1+near*(narrow ? .11 : .17);
+      // Leave room for the rotation and scale at either edge of small screens.
+      const dxMin = Math.min(0,box.width*.11-box.left);
+      const dxMax = Math.max(0,viewportWidth-box.right-box.width*.11);
+      const dx = Math.max(dxMin,Math.min(dxMax,(x*amount+clamp(rx)*near*12)*depth));
+      const dy = (y*amount*.74+clamp(ry)*near*13)*depth;
+      const tiltX = -y*10-clamp(ry)*near*25;
+      const tiltY = x*14+clamp(rx)*near*26;
+      art.style.transform = move(dx,dy)+' perspective(620px) rotateX('+tiltX.toFixed(1)+'deg) rotateY('+
+        tiltY.toFixed(1)+'deg) rotateZ('+(x*(i%2 ? -6 : 6)).toFixed(1)+'deg) scale('+lift.toFixed(3)+')';
+      art.style.setProperty('--shine',(near*.61).toFixed(3));
+      art.style.setProperty('--reflection',(50-clamp(rx)*45).toFixed(1)+'%');
+    });
+    if (!done) schedule();
+  }
+
+  for (const button of hero.querySelectorAll('.intro .btn')) {
+    on(button,'mousemove',e => {
+      if (!enabled) return;
+      const box = button.getBoundingClientRect();
+      button.style.setProperty('--bx',px(e.clientX-box.left));
+      button.style.setProperty('--by',px(e.clientY-box.top));
+    });
+  }
+})();
+
 (() => {
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
@@ -42,95 +219,6 @@
     root.style.setProperty('--theme-radius',radius+'px');
     document.startViewTransition(apply).ready.catch(()=>{});
   });
-
-  // The backdrop drifts away from the pointer. Each key floats on a separate
-  // plane, catching the light and turning towards a nearby pointer.
-  const sky = $('.sky-keys');
-  if (sky) {
-    const hero = sky.closest('.hero');
-    const landscape = $('.alpine', hero);
-    const light = $('.sky-light', hero);
-    const sparkles = $('.sparkles', sky);
-    const desktop = matchMedia('(min-width:701px) and (any-pointer:fine)');
-    const keys = all('.orbit',sky).map((slot,i) => ({
-      slot, art:$('.key', slot), depth:[22,17,29,25][i]
-    }));
-    let pointer = null, frame = 0, last = 0;
-    let x = 0, y = 0, strength = 0;
-    const limit = n => Math.min(1,Math.max(-1,n));
-    const px = n => n.toFixed(2)+'px';
-    const deg = n => n.toFixed(2)+'deg';
-    function request() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-    function update(time) {
-      frame = 0;
-      if (!hero.isConnected) return;
-      const scene = sky.getBoundingClientRect();
-      const bounds = hero.getBoundingClientRect();
-      const centers = keys.map(k => k.slot.getBoundingClientRect());
-      const dt = last ? time-last : 16;
-      last = time;
-      const allowed = !reduced.matches && desktop.matches && !document.hidden;
-      const active = allowed && !!pointer;
-      const ease = allowed ? 1-Math.exp(-dt/(active ? 86 : 115)) : 1;
-      const tx = active ? limit((pointer.x - scene.left)/scene.width*2-1) : 0;
-      const ty = active ? limit((pointer.y - scene.top)/scene.height*2-1) : 0;
-      x += (tx-x)*ease;
-      y += (ty-y)*ease;
-      strength += (Number(active)-strength)*ease;
-      const done = Math.max(Math.abs(tx-x),Math.abs(ty-y),Math.abs(Number(active)-strength)) < .002;
-      if (done) { x=tx; y=ty; strength=Number(active); last=0; }
-      const range = Math.min(1,scene.width/1230);
-      const cx = scene.left + scene.width*(1+x)*.5;
-      const cy = scene.top + scene.height*(1+y)*.5;
-      landscape.style.translate = px(-x*15*range)+' '+px(-y*10*range);
-      sparkles.style.translate = px(x*10*range)+' '+px(y*8*range);
-      light.style.opacity = strength.toFixed(3);
-      light.style.transform = 'translate3d('+px(cx-bounds.left)+','+px(cy-bounds.top)+',0) translate(-50%,-50%)';
-      keys.forEach(({art,depth},i) => {
-        const box = centers[i];
-        const rx = (cx-box.left-box.width/2)/box.width;
-        const ry = (cy-box.top-box.height/2)/box.height;
-        const near = Math.max(0,1-Math.hypot(rx,ry)/2.3)*strength;
-        const d = depth*range;
-        art.style.setProperty('--dx', px(x*d+limit(rx)*near*9));
-        art.style.setProperty('--dy', px(y*d*.73+limit(ry)*near*9));
-        art.style.setProperty('--rx', deg(-y*7-limit(ry)*near*21));
-        art.style.setProperty('--ry', deg(x*9+limit(rx)*near*22));
-        art.style.setProperty('--lift', (1+near*.125).toFixed(3));
-        art.style.setProperty('--shine', (near*.56).toFixed(3));
-        art.style.setProperty('--reflection', (50-limit(rx)*44).toFixed(1)+'%');
-      });
-      if (!done) request();
-    }
-    function settle() {
-      if (!pointer && !frame && !strength) return;
-      pointer = null;
-      request();
-    }
-    on(hero,'pointermove',e => {
-      if (e.pointerType === 'touch' || !e.isPrimary || !desktop.matches || reduced.matches) return;
-      pointer = {x:e.clientX, y:e.clientY};
-      request();
-    });
-    for (const button of all('.intro .btn',hero)) {
-      on(button,'pointermove',e => {
-        if (reduced.matches || e.pointerType === 'touch') return;
-        const b = button.getBoundingClientRect();
-        button.style.setProperty('--bx',px(e.clientX-b.left));
-        button.style.setProperty('--by',px(e.clientY-b.top));
-      });
-    }
-    on(hero,'pointerleave',settle);
-    on(hero,'pointercancel',settle);
-    on(window,'blur',settle);
-    on(window,'resize',settle);
-    on(window,'scroll',settle);
-    on(document,'visibilitychange',settle);
-    on(reduced,'change',settle);
-    on(desktop,'change',settle);
-  }
 
   const menu = $('#nav'), toggle = $('#toggle'), platforms = $('.platforms');
   function showMenu(open) {
