@@ -71,3 +71,56 @@ dialog.up-dlg::backdrop{background:rgba(0,0,0,.5)}
 #shotOut .cp-row{flex-wrap:wrap;gap:8px}#shotOut .cp-row .btn{min-height:44px}
 
 @media (max-width:359px){.vs-pill button{padding:0 9px;font-size:12px}.zm-grp button{min-width:44px}.up-tools{margin-left:0}}
+
+/* ===== 1.2.3 phone fixes: compact dashboard top, aligned filters, language menu on top, brand name visible ===== */
+@media (max-width:719px){
+  html.android .hero{position:relative;z-index:40}
+  html.android .hero-top .brand h1,html.android .hero-top .brand b{display:block!important}
+  html.android .hero-top .brand h1,html.android .hero-top .brand b{font-size:clamp(18px,5.6vw,26px)}
+  html.android .hero-top{gap:8px}
+  html.android .banner{margin:0 0 8px;padding:8px 12px;font-size:11.5px;line-height:1.35;gap:10px}
+  html.android .banner .i{width:16px;height:16px}
+  html.android .insights{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  html.android .stats{gap:8px}
+  html.android .stat{padding:8px 10px;gap:9px;border-radius:16px}
+  html.android .stat .bubble{width:34px;height:34px;border-radius:11px}html.android .stat .bubble .i{width:17px;height:17px}
+  html.android .stat b{font-size:19px}html.android .stat span{font-size:11px;line-height:1.2}
+  html.android .chart-card{padding:10px 12px 8px;border-radius:16px}
+  html.android .chart-card .card-head,html.android .typebar .tb-head{margin-bottom:6px}
+  html.android .card-head h3,html.android .tb-head{font-size:13.5px}
+  html.android .card-head span,html.android .tb-head span{font-size:11px}
+  html.android .chart{height:60px;gap:6px}
+  html.android .bar{gap:2px}html.android .bar em{font-size:10px}
+  html.android .bar .fill{max-width:30px;border-radius:7px 7px 4px 4px}
+  html.android .card.typebar{padding:10px 12px;margin-bottom:8px;border-radius:16px}
+  html.android .tb-bar{height:10px}
+  html.android .tb-legend{margin-top:8px;gap:4px 12px;font-size:11.5px}
+  /* search, tabs, type chips, count / sort / view: one aligned column, nothing sticks out of the page margins */
+  html.android .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:0}
+  html.android .toolbar .search{order:1;flex:1 1 100%;min-width:0}
+  html.android .toolbar .seg{order:2;flex:1 1 100%;min-width:0}
+  html.android #typeChips{order:3;flex:1 1 100%;min-width:0;margin:0!important;padding:0 0 2px;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  html.android #typeChips::-webkit-scrollbar{display:none}
+  html.android #typeChips button{flex:0 0 auto;scroll-snap-align:start}
+  html.android .toolbar #count{order:4;flex:1 1 0;min-width:0;margin:0;padding:0 2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.android .toolbar #sort{order:5;flex:0 0 auto;margin:0;max-width:44vw}
+  html.android .toolbar .view{order:6;flex:0 0 auto;margin:0}
+  html.android .tagbar{margin:0 0 6px;padding:0}
+  html.android .foldbar{margin:0 0 10px}
+  /* language list: solid, scrollable, above every card */
+  html.android .langwrap{position:relative}
+  html.android .langmenu{position:absolute;top:calc(100% + 8px);right:0;left:auto;width:min(230px,calc(100vw - 24px));max-height:min(60vh,380px);overflow-y:auto;overscroll-behavior:contain;z-index:90;padding:6px;border-radius:18px;background:var(--card-solid,#fff);border:1px solid var(--hair,var(--line));box-shadow:0 22px 44px -12px rgba(0,0,0,.55);backdrop-filter:none}
+  html.android .langmenu[hidden]{display:none}
+  html.android .langmenu button{min-height:44px;width:100%}
+}
+@media (max-width:719px) and (min-width:0){html.android .hero .langwrap .langmenu{right:-6px}}
+/* dark mode: strong bar colours, same weight as light mode */
+html.android[data-mode=dark] .bar.today .fill,html.android[data-mode=dark] .bar .fill{filter:saturate(1.3) brightness(.8)}
+html.android[data-mode=dark] .tb-bar i{filter:saturate(1.25) brightness(.85)}
+@media (prefers-color-scheme:dark){html.android:not([data-mode=light]) .bar .fill{filter:saturate(1.3) brightness(.8)}html.android:not([data-mode=light]) .tb-bar i{filter:saturate(1.25) brightness(.85)}}
+
+/* every tap target is at least 44 x 44 dp: small-looking buttons get an invisible larger touch area */
+html.android :is(.ib,.chips button,.view button,.seg button,.reveal,.btn,.fl-ib,.vs-pill button,.sp-menu,.revtog){position:relative}
+html.android :is(.ib,.chips button,.view button,.reveal,.btn,.fl-ib,.revtog)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit}
+html.android #sort{min-height:44px;height:44px}
+html.android .hero-top .ab-tools{gap:6px}

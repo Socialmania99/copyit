@@ -102,6 +102,13 @@
     const pol = [...card.querySelectorAll('.set-row')].find(x => /Privacy policy/.test(x.textContent)); pol ? pol.after(r) : card.append(r);
   }
 
+  /* Studio button / link on the main page opens Capture Studio (it has no page of its own on Android) */
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('a,button'); if (!t) return;
+    const label = (t.textContent || '').trim(), id = (t.id || '') + ' ' + (t.getAttribute('href') || '') + ' ' + (t.dataset ? Object.values(t.dataset).join(' ') : '');
+    if (/^studio$/i.test(label) || /studio/i.test(id)) { if (/capture\.html/.test(id) && !/studio\.html/i.test(id)) return; e.preventDefault(); e.stopImmediatePropagation(); location.href = 'capture.html'; }
+  }, true);
+
   const run = () => { wirePreview(); wireLightbox(); wireViewerPage(); angleCard(); feedback(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   /* things the app builds later (the lightbox, the settings panels) */
