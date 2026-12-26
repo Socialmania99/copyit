@@ -40,7 +40,9 @@
 | Saving | Save clipboard button, Quick Settings tile, Share to Copyit, text-selection menu, optional save-on-open. Android blocks background clipboard reading, so nothing is saved until you ask |
 | Dashboard | Same dashboard, search, #tags, folders, pins, stars, preview and edit, backup and restore, 13 languages, light, dark and auto |
 | Sensitive content | Detects secrets, cards, bank accounts, Aadhaar, PAN, SSN, recovery phrases, one-time codes, optional contact details and your own words. Blurred with Reveal and an eye icon on every clip. Each feature has an on/off switch |
-| Capture Studio | Screenshots and screen recording: full screen, app window (Android 14+) or region; system audio, mic narration or both; front-camera picture-in-picture; pause and resume; live streaming to RTMP servers |
-| Floating Copyit | Round button over other apps with shortcuts (clips, screenshot, record, live, Studio); swipe to the edge to hide, arrow to bring back; hides while capturing |
+| Capture Studio | Screenshots and screen recording: full screen, app window (Android 14+) or region; system audio, mic narration or both; pause and resume; live streaming to RTMP servers. Clean video: nothing of Copyit is drawn while recording; stop from the notification, the Record screen tile or by shaking the phone. Camera window in six shapes. Copy text from screen (area or whole screen) |
+| Floating Copyit | Round button over other apps. Tap for the full popup, or switch on Minimal for just the shortcut icons (clips, screenshot, record, live, Studio). Drag to the cross at the bottom to close; swipe to the edge to hide, arrow to bring back; hides while capturing |
+| Pictures and preview | Select text in pictures, paused video frames and screenshots; Visual / Plain text / Split preview for text, code, HTML, JSON, CSV and Markdown; zoom 50 to 300% |
+| Look | Light, dark or auto; 11 gradient themes and a gradient angle slider (0 to 180 degrees); pages stay plain white or black |
 | Privacy tools | Privacy screen, hide from screen capture, cover on focus loss, clear clipboard after copying a secret, auto-delete sensitive clips, delete all data |
 | Your data | Stored inside the app on your phone, excluded from Android cloud backup, no analytics, no ads |

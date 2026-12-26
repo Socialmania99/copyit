@@ -83,3 +83,6 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:34px 0;color:var
 @media(max-width:900px){main.page{display:block}main.page>*{min-width:0;max-width:100%}.toc{box-sizing:border-box}}
 @media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.prose table{display:block;overflow-x:auto;max-width:100%}}
+
+/* screenshots gallery */
+.gal-h{margin:34px 0 14px;font-size:1.05rem}.gal{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.gal img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(15,23,60,.45)}.gal.ph{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.gal.ph img{border-radius:18px}

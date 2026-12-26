@@ -26,7 +26,14 @@ Private clipboard history for **Chrome and Windows**. Save text, links, code and
 - **Copy text from saved pictures.** Open a picture in Preview, press *Copy text from image*, and the text appears under the picture to copy or save as a clip.
 - **Formatted previews.** Preview shows a clip the way its format is meant to be seen, with a Preview / Source switch: web pages (HTML, scripts off), Markdown, JSON and XML trees, tables, CSS, colour codes, settings files, YAML and tokens.
 - **New look.** A cleaner layout with spring animations, ten theme colours with Light, Dark and Auto, and fixes for the language menu overlap and the webcam missing from recordings.
-- Android: version number aligned to 1.2.3, no feature changes.
+
+## What's new in 1.2.3 (Android)
+- **Clean recordings.** Copyit draws nothing on screen while it records or streams, so there is no control bar or black box in your video. A "Ready?" card counts 3, 2, 1 and leaves before the first frame. Stop from the notification, the new **Record screen** Quick Settings tile, or by shaking the phone (switch in Settings).
+- **Camera window shapes** for recording and live streaming: rounded portrait, rounded square, circle, squircle, wide pill and hexagon.
+- **Copy text from screen** in Capture Studio: select an area or read the whole screen, then pick the words and copy. Read on your phone.
+- **Floating Copyit:** tap for the full popup, or switch on **Minimal** for just the shortcut icons. Drag the button to the cross at the bottom to close it.
+- **Select text** in pictures, video frames and screenshots; **Visual / Plain text / Split** preview with zoom; 11 gradient themes with a **gradient angle** slider; screenshot sheet that stays until Save or Discard; stricter security checks.
+- Latest screenshots of all three platforms are on the [website](https://socialmania99.com/copyit/).
 
 ## What's new in 1.2.1
 - **Side panel**: keep Copyit open beside any page. Use the side panel button, the toolbar icon's right-click menu, or switch on *Settings > Side panel* so the toolbar icon opens it.
