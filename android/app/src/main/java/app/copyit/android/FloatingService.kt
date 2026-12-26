@@ -19,6 +19,8 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Switch
+import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -44,6 +46,10 @@ class FloatingService : Service(), Host {
     private var mini = false; private var opacity = 100; private var panelOpen = false
     private var handleV: FrameLayout? = null; private var handleIcon: ImageView? = null; private lateinit var hLp: WindowManager.LayoutParams
     private var menu: LinearLayout? = null
+    private var closeBox: FrameLayout? = null; private var overClose = false
+    /** Minimal: tapping the button shows only the shortcut icons. Off (default): tapping opens the full popup with every option. */
+    private fun minimal() = Store.settings().optBoolean("floatMinimal", false)
+    private fun setMinimal(on: Boolean) { val s = Store.settings().put("floatMinimal", on); Store.set("local", JSONObject().put("copyitSettings", s)) }
     private var docked = false; private var dockLeft = false; private var suppressed = false
     private val busSink: (String, JSONArray) -> Unit = { ch, a -> if (ch == "cap:state" && a.optJSONObject(0)?.optString("state") == "idle") ui.post { if (suppressed) { suppressed = false; applyVisual() } } }
     private val ovalOutline = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setOval(0, 0, v.width, v.height) } }
@@ -75,10 +81,14 @@ class FloatingService : Service(), Host {
         b.setOnTouchListener { _, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = bLp.x; oy = bLp.y; moved = false; t0 = e.eventTime; closeMenu() }
-                MotionEvent.ACTION_MOVE -> { val dx = (e.rawX - sx).toInt(); val dy = (e.rawY - sy).toInt(); if (Math.abs(dx) + Math.abs(dy) > dp(8)) moved = true; if (moved) { bLp.x = ox + dx; bLp.y = oy + dy; try { wm.updateViewLayout(b, bLp) } catch (_: Exception) { } } }
+                MotionEvent.ACTION_MOVE -> { val dx = (e.rawX - sx).toInt(); val dy = (e.rawY - sy).toInt(); if (Math.abs(dx) + Math.abs(dy) > dp(8)) moved = true
+                    if (moved) { bLp.x = ox + dx; bLp.y = oy + dy; try { wm.updateViewLayout(b, bLp) } catch (_: Exception) { }; dragCloseUpdate(e.rawX, e.rawY) } }
+                MotionEvent.ACTION_CANCEL -> hideCloseTarget()
                 MotionEvent.ACTION_UP -> {
                     val w = resources.displayMetrics.widthPixels; val dx = e.rawX - sx; val dy = e.rawY - sy
-                    if (!moved) { if (panelOpen) closePanel() else toggleMenu() }
+                    val dropped = moved && overClose; hideCloseTarget()
+                    if (dropped) { closeAll(); return@setOnTouchListener true }
+                    if (!moved) { if (panelOpen) closePanel() else if (minimal()) toggleMenu() else openPanel() }
                     else if (e.eventTime - t0 < 450 && Math.abs(dx) > dp(48) && Math.abs(dx) > 2 * Math.abs(dy)) { bLp.y = bLp.y.coerceIn(dp(24), resources.displayMetrics.heightPixels - dp(120)); dock(dx < 0) }   // quick swipe sideways: hide at that edge
                     else if (bLp.x < -dp(12) || bLp.x > w - dp(42)) dock(bLp.x + dp(27) < w / 2)                                                                                                     // dragged off the edge: hide there
                     else snap()
@@ -88,6 +98,26 @@ class FloatingService : Service(), Host {
         }
         bubble = b; wm.addView(b, bLp)
     }
+    /* ---- drag the button to the bottom: a cross appears, drop on it to close floating Copyit (popup, menu and button) ---- */
+    private fun showCloseTarget() {
+        if (closeBox != null) return
+        val box = FrameLayout(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xE60F172A.toInt()); setStroke(dp(2), 0x66FFFFFF) }; elevation = dp(8).toFloat(); contentDescription = "Drop here to close floating Copyit"
+        }
+        box.addView(TextView(this).apply { text = "\u2715"; setTextColor(Color.WHITE); textSize = 22f; gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-1, -1))
+        val lp = WindowManager.LayoutParams(dp(64), dp(64), overlayType(), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+        lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; lp.y = dp(56)
+        closeBox = box; try { wm.addView(box, lp) } catch (e: Exception) { closeBox = null }
+    }
+    private fun dragCloseUpdate(rawX: Float, rawY: Float) {
+        showCloseTarget(); val dm = resources.displayMetrics
+        val inZone = DragClose.inZone(rawX, rawY, dm.widthPixels, dm.heightPixels, dm.density)
+        if (inZone != overClose) { overClose = inZone; closeBox?.let { it.scaleX = if (inZone) 1.25f else 1f; it.scaleY = it.scaleX; it.alpha = if (inZone) 1f else .85f } }
+    }
+    private fun hideCloseTarget() { closeBox?.let { try { wm.removeView(it) } catch (e: Exception) { } }; closeBox = null; overClose = false }
+    /** Close the popup, the shortcut icons and the button. It comes back when switched on again in Settings. */
+    private fun closeAll() { toastUi("Floating Copyit closed. Switch it on again in Settings."); closeMenu(); closePanel(); stopSelf() }
+
     private fun snap() {   // glide to the nearest screen edge
         val w = resources.displayMetrics.widthPixels; val target = if (bLp.x + dp(27) < w / 2) dp(4) else w - dp(58)
         bLp.x = target; bLp.y = bLp.y.coerceIn(dp(24), resources.displayMetrics.heightPixels - dp(120)); try { wm.updateViewLayout(bubble, bLp) } catch (_: Exception) { }
@@ -149,18 +179,24 @@ class FloatingService : Service(), Host {
         val dm = resources.displayMetrics; val sz = dp(46)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(3), dp(3), dp(3), dp(3)) }
         fun add(icon: Int, color: Int, desc: String, f: () -> Unit) { col.addView(circle(icon, color, sz, desc) { closeMenu(); f() }, LinearLayout.LayoutParams(sz, sz).apply { setMargins(0, dp(3), 0, dp(3)) }) }
-        add(R.drawable.ic_fl_clips, 0xFF2F5BFF.toInt(), "Open clips") { openPanel() }
+        add(R.drawable.ic_fl_clips, 0xFF2F5BFF.toInt(), "Open the full popup") { openPanel() }
         add(R.drawable.ic_fl_shot, 0xFF8B5CF6.toInt(), "Take a screenshot") { runShot() }
         add(R.drawable.ic_fl_rec, 0xFFEF4444.toInt(), "Start screen recording") { runRec() }
         add(R.drawable.ic_fl_live, 0xFFF97316.toInt(), "Start live stream") { runLive() }
         add(R.drawable.ic_fl_studio, 0xFF334155.toInt(), "Open Capture Studio") { openStudio("shot") }
+        // Minimal switch: on = this icon strip, off = the full popup. Flipping it opens the other view straight away.
+        col.addView(Switch(this).apply {
+            text = "Min"; isChecked = true; setTextColor(Color.WHITE); textSize = 11f; minimumHeight = dp(44); contentDescription = "Minimal mode. Turn off to open the full popup"
+            setOnCheckedChangeListener { _, on -> if (!on) { setMinimal(false); closeMenu(); openPanel() } }
+        }, LinearLayout.LayoutParams(-2, dp(44)).apply { topMargin = dp(2) })
+        col.background = GradientDrawable().apply { cornerRadius = dp(26).toFloat(); setColor(0xCC0F172A.toInt()) }
         col.setOnTouchListener { _, e -> if (e.action == MotionEvent.ACTION_OUTSIDE) closeMenu(); false }
         val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         lp.gravity = Gravity.TOP or Gravity.START
         val left = bLp.x + dp(27) < dm.widthPixels / 2
         lp.x = if (left) bLp.x + dp(58) else bLp.x - dp(58)
-        lp.y = (bLp.y - 2 * (sz + dp(6))).coerceIn(dp(24), (dm.heightPixels - 5 * (sz + dp(6)) - dp(40)).coerceAtLeast(dp(24)))
+        lp.y = (bLp.y - 2 * (sz + dp(6))).coerceIn(dp(24), (dm.heightPixels - 5 * (sz + dp(6)) - dp(90)).coerceAtLeast(dp(24)))
         menu = col; try { wm.addView(col, lp) } catch (_: Exception) { menu = null }
     }
     private fun closeMenu() { menu?.let { try { wm.removeView(it) } catch (_: Exception) { } }; menu = null }
@@ -198,7 +234,13 @@ class FloatingService : Service(), Host {
             }
             true
         }
-        p.addView(grip, LinearLayout.LayoutParams(-1, dp(22)))
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(0x11000000) }
+        grip.setBackgroundColor(0); head.addView(grip, LinearLayout.LayoutParams(0, dp(44), 1f))
+        head.addView(Switch(this).apply {
+            text = "Minimal"; isChecked = false; textSize = 12f; setTextColor(0xFF334155.toInt()); minimumHeight = dp(44); contentDescription = "Minimal mode: show only the shortcut icons"
+            setOnCheckedChangeListener { _, on -> if (on) { setMinimal(true); ui.post { closePanel(); openMenu() } } }
+        }, LinearLayout.LayoutParams(-2, dp(44)).apply { rightMargin = dp(10) })
+        p.addView(head, LinearLayout.LayoutParams(-1, dp(44)))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setBackgroundColor(0x08000000) }
         fun sc(icon: Int, color: Int, desc: String, f: () -> Unit) { row.addView(circle(icon, color, dp(38), desc, f), LinearLayout.LayoutParams(dp(38), dp(38)).apply { setMargins(dp(8), dp(5), dp(8), dp(5)) }) }
         sc(R.drawable.ic_fl_shot, 0xFF8B5CF6.toInt(), "Take a screenshot") { runShot() }

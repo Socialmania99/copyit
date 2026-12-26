@@ -34,11 +34,13 @@
   $('camOn').addEventListener('change', () => { $('camOpts').hidden = !$('camOn').checked; patch({ capCam: $('camOn').checked }); });
   $('camPos').addEventListener('change', () => patch({ capCamPos: $('camPos').value }));
   $('camSize').addEventListener('change', () => patch({ capCamSize: $('camSize').value }));
+  $('camShape').addEventListener('change', () => patch({ capCamShape: $('camShape').value }));
   $('recFps').addEventListener('change', () => patch({ capFps: +$('recFps').value }));
   $('recQ').addEventListener('change', () => patch({ capQuality: $('recQ').value }));
   $('cpBack').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'dashboard.html'; });
   $('cpTheme').addEventListener('click', () => { const dark = document.documentElement.dataset.mode === 'dark'; try { window.CopyitTheme && window.CopyitTheme.setMode ? window.CopyitTheme.setMode(dark ? 'light' : 'dark') : (document.documentElement.dataset.mode = dark ? 'light' : 'dark'); localStorage.setItem('vaultMode', dark ? 'light' : 'dark'); } catch { } });
 
+  const camJob = () => ({ on: $('camOn').checked, pos: $('camPos').value, size: $('camSize').value, mirror: $('camMirror').checked, shape: $('camShape').value });
   const fail = r => msg((r && r.error) || 'Could not start.');
   /* ---------- screenshot ---------- */
   $('shotGo').addEventListener('click', async () => {
@@ -53,6 +55,16 @@
   $('shotShow').addEventListener('click', () => lastShot && B.invoke('cap:showFile', { uri: lastShot.uri, mime: lastShot.mime }));
   $('shotShare').addEventListener('click', () => lastShot && B.invoke('cap:shareFile', { uri: lastShot.uri, mime: lastShot.mime }));
 
+  /* ---------- copy text from the screen ---------- */
+  const ocr = async style => {
+    if (busy) return; busy = true; msg('');
+    try { const r = await B.invoke('cap:ocrScreen', { style, delay: style === 'screen' ? 3 : 0 }); if (r && r.ok === false) fail(r); else if (style === 'screen') msg('Open the screen with the text. Reading in 3 seconds…', true); }
+    catch (e) { msg(e.message || 'Could not read the screen.'); }
+    busy = false;
+  };
+  $('ocrRegion').addEventListener('click', () => ocr('region'));
+  $('ocrFull').addEventListener('click', () => ocr('screen'));
+
   /* ---------- recording + streaming ---------- */
   let st = { state: 'idle' }, timer = 0;
   function paintBar() {
@@ -65,7 +77,7 @@
   $('recGo').addEventListener('click', async () => {
     if (busy) return; busy = true; msg('');
     try {
-      const r = await B.invoke('cap:rec', { style: srcStyle, audio: audioMode, fps: +$('recFps').value, quality: $('recQ').value, cam: { on: $('camOn').checked, pos: $('camPos').value, size: $('camSize').value, mirror: $('camMirror').checked } });
+      const r = await B.invoke('cap:rec', { style: srcStyle, audio: audioMode, fps: +$('recFps').value, quality: $('recQ').value, cam: camJob() });
       if (r && r.ok === false) fail(r);
     } catch (e) { msg(e.message || 'Could not start.'); }
     busy = false;
@@ -75,7 +87,7 @@
     busy = true; msg('');
     try {
       patch({ streamUrl: url });
-      const r = await B.invoke('cap:streamStart', { style: srcStyle, url, key, mic: $('lvMic').checked, height: +$('lvH').value, fps: +$('recFps').value, kbps: +$('lvK').value, cam: { on: $('camOn').checked, pos: $('camPos').value, size: $('camSize').value, mirror: $('camMirror').checked } });
+      const r = await B.invoke('cap:streamStart', { style: srcStyle, url, key, mic: $('lvMic').checked, height: +$('lvH').value, fps: +$('recFps').value, kbps: +$('lvK').value, cam: camJob() });
       if (r && r.ok === false) fail(r);
     } catch (e) { msg(e.message || 'Could not go live.'); }
     busy = false;
@@ -98,7 +110,7 @@
     const S = await load(); caps = await B.invoke('cap:caps').catch(() => ({}));
     audioMode = ['none', 'system', 'mic', 'both'].includes(S.capAudio) ? S.capAudio : 'none'; if (!caps.sysAudio && (audioMode === 'system' || audioMode === 'both')) audioMode = 'mic'; radio($('audioMode'), 'a', audioMode);
     $('shotFmt').value = S.capFormat === 'jpg' ? 'jpg' : 'png'; $('recFps').value = String(S.capFps || 30); $('recQ').value = S.capQuality || 'std';
-    $('camOn').checked = !!S.capCam; $('camOpts').hidden = !S.capCam; $('camPos').value = S.capCamPos || 'br'; $('camSize').value = S.capCamSize || 'm'; $('lvUrl').value = S.streamUrl || '';
+    $('camOn').checked = !!S.capCam; $('camOpts').hidden = !S.capCam; $('camPos').value = S.capCamPos || 'br'; $('camSize').value = S.capCamSize || 'm'; $('camShape').value = ['rect','square','circle','squircle','wide','hex'].includes(S.capCamShape) ? S.capCamShape : 'rect'; $('lvUrl').value = S.streamUrl || '';
     const cur = await B.invoke('cap:status').catch(() => null); if (cur) { st = cur; paintBar(); }
     setTab(location.hash.slice(1) || 'shot');
   })();

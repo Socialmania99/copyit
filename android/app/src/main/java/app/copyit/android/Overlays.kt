@@ -60,47 +60,60 @@ class RegionPicker(private val c: Context, private val onDone: (Rect?) -> Unit) 
     }
 }
 
-/** The small timer / pause / stop bar while recording. It is a secure window, so Android leaves it out of the video. Shrinks to a dot after a few seconds. */
+/** The "Ready?" card shown before a recording or stream. It counts 3, 2, 1 and is taken off the screen before the first video frame,
+ *  so nothing of it is ever in the video. While recording nothing is drawn by Copyit: Android can only hide a window from a recording
+ *  by painting it black, which left a black box in the video, so stop with the notification, the Record tile or a shake instead. */
 @SuppressLint("ViewConstructor")
-class RecBar(private val c: Context, private val onPause: () -> Unit, private val onStop: () -> Unit) : LinearLayout(c) {
+class StartPopup(private val c: Context, private val what: String, private val onGo: () -> Unit, private val onCancel: () -> Unit) : LinearLayout(c) {
     private val wm = c.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val time = TextView(c); private val pause = TextView(c); private val stop = TextView(c); private val dot = View(c)
-    private lateinit var lp: WindowManager.LayoutParams
-    private var small = false
+    private val title = TextView(c); private val sub = TextView(c); private val row = LinearLayout(c)
+    private var gone = false; private var left = 0
     init {
-        orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(c.dp(12), c.dp(6), c.dp(8), c.dp(6))
-        background = GradientDrawable().apply { cornerRadius = c.dp(24).toFloat(); setColor(0xE6171A21.toInt()) }
-        dot.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF3B3B.toInt()) }
-        addView(dot, LayoutParams(c.dp(10), c.dp(10)).apply { rightMargin = c.dp(8) })
-        time.apply { setTextColor(Color.WHITE); textSize = 14f; typeface = Typeface.DEFAULT_BOLD; text = "00:00" }; addView(time)
-        fun chip(v: TextView, t: String, f: () -> Unit) { v.text = t; v.setTextColor(Color.WHITE); v.textSize = 13f; v.setPadding(c.dp(12), c.dp(8), c.dp(12), c.dp(8)); v.setOnClickListener { f() }; addView(v) }
-        chip(pause, "Pause", onPause); chip(stop, "Stop") { onStop() }
-        setOnClickListener { if (small) expand() }
-    }
-    private fun shrink() { small = true; time.visibility = GONE; pause.visibility = GONE; stop.visibility = GONE; setPadding(c.dp(8), c.dp(8), c.dp(8), c.dp(8)); try { wm.updateViewLayout(this, lp) } catch (_: Exception) { } }
-    private fun expand() { small = false; time.visibility = VISIBLE; pause.visibility = VISIBLE; stop.visibility = VISIBLE; setPadding(c.dp(12), c.dp(6), c.dp(8), c.dp(6)); try { wm.updateViewLayout(this, lp) } catch (_: Exception) { }; ui.removeCallbacks(shr); ui.postDelayed(shr, 4000) }
-    private val shr = Runnable { shrink() }
-    fun show() {
-        lp = WindowManager.LayoutParams(-2, -2, overlayType(), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
-        lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; lp.y = c.dp(48)
-        var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var moved = false
-        setOnTouchListener { _, e ->
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = lp.x; oy = lp.y; moved = false }
-                MotionEvent.ACTION_MOVE -> { val dx = (e.rawX - sx).toInt(); val dy = (e.rawY - sy).toInt(); if (Math.abs(dx) + Math.abs(dy) > c.dp(6)) moved = true; if (moved) { lp.x = ox + dx; lp.y = oy + dy; try { wm.updateViewLayout(this, lp) } catch (_: Exception) { } } }
-                MotionEvent.ACTION_UP -> if (!moved) performClick()
-            }
-            true
+        orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(22), c.dp(20), c.dp(22), c.dp(16))
+        background = GradientDrawable().apply { cornerRadius = c.dp(22).toFloat(); setColor(0xF2171A21.toInt()) }
+        title.apply { text = "Ready to $what?"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
+        sub.apply { text = "This card is not in the video. To stop: pull down the notification, use the Record tile, or shake the phone."; setTextColor(0xFFC3C8D4.toInt()); textSize = 13f; gravity = Gravity.CENTER }
+        addView(title); addView(sub, LayoutParams(-2, -2).apply { topMargin = c.dp(6); bottomMargin = c.dp(14) })
+        fun btn(t: String, bg: Int, f: () -> Unit) = TextView(c).apply {
+            text = t; setTextColor(Color.WHITE); textSize = 15f; gravity = Gravity.CENTER; minHeight = c.dp(44); minWidth = c.dp(110); setPadding(c.dp(20), c.dp(10), c.dp(20), c.dp(10))
+            background = GradientDrawable().apply { cornerRadius = c.dp(24).toFloat(); setColor(bg) }; setOnClickListener { f() }
         }
-        wm.addView(this, lp); ui.postDelayed(shr, 4000)
+        row.orientation = HORIZONTAL; row.gravity = Gravity.CENTER
+        row.addView(btn("Cancel", 0xFF555B66.toInt()) { if (!gone) { dismiss(); onCancel() } })
+        row.addView(btn("Start", 0xFF3A6BFF.toInt()) { go() }, LayoutParams(-2, -2).apply { leftMargin = c.dp(12) })
+        addView(row)
     }
-    fun set(ms: Long, paused: Boolean) { val s = ms / 1000; time.text = (if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60) else "%02d:%02d".format(s / 60, s % 60)); pause.text = if (paused) "Resume" else "Pause"; dot.alpha = if (paused) .35f else 1f }
-    fun hide() { ui.removeCallbacks(shr); try { wm.removeView(this) } catch (_: Exception) { } }
+    private val tick = object : Runnable { override fun run() {
+        if (gone) return
+        if (left <= 0) { dismiss(); ui.postDelayed({ onGo() }, 450); return }   // 450 ms: the card is fully gone before the first frame
+        title.text = left.toString(); left--; ui.postDelayed(this, 1000)
+    } }
+    private fun go() { if (left != 0 || row.visibility == GONE) return; row.visibility = GONE; sub.visibility = GONE; title.textSize = 44f; left = 3; ui.post(tick) }
+    fun show() {
+        val lp = WindowManager.LayoutParams(-2, -2, overlayType(), WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT)
+        lp.gravity = Gravity.CENTER; lp.width = minOf(c.dp(320), c.resources.displayMetrics.widthPixels - c.dp(32))
+        wm.addView(this, lp)
+    }
+    fun dismiss() { if (gone) return; gone = true; ui.removeCallbacks(tick); try { wm.removeView(this) } catch (e: Exception) { } }
+}
+
+/** Shapes the front-camera window can take. Width is the base size; height follows the shape. */
+object CamShape {
+    val ALL = listOf("rect", "square", "circle", "squircle", "wide", "hex")
+    fun valid(s: String?) = if (s != null && s in ALL) s else "rect"
+    /** (width, height) in the same unit as [w]. */
+    fun size(shape: String, w: Int): Pair<Int, Int> = when (valid(shape)) {
+        "rect" -> w to w * 4 / 3
+        "wide" -> w * 5 / 4 to w * 3 / 4
+        "hex" -> w to (w * 0.866f).toInt()
+        else -> w to w
+    }
 }
 
 /** Front-camera picture-in-picture. A real floating window, so it is part of the recording or live stream. Drag it anywhere. */
 @SuppressLint("ViewConstructor", "MissingPermission")
-class CameraBubble(private val c: Context, private val pos: String, private val size: String, private val mirror: Boolean) {
+class CameraBubble(private val c: Context, private val pos: String, private val size: String, private val mirror: Boolean, shapeName: String = "rect") {
+    private val shape = CamShape.valid(shapeName)
     private val wm = c.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val tv = TextureView(c)
     private val frame = FrameLayout(c)
@@ -108,10 +121,26 @@ class CameraBubble(private val c: Context, private val pos: String, private val 
     private val th = HandlerThread("copyit-cam").also { it.start() }; private val h = Handler(th.looper)
     private lateinit var lp: WindowManager.LayoutParams
     fun show() {
-        val w = c.dp(when (size) { "s" -> 96; "l" -> 180; else -> 132 }); val hgt = w * 4 / 3
-        frame.background = GradientDrawable().apply { cornerRadius = c.dp(14).toFloat(); setStroke(c.dp(2), Color.WHITE); setColor(Color.BLACK) }
-        frame.outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, c.dp(14).toFloat()) } }; frame.clipToOutline = true
-        frame.addView(tv, FrameLayout.LayoutParams(-1, -1)); if (mirror) tv.scaleX = -1f
+        val base = c.dp(when (size) { "s" -> 96; "l" -> 180; else -> 132 }); val (w, hgt) = CamShape.size(shape, base)
+        val corner = when (shape) { "rect", "square" -> c.dp(14).toFloat(); "squircle" -> w * 0.3f; "wide" -> hgt / 2f; else -> 0f }
+        frame.background = when (shape) {
+            "circle" -> GradientDrawable().apply { setShape(GradientDrawable.OVAL); setStroke(c.dp(2), Color.WHITE); setColor(Color.BLACK) }
+            "hex" -> GradientDrawable().apply { setColor(Color.BLACK) }
+            else -> GradientDrawable().apply { cornerRadius = corner; setStroke(c.dp(2), Color.WHITE); setColor(Color.BLACK) }
+        }
+        frame.outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) {
+            when (shape) {
+                "circle" -> o.setOval(0, 0, v.width, v.height)
+                "hex" -> { val p = Path(); val cx = v.width / 2f; val cy = v.height / 2f; val r = v.width / 2f
+                    for (i in 0 until 6) { val a = Math.toRadians(60.0 * i); val x = (cx + r * Math.cos(a)).toFloat(); val y = (cy + r * Math.sin(a)).toFloat(); if (i == 0) p.moveTo(x, y) else p.lineTo(x, y) }
+                    p.close(); o.setConvexPath(p) }
+                else -> o.setRoundRect(0, 0, v.width, v.height, corner)
+            }
+        } }
+        frame.clipToOutline = true
+        // the camera picture is 3:4; fill the shape and crop the overflow instead of squeezing it
+        val pw: Int; val ph: Int; if (w * 4 >= hgt * 3) { pw = w; ph = w * 4 / 3 } else { ph = hgt; pw = hgt * 3 / 4 }
+        frame.addView(tv, FrameLayout.LayoutParams(pw, ph, Gravity.CENTER)); if (mirror) tv.scaleX = -1f
         val g = (if (pos.startsWith("t")) Gravity.TOP else Gravity.BOTTOM) or (if (pos.endsWith("l")) Gravity.START else Gravity.END)
         lp = WindowManager.LayoutParams(w, hgt, overlayType(), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         lp.gravity = g; lp.x = c.dp(12); lp.y = c.dp(if (pos.startsWith("t")) 96 else 120)

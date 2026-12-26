@@ -22,6 +22,10 @@ Private clipboard history for Android phones, tablets and Chromebooks. Same dash
 - Status bar and navigation bar match Light, Dark and Auto
 - Safer: bridge only answers the app's own pages, web links open in one Custom Tab, no private-network downloads, share intents are checked, no cleartext traffic
 - Settings > About > **Send feedback** (optional form)
+- **Clean recordings**: Copyit draws nothing on screen while it records or streams, so the black box that used to show in videos is gone. A "Ready?" card counts 3, 2, 1 and leaves the screen before the first frame. Stop from the notification, the new **Record screen** Quick Settings tile, or by **shaking the phone** (switch in Settings)
+- **Camera window shapes**: rounded portrait, rounded square, circle, soft squircle, wide pill and hexagon, for recording and live streaming
+- **Copy text from screen** card in Capture Studio: select an area or read the whole screen, then pick the words and copy
+- **Floating Copyit**: tapping the button opens the full popup with every option. A **Minimal** switch (popup, icon strip and Settings) shows only the shortcut icons. Drag the button to the cross at the bottom to close it
 
 ### Install the test APK
 1. Download `Copyit-Android-1.2.3.apk` below on your phone.

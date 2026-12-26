@@ -36,7 +36,7 @@ class CaptureService : Service() {
     private var proj: MediaProjection? = null
     private var rec: Recorder? = null
     private var live: LiveStreamer? = null
-    private var bar: RecBar? = null; private var cam: CameraBubble? = null; private var picker: RegionPicker? = null
+    private var cam: CameraBubble? = null; private var picker: RegionPicker? = null; private var popup: StartPopup? = null; private var shake: ShakeStop? = null
     private var recFile: File? = null; private var job = JSONObject()
     private var tick: Runnable? = null
     private var stopping = false
@@ -164,7 +164,16 @@ class CaptureService : Service() {
             picker = pk; try { pk.show() } catch (e: Exception) { fail("Region needs “Display over other apps”.") }
         } else beginRec(p, null)
     }
-    private fun beginRec(p: MediaProjection, region: Rect?) {
+    /** "Ready?" card with a 3-2-1 count, gone before the first frame. Skipped when Android has not given Copyit the overlay permission. */
+    private fun ready(what: String, go: () -> Unit) {
+        if (!job.optBoolean("ready", true) || !android.provider.Settings.canDrawOverlays(this)) { go(); return }
+        push(JSONObject().put("state", "waiting"))
+        val pp = StartPopup(this, what, { popup = null; go() }, { popup = null; push(JSONObject().put("state", "idle")); stopAll(false) })
+        popup = pp; try { pp.show() } catch (e: Exception) { popup = null; go() }
+    }
+    private fun armShake() { if (Store.settings().optBoolean("capShakeStop", true)) { shake?.stop(); shake = ShakeStop(this) { ui.post { toastUi("Shake detected, stopping"); stopAll(true) } }.also { it.start() } } }
+    private fun beginRec(p: MediaProjection, region: Rect?) = ready("record") { doRec(p, region) }
+    private fun doRec(p: MediaProjection, region: Rect?) {
         val m = metrics(); val q = job.optString("quality", "std"); val fps = job.optInt("fps", 30).coerceIn(10, 60)
         val maxLong = when (q) { "small" -> 1280; "high" -> 2560; else -> 1920 }
         val px = (region?.let { it.width() * it.height() } ?: (m.widthPixels * m.heightPixels)).toLong()
@@ -172,15 +181,13 @@ class CaptureService : Service() {
         val audio = job.optString("audio", "none")
         val file = File(cacheDir, "rec-" + System.currentTimeMillis() + ".mp4"); recFile = file
         val camJ = job.optJSONObject("cam")
-        if (camJ?.optBoolean("on") == true) { cam = CameraBubble(this, camJ.optString("pos", "br"), camJ.optString("size", "m"), camJ.optBoolean("mirror", true)); try { cam!!.show() } catch (_: Exception) { cam = null } }
+        if (camJ?.optBoolean("on") == true) { cam = CameraBubble(this, camJ.optString("pos", "br"), camJ.optString("size", "m"), camJ.optBoolean("mirror", true), camJ.optString("shape", "rect")); try { cam!!.show() } catch (_: Exception) { cam = null } }
         val r = Recorder(this, p, file, m.widthPixels, m.heightPixels, m.densityDpi, region?.let { Rect(it).also { x -> x.intersect(0, 0, m.widthPixels, m.heightPixels) } }, fps, bps, maxLong, audio == "system" || audio == "both", audio == "mic" || audio == "both")
         try { r.start() } catch (e: Exception) { fail("Could not start recording: " + (e.message ?: "")); return }
         rec = r
-        try { bar = RecBar(this, { if (rec?.isPaused() == true) rec?.resume() else rec?.pause(); refresh() }, { stopAll(true) }).also { it.show() } } catch (_: Exception) { bar = null }
+        armShake()
         foreground("Copyit is recording", "Pause or stop here", false, false, false)
         refresh()
-        val t = object : Runnable { override fun run() { if (rec == null) return; bar?.set(rec!!.elapsed(), rec!!.isPaused()); ui.postDelayed(this, 500) } }
-        tick = t; ui.post(t)
     }
     private fun refresh() {
         val r = rec ?: return
@@ -189,12 +196,13 @@ class CaptureService : Service() {
     }
 
     /* ---------------- live ---------------- */
-    private fun startLive(code: Int, data: Intent) {
+    private fun startLive(code: Int, data: Intent) = ready("go live") { doLive(code, data) }
+    private fun doLive(code: Int, data: Intent) {
         val m = metrics(); val hh = job.optInt("height", 720); val long = (m.heightPixels.coerceAtLeast(m.widthPixels)).toFloat(); val short = m.heightPixels.coerceAtMost(m.widthPixels).toFloat()
         val portrait = m.heightPixels > m.widthPixels
         val sh = (hh / 2 * 2); val lg = ((hh * long / short).toInt() / 2 * 2)
         val camJ = job.optJSONObject("cam")
-        if (camJ?.optBoolean("on") == true) { cam = CameraBubble(this, camJ.optString("pos", "br"), camJ.optString("size", "m"), camJ.optBoolean("mirror", true)); try { cam!!.show() } catch (_: Exception) { cam = null } }
+        if (camJ?.optBoolean("on") == true) { cam = CameraBubble(this, camJ.optString("pos", "br"), camJ.optString("size", "m"), camJ.optBoolean("mirror", true), camJ.optString("shape", "rect")); try { cam!!.show() } catch (_: Exception) { cam = null } }
         val ls = LiveStreamer(this) { s, info ->
             when (s) {
                 "live" -> { push(JSONObject().put("state", "live").put("ms", 0)); toastUi("You are live") }
@@ -206,12 +214,13 @@ class CaptureService : Service() {
         live = ls
         val err = ls.start(code, data, job.optString("url"), job.optString("key"), if (portrait) sh else lg, if (portrait) lg else sh, job.optInt("fps", 30), job.optInt("kbps", 2500), m.densityDpi, job.optBoolean("mic", true))
         if (err != null) { fail(err); return }
+        armShake()
         foreground("Copyit is live", "Tap Stop to end the stream", false, false, true)
         push(JSONObject().put("state", "live").put("ms", 0))
     }
 
     /* ---------------- stop ---------------- */
-    private fun cleanup() { bar?.hide(); bar = null; cam?.hide(); cam = null; tick?.let { ui.removeCallbacks(it) }; tick = null }
+    private fun cleanup() { popup?.dismiss(); popup = null; shake?.stop(); shake = null; cam?.hide(); cam = null; tick?.let { ui.removeCallbacks(it) }; tick = null }
     private fun stopAll(report: Boolean) {
         if (stopping) return; stopping = true
         val r = rec; val file = recFile; val wasLive = live != null

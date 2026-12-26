@@ -38,6 +38,11 @@
       <p class="cp-note">Copyit steps aside, you get a short countdown to open the screen you want, then the picture is saved to Pictures/Copyit.</p>
       <button type="button" class="btn primary cp-go" id="shotGo">Take screenshot</button>
     </div>
+    <div class="cp-card" id="ocrCard">
+      <h2>Copy text from screen</h2>
+      <p class="cp-note">Drag a box over any text on your screen, or read the whole screen. Copyit reads it on this phone, then you pick the words and copy them. Nothing is sent anywhere.</p>
+      <div class="cp-row"><button type="button" class="btn primary" id="ocrRegion">Select an area</button><button type="button" class="btn" id="ocrFull">Read whole screen</button></div>
+    </div>
     <div class="cp-card" id="shotOut" hidden><h2>Saved</h2><img id="shotImg" alt="Screenshot preview"><p class="cp-note" id="shotPath"></p><div class="cp-row"><button type="button" class="btn sm" id="shotShow">Open</button><button type="button" class="btn sm" id="shotShare">Share</button></div></div>
   </section>
 
@@ -67,6 +72,7 @@
       <div id="camOpts" hidden>
         <div class="cp-row"><label>Corner<select id="camPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></label>
           <label>Size<select id="camSize"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+          <label>Shape<select id="camShape"><option value="rect">Rounded portrait</option><option value="square">Rounded square</option><option value="circle">Circle</option><option value="squircle">Soft squircle</option><option value="wide">Wide pill</option><option value="hex">Hexagon</option></select></label>
           <label class="cp-check"><input type="checkbox" id="camMirror" checked> Mirror</label></div>
       </div>
     </div>
@@ -78,7 +84,7 @@
       <div class="cp-row"><label>Picture<select id="recQ"><option value="small">Small file</option><option value="std">Standard</option><option value="high">High</option></select></label>
         <label>Frames per second<select id="recFps"><option value="15">15</option><option value="24">24</option><option value="30">30</option><option value="60">60</option></select></label></div>
       <button type="button" class="btn primary cp-go" id="recGo">Start recording</button>
-      <p class="cp-note">Android asks you to allow screen capture. While recording, a small bar with the timer, Pause and Stop floats on the screen. It is left out of the recording. You can also stop from the notification.</p>
+      <p class="cp-note">Android asks you to allow screen capture. A “Ready?” card counts 3, 2, 1 and goes away before the video starts. While recording, Copyit draws nothing on screen, so nothing extra is in your video. Stop from the notification, the Record tile in Quick Settings, or by shaking the phone (Settings can turn the shake off).</p>
     </div>
     <div class="cp-card" id="recOut" hidden><h2>Recording saved</h2><p class="cp-note" id="recPath"></p><div class="cp-row"><button type="button" class="btn sm" id="recShow">Play</button><button type="button" class="btn sm" id="recShare">Share</button></div><p class="cp-note">Saved as MP4 in Movies/Copyit. It plays on every phone and computer.</p></div>
   </section>

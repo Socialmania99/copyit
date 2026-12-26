@@ -85,12 +85,14 @@
         ${row('dtHide', 'Block screenshots and hide Copyit in recent apps', 'Copyit shows as a black box in screenshots, screen recordings, casts and the recent-apps list.')}
         ${row('dtCover', 'Cover Copyit when I leave the app', 'Blurs Copyit as soon as it goes to the background. Tap it to show again.')}
       </div>
-      <div class="sp-card"><h2>Floating Copyit</h2><p class="sp-sub">A small bubble that floats over other apps. Tap it for shortcuts: clips, screenshot, record, live stream and Studio. Swipe it left or right to tuck it into the screen edge, tap the small arrow to bring it back. It hides itself while you capture.</p>
+      <div class="sp-card"><h2>Floating Copyit</h2><p class="sp-sub">A small bubble that floats over other apps. Tap it to open the full popup with clips, search and every shortcut. Turn on Minimal to get just the shortcut icons. Swipe it left or right to tuck it into the screen edge, or drag it to the cross at the bottom to close it. It hides itself while you capture.</p>
         <div class="set-row nohover"><span><b>Show the floating bubble</b><small id="dtFloatNote">Needs “Display over other apps”. Copyit asks once, only when you switch this on.</small></span><input type="checkbox" id="dtFloat" class="switch"></div>
+        ${row('dtFloatMin', 'Minimal mode', 'Tapping the bubble shows only the shortcut icons (clips, screenshot, record, live, Studio). Off = the full popup opens. You can also flip this with the Minimal switch in the popup.')}
         ${row('dtFloatBoot', 'Bring the bubble back each time I open Copyit', 'Off = the bubble only runs when you start it.')}
         ${sel('dtFloatSize', 'Floating window size', 'How big the floating panel opens.', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']])}
       </div>
       <div class="sp-card"><h2>Capture studio</h2><p class="sp-sub">Screenshots, screen recording and live streaming. Open it from the bubble, the main menu or here.</p>
+        ${row('dtShake', 'Shake the phone to stop recording', 'While recording or streaming Copyit draws nothing on screen, so nothing extra is in your video. Shake three times to stop, or use the notification or the Record tile in Quick Settings.')}
         ${row('dtCapHist', 'Add screenshots to my Copyit list', 'Every screenshot is also saved as a clip you can search and copy later.')}
         ${row('dtCapClip', 'Copy each screenshot to the clipboard', 'Ready to paste into chat, mail or a document.')}
         ${row('dtCapBlurSens', 'Warn me when a screenshot has sensitive text', 'Reads the screenshot on this phone and shows a notice if it finds cards, keys or ID numbers. Uses the picture reader.')}
@@ -104,7 +106,8 @@
     const s = await load(); S = s;
     const bind = (id, key, inv) => { const el = $(id); el.checked = inv ? !s[key] : !!s[key]; el.addEventListener('change', async () => { S = await patch({ [key]: inv ? !el.checked : el.checked }); reDisable(); }); };
     bind('dtOpenSave', 'droidOpenSave'); bind('dtSkipSens', 'skipSensitive'); bind('dtSens', 'sensDetect'); bind('dtBlur', 'blur'); bind('dtClickRev', 'clickReveal'); bind('dtScan', 'scanImages'); bind('dtBlurAll', 'blurAll');
-    bind('dtHide', 'hideFromCapture'); bind('dtCover', 'blurOnUnfocus'); bind('dtFloatBoot', 'droidFloatBoot');
+    bind('dtFloatMin', 'floatMinimal'); bind('dtHide', 'hideFromCapture'); bind('dtCover', 'blurOnUnfocus'); bind('dtFloatBoot', 'droidFloatBoot');
+    { const el = $('dtShake'); el.checked = s.capShakeStop !== false; el.addEventListener('change', async () => { S = await patch({ capShakeStop: el.checked }); }); }
     bind('dtCapHist', 'capHistory'); bind('dtCapClip', 'capClipboard'); bind('dtCapBlurSens', 'capWarnSens');
     $('dtClear').value = String(s.clearAfter || 0); $('dtClear').addEventListener('change', async e => { S = await patch({ clearAfter: +e.target.value }); });
     $('dtTtl').value = String(s.sensTtl || 0); $('dtTtl').addEventListener('change', async e => { S = await patch({ sensTtl: +e.target.value }); });
