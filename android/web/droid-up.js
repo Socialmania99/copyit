@@ -19,7 +19,7 @@
   addEventListener('storage', e => { if (e.key === AK) aApply(aGet()); });
 
   function angleCard() {
-    const row = document.getElementById('thmRow'); if (!row || document.getElementById('angBox')) return;
+    const row = document.getElementById('thmRow') || document.getElementById('themeSw'); if (!row || document.getElementById('angBox')) return;   // #thmRow: 12-swatch Appearance card; #themeSw: gradient swatch row
     const box = document.createElement('div'); box.id = 'angBox'; box.className = 'ang-box';
     box.innerHTML = '<h3 class="thm-h">Gradient angle</h3><p class="sp-sub ang-sub">Turns the colour on buttons, tabs and switches. Pages stay plain white or black.</p>' +
       '<div class="ang-bar" id="angBar" aria-hidden="true"></div>' +

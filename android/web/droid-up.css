@@ -1,7 +1,8 @@
 /* Copyit for Android 1.2.3 upgrade layer. Backgrounds stay plain white / plain black: colour goes on buttons, tabs, switches and highlights only. */
 
 /* gradient angle: every button / tab / switch gradient follows --ang (default 135deg) */
-html.android{--grad:linear-gradient(var(--ang,135deg),var(--g1) 0%,var(--g2) 55%,var(--g3) 100%)}
+/* !important: theme.js sets --grad on <html> with a fixed angle; this keeps the angle slider in charge */
+html.android{--grad:linear-gradient(var(--ang,135deg),var(--g1) 0%,var(--g2) 55%,var(--g3) 100%) !important}
 .ang-box{margin-top:14px}.ang-sub{margin:2px 0 10px}
 .ang-bar{height:18px;border-radius:99px;background:var(--grad);box-shadow:0 8px 16px -10px rgba(var(--accent-rgb),.8)}
 .ang-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
@@ -124,3 +125,14 @@ html.android :is(.ib,.chips button,.view button,.seg button,.reveal,.btn,.fl-ib,
 html.android :is(.ib,.chips button,.view button,.reveal,.btn,.fl-ib,.revtog)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit}
 html.android #sort{min-height:44px;height:44px}
 html.android .hero-top .ab-tools{gap:6px}
+
+/* ---------- gradient theme swatches (Settings > Appearance > Theme). The Windows app styles these in pro.css, which Android does not load. ---------- */
+html.android .theme-sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:4px 2px 6px;margin:0}
+html.android .theme-sw button{position:relative;width:100%;min-width:44px;height:56px;padding:0;border-radius:16px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 8px 16px -10px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;transition:transform .18s}
+html.android .theme-sw button:active{transform:scale(.94)}
+html.android .theme-sw button.on{outline:2px solid var(--ink,currentColor);outline-offset:3px}
+html.android .theme-sw button.on::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+@media (max-width:420px){html.android .theme-sw{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:300px){html.android .theme-sw{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.android .thm-h,html.android .sp-lab{margin:14px 0 8px}
+html.android #angBox{margin-top:14px}
